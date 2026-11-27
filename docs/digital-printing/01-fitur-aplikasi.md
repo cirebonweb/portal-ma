@@ -7,12 +7,12 @@
 
 | Fitur Utama | Cakupan | Detail |
 |---|---|---|
-| Penjualan / POS | Mengelola konsumen, memilih produk Cetak atau Jasa, menyusun pesanan dan rincian, menentukan harga/diskon, serta mengaitkan pembayaran dengan transaksi | [Alur Operasional](./03-alur-operasional.md) |
-| Produksi | Mengubah kuantitas pesanan Cetak menjadi pekerjaan/batch; menggabungkan item dari beberapa nota; membagi satu item ke pekerjaan Internal dan Vendor; mengelola alat, progres, hasil, pemeriksaan, dan pembatalan | [Alur Operasional](./03-alur-operasional.md) |
+| Penjualan / POS | Mengelola konsumen, menyusun nota resmi setelah kesepakatan dan persetujuan desain yang diperlukan, memilih produk Cetak/Jasa, menentukan harga/diskon, mencatat kondisi pembayaran awal, serta membuat SPK untuk operator | [Alur Operasional](./03-alur-operasional.md) |
+| Produksi | Menerima SPK dari CS/user desain; mengubah kuantitas pesanan Cetak menjadi pekerjaan/batch; menggabungkan item dari beberapa nota; membagi satu item ke pekerjaan Internal dan Mitra Produksi; mengelola alat, progres, hasil, pemeriksaan, dan pembatalan | [Alur Operasional](./03-alur-operasional.md) |
 | Persediaan | Mencatat penerimaan bahan/material, stok masuk, pemakaian aktual, bahan sisa, limbah, pemakaian ulang sisa, dan koreksi stok | [Audit Sebelum Database](./04-audit-sebelum-database.md) |
 | Pemenuhan Pesanan | Menentukan kuantitas hasil yang siap dan mencatat penyerahan seluruh atau sebagian barang per item; Jasa tidak masuk pengambilan barang | [Alur Operasional](./03-alur-operasional.md) |
-| Keuangan | Memantau pembayaran nota, penerimaan tunai/transfer, koreksi/pengembalian, penutupan kas, laporan, dan riwayat perubahan keuangan | [Audit Sebelum Database](./04-audit-sebelum-database.md) |
-| Fitur pendukung: Master Data | Menyediakan data konsumen, produk, mesin/peralatan, vendor, supplier, bahan/material, harga, finishing, pengguna, dan konfigurasi yang dipakai fitur operasional | [Konsep Frontend](./02-konsep-frontend.md) |
+| Keuangan | Memantau pembayaran nota tanpa pembayaran awal/DP/lunas, penerimaan tunai/transfer, penutupan kas, laporan, serta riwayat perubahan keuangan; tidak mencakup refund pada alur saat ini | [Audit Sebelum Database](./04-audit-sebelum-database.md) |
+| Fitur pendukung: Master Data | Menyediakan data konsumen, produk, mesin/peralatan, Mitra Produksi, supplier, bahan/material, harga, finishing, pengguna, dan konfigurasi yang dipakai fitur operasional | [Konsep Frontend](./02-konsep-frontend.md) |
 | Fitur pendukung: Dashboard dan Analitik | Menyajikan ringkasan penjualan, pembayaran, antrean produksi, stok, hasil siap diserahkan, dan laporan sesuai kebutuhan role | [Konsep Frontend](./02-konsep-frontend.md) |
 
 ## Hubungan fitur
@@ -23,7 +23,7 @@ Master Data
   ├── Mesin, Vendor, Bahan/Material    │
   └── Konsumen dan harga               │
                                        v
-Penjualan / POS -> Pesanan -> Produksi Internal atau Vendor
+Penjualan / POS -> Nota resmi + SPK -> Produksi Internal atau Mitra Produksi
        │                              │
        │ pembayaran                  ├── Internal: pemakaian stok, sisa, limbah
        v                              └── Vendor: progres dan penerimaan hasil
@@ -58,7 +58,7 @@ Bahan sisa dipakai ulang
   -> jumlah sisa tersedia berkurang
   -> penggunaannya ditautkan ke pekerjaan baru
 
-Pekerjaan Vendor
+Pekerjaan Mitra Produksi
   -> tidak mengurangi stok internal secara otomatis
   -> bila bahan milik usaha diberikan ke vendor, perpindahan itu dicatat
 

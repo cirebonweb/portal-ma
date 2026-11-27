@@ -39,21 +39,51 @@ satuan transaksi yang konsisten dari pesanan hingga serah-terima.
 
 ### 2. POS dan lifecycle pesanan
 
-- Kapan nota dibuat: saat quotation, saat pesanan dikonfirmasi, atau keduanya?
-- Apakah draft pesanan bernomor nota? Kapan nomor menjadi tetap?
-- Informasi apa yang menjadi snapshot pada nota/item, sehingga perubahan
-  master produk/harga tidak mengubah transaksi lama?
-- Kapan CS boleh mengubah konsumen, produk, spesifikasi, kuantitas, harga,
-  diskon, deadline, atau keterangan?
-- Apa yang terkunci setelah pembayaran, alokasi produksi, pekerjaan dimulai,
-  atau sebagian barang diserahkan?
-- Bagaimana penambahan/pengurangan kuantitas setelah produksi dimulai
-  diperlakukan?
-- Apa status lifecycle order yang dilihat CS, terpisah dari status batch
-  produksi dan status pembayaran?
+**Alur lapangan yang disepakati**
+
+- Sebelum nota dicatat, CS telah menyepakati harga, waktu produksi, dan
+  ketentuan lain dengan konsumen.
+- Bila pesanan memerlukan desain, user desain membuat atau memeriksa desain
+  terlebih dahulu dan konsumen menyetujuinya sebelum CS membuat nota.
+- Saat CS membuat nota, pesanan langsung resmi dan nomor nota langsung
+  diterbitkan. Draft/Quotation sebelum nomor nota bukan tahap transaksi yang
+  perlu dicatat sebagai nota di aplikasi.
+- Saat membuat nota, CS memilih apakah belum ada pembayaran, menerima
+  pembayaran muka (DP), atau menerima pembayaran lunas. Nilai pembayaran
+  tetap perlu dicatat sebagai transaksi pembayaran.
+- Setelah nota dibuat, CS atau user desain membuat SPK untuk diserahkan kepada
+  operator mesin.
+- CS dan operator mengetahui apakah pekerjaan dilakukan internal atau
+  dialihkan ke pihak luar. Pihak yang mengatur pekerjaan luar dapat berupa CS
+  yang mengirim file melalui email/WhatsApp atau kepala produksi yang datang
+  ke pihak tersebut.
+- Setelah produksi, operator menyerahkan hasil bersama SPK kembali kepada CS.
+  Hasil kemudian ditandai siap/belum diambil sampai konsumen melakukan
+  pengambilan.
+- Status Hapus Nota dipakai terutama untuk nota duplikat akibat kesalahan
+  input. Tidak ada alur pengembalian dana dalam proses bisnis yang dijelaskan
+  saat ini.
+
+**Hal yang masih perlu diputuskan**
+
+- Apakah tahap quotation tetap memerlukan fitur/riwayat dalam aplikasi, atau
+  kesepakatan sebelum nota sepenuhnya dilakukan di luar aplikasi?
+- Data desain apa yang perlu dicatat: file/link, versi, bukti persetujuan,
+  waktu, atau hanya status desain disetujui?
+- Apakah nota dapat diubah setelah dibuat? Jika ya, perubahan apa yang
+  diperbolehkan sebelum dan sesudah SPK dibuat, pekerjaan dialokasikan,
+  produksi dimulai, atau barang diserahkan?
+- Apakah SPK diterbitkan satu per nota atau dapat mewakili batch produksi
+  gabungan beberapa nota? Bagaimana SPK nota dihubungkan ke batch gabungan?
+- Untuk duplikasi nota, siapa boleh mengubahnya menjadi Hapus Nota, apakah
+  alasan wajib dicatat, dan bagaimana jika nota duplikat sudah memiliki
+  pembayaran atau SPK?
+- Apa status lifecycle nota yang dibutuhkan, terpisah dari status produksi,
+  kesiapan barang, pembayaran, dan pengambilan?
 
 **Hasil yang harus disepakati:** state pesanan dan matriks perubahan data
-sebelum/sesudah konfirmasi, pembayaran, produksi, dan pengambilan.
+sejak nota resmi dibuat sampai ditutup, termasuk perubahan, pembatalan, dan
+penanganan duplikasi.
 
 ### 3. Harga, estimasi biaya, dan margin
 
@@ -73,7 +103,10 @@ estimasi-versus-aktual untuk biaya produksi.
 
 ### 4. Perencanaan dan pekerjaan produksi
 
-- Siapa menentukan rencana jalur: CS saat transaksi, penjadwal, atau operator?
+- Bagaimana SPK yang dibuat CS/desain menjadi antrean kerja operator?
+- Apakah pekerjaan vendor dicatat sebagai pekerjaan produksi yang sama dengan
+  jalur berbeda, atau mempunyai langkah pemesanan/pengiriman/penerimaan
+  tersendiri?
 - Apa yang dimaksud satu batch/file cetak? Kapan item dari beberapa nota boleh
   digabung (mesin, bahan, lebar, warna, finishing, deadline, vendor)?
 - Apakah satu batch hanya memakai satu mesin/vendor dan satu jenis jalur?
@@ -92,16 +125,26 @@ penggabungan, serta definisi kuantitas dialokasikan/selesai/gagal.
 
 ### 5. Vendor dan pengerjaan pihak luar
 
-- Apakah vendor mempunyai data master sendiri atau berbagi kontak dengan
-  Supplier bahan?
-- Informasi apa yang diperlukan untuk vendor cetak (kontak, layanan, tarif,
-  termin, status aktif)?
-- Bagaimana order vendor, harga aktual, bukti pengiriman, penerimaan, dan
-  pemeriksaan dilakukan?
-- Apakah vendor dapat menerima sebagian kuantitas atau mengirim hasil parsial?
-- Bagaimana stok internal dicatat jika bahan dibawa/dikirim ke vendor?
+**Istilah sementara:** gunakan label **Mitra Produksi** pada antarmuka untuk
+pihak luar yang mengerjakan pesanan pelanggan. Istilah **Supplier** tetap
+dipakai untuk pemasok bahan/material yang dibeli perusahaan. `Vendor` dapat
+dipakai sebagai istilah teknis bila sesuai konvensi, tetapi pada UI berisiko
+tertukar dengan pemasok barang.
+
+**Hal yang masih perlu diputuskan**
+
+- Apakah Mitra Produksi mempunyai master data sendiri atau berbagi identitas
+  kontak dengan Supplier?
+- Informasi apa yang diperlukan untuk Mitra Produksi (kontak, jenis layanan,
+  tarif, termin, status aktif)?
+- Bagaimana pengiriman pekerjaan, biaya aktual, progres, penerimaan, dan
+  pemeriksaan dilakukan bila instruksi dapat dikirim CS melalui email/WhatsApp
+  atau dibawa kepala produksi?
+- Apakah Mitra Produksi dapat menerima sebagian kuantitas atau mengirim hasil
+  parsial?
+- Bagaimana stok internal dicatat jika bahan dibawa/dikirim ke Mitra Produksi?
 - Siapa yang bertanggung jawab atas bahan, hasil cacat, cetak ulang, dan
-  kekurangan vendor?
+  kekurangan hasil pihak luar?
 
 **Hasil yang harus disepakati:** tahapan vendor dan tanggung jawab biaya,
 kuantitas, serta bahan.
@@ -145,9 +188,10 @@ parsial yang dapat direkonsiliasi.
 
 ### 8. Pembayaran dan keuangan
 
-- Kapan pembayaran dapat dicatat relatif terhadap konfirmasi pesanan,
-  produksi, dan pengambilan?
-- Apakah pembayaran parsial, deposit, kelebihan bayar, refund, pembatalan,
+- Nota dapat dibuat tanpa pembayaran, dengan pembayaran muka (DP), atau
+  langsung lunas sesuai keputusan CS.
+- Belum ada proses pengembalian dana dalam alur lapangan yang dijelaskan.
+- Apakah pembayaran tambahan setelah DP, kelebihan bayar, pembatalan,
   piutang, dan pembayaran gabungan didukung?
 - Apakah satu pembayaran hanya terkait satu nota?
 - Bagaimana tunai, transfer, biaya administrasi, bukti transfer, dan

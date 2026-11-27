@@ -35,7 +35,7 @@ Persediaan
 Master Data
   Konsumen
   Supplier
-  Vendor
+  Mitra Produksi
   Mesin/Peralatan
   Produk
   Tipe Konsumen
@@ -53,8 +53,16 @@ Pengaturan
 
 Pengelompokan menu mengikuti alur kerja. **Transaksi & Laporan** menyatukan
 pesanan, pembayaran, dan laporan. **Produksi** mengelola pekerjaan cetak
-internal/vendor dan (bila diperlukan) antrean serah-terima. Master Data
-menyediakan pilihan untuk transaksi, produksi, dan persediaan.
+internal maupun pihak luar dan (bila diperlukan) antrean serah-terima.
+Master Data menyediakan pilihan untuk transaksi, produksi, dan persediaan.
+
+Alur layar nota mengikuti kondisi lapangan: kesepakatan dan persetujuan desain
+yang diperlukan terjadi sebelum nota; saat disimpan, nota resmi langsung
+mendapat nomor. CS mencatat kondisi pembayaran awal (belum bayar, DP, atau
+lunas), lalu CS/user desain membuat SPK untuk operator. Setelah produksi,
+operator mengembalikan hasil bersama SPK kepada CS; detail nota menjadi tempat
+untuk melihat kesiapan hasil dan mencatat pengambilan. Pencatatan quotation
+dan aturan perubahan atau penghapusan nota masih menunggu keputusan audit.
 
 ## Daftar halaman dan URL
 
@@ -68,8 +76,8 @@ menyediakan pilihan untuk transaksi, produksi, dan persediaan.
 
 | Menu/halaman | Tabel/Domain | URL | Fitur |
 |---|---|---|---|
-| Nota Penjualan | `nota` | `/nota` | Daftar nota, pencarian/filter, buat nota, lihat ringkasan transaksi dan progres, buka detail |
-| Detail Nota (non-menu) | `nota`, `nota_isi`, `nota_bayar`, produksi*, pemenuhan* | `/nota/detail/{id}` | Edit header dan item pesanan, nilai transaksi, CRUD pembayaran dalam konteks nota, progres produksi, jumlah siap/diambil, catat/lihat pengambilan, invoice |
+| Nota Penjualan | `nota` | `/nota` | Daftar nota, pencarian/filter, buat nota resmi bernomor setelah kesepakatan, lihat ringkasan transaksi dan progres, buka detail |
+| Detail Nota (non-menu) | `nota`, `nota_isi`, `nota_bayar`, SPK*, produksi*, pemenuhan* | `/nota/detail/{id}` | Kelola header/item sesuai aturan perubahan, nilai transaksi, pembayaran, buat/cetak SPK, lihat hasil dan kesiapan setelah SPK kembali dari operator, catat/lihat pengambilan, invoice |
 | Laporan Harian | `laporan`, `laporan_isi` | `/laporan` | Lihat dan kelola laporan harian sesuai aturan keuangan |
 | Riwayat Pembayaran | `nota_bayar` | `/nota/bayar` | Daftar pembayaran lintas nota; pencarian/filter; tautan ke detail nota; bukan halaman CRUD pembayaran |
 | Riwayat Laporan | `laporan_log` atau audit* | `/log-laporan` | Telusuri perubahan laporan |
@@ -82,8 +90,8 @@ membuka nota terkait. Ini bukan tabel riwayat baru dan bukan CRUD kedua.
 
 | Menu/halaman | Tabel/Domain | URL | Fitur |
 |---|---|---|---|
-| Data Produksi | pekerjaan*, alokasi pekerjaan*, `nota_isi` | `/cetak` | Daftar batch/file, filter status/jalur/alat/vendor, buat pekerjaan dari kuantitas item nota |
-| Detail Produksi (non-menu) | pekerjaan*, alokasi pekerjaan*, `nota_isi`, persediaan*, `vendor` | `/cetak/detail/{id}` | Kelola alokasi, jalur Internal/Vendor, mesin/vendor, progres dan hasil, pemakaian bahan internal, sisa/limbah, penerimaan dan pemeriksaan vendor |
+| Data Produksi | pekerjaan*, alokasi pekerjaan*, SPK*, `nota_isi` | `/cetak` | Daftar batch/file dan SPK, filter status/jalur/alat/Mitra Produksi, buat pekerjaan dari kuantitas item nota |
+| Detail Produksi (non-menu) | pekerjaan*, alokasi pekerjaan*, `nota_isi`, persediaan*, `mitra_produksi` | `/cetak/detail/{id}` | Kelola alokasi, jalur Internal/pihak luar, mesin atau Mitra Produksi, progres dan hasil, pemakaian bahan internal, sisa/limbah, pemeriksaan hasil, dan serah hasil beserta SPK kembali kepada CS |
 
 Satu pekerjaan dapat berisi beberapa item/nota. Satu item nota dapat
 dialokasikan ke beberapa pekerjaan dengan kuantitas berbeda.
@@ -122,7 +130,7 @@ perilaku stok bahan cetak dan material belum tentu sama.
 |---|---|---|---|
 | Konsumen | `konsumen`, tipe konsumen* | `/konsumen` | Kelola konsumen transaksi |
 | Supplier | `supplier` | `/supplier` | Kelola pemasok bahan/material |
-| Vendor | `vendor` (usulan) | `/vendor` | Kelola vendor produksi yang dipilih pada pekerjaan Vendor |
+| Mitra Produksi | `mitra_produksi` (usulan) | `/mitra-produksi` | Kelola pihak luar yang dipilih pada pekerjaan jalur Mitra Produksi |
 | Mesin/Peralatan | `mesin`, tipe mesin* | `/mesin` | Kelola mesin/peralatan produksi |
 | Produk | `produk`, jenis bahan/material, harga* | `/produk` | Kelola produk berjenis Cetak/Jasa serta atribut teknis dan harga |
 | Tipe Konsumen | tipe konsumen* | `/konsumen-tipe` | Kelola klasifikasi konsumen |
@@ -131,9 +139,11 @@ perilaku stok bahan cetak dan material belum tentu sama.
 | Harga Khusus | `harga_khusus`, `produk`, `konsumen` | `/harga-khusus` | Kelola aturan harga khusus |
 | Finishing | `finishing` | `/finishing` | Kelola opsi finishing |
 
-Vendor ditempatkan di Master Data sebagai referensi pekerjaan. Apakah vendor
-dan supplier berbagi entitas kontak atau menjadi master terpisah diputuskan
-setelah kebutuhan operasional diaudit.
+Mitra Produksi ditempatkan di Master Data sebagai referensi pekerjaan.
+Supplier adalah pemasok bahan/material; apakah keduanya berbagi identitas
+kontak atau menjadi master terpisah diputuskan setelah kebutuhan operasional
+diaudit. Label UI **Mitra Produksi** disarankan agar tidak disalahartikan
+sebagai Supplier, sedangkan nama tabel dan URL final masih terbuka.
 
 ### Pengaturan
 
@@ -156,7 +166,7 @@ setelah kebutuhan operasional diaudit.
 /cetak
   -> pilih item/kuantitas dari satu atau beberapa nota
   -> /cetak/detail/{id}
-       -> proses internal atau vendor
+       -> proses internal atau Mitra Produksi
        -> catat hasil dan pemakaian persediaan yang relevan
 
 /nota/bayar
@@ -169,12 +179,12 @@ setelah kebutuhan operasional diaudit.
 | Role konseptual | Area utama |
 |---|---|
 | CS/Kasir | Nota, detail nota, konsumen, produk; pembayaran dari detail nota |
-| Penjadwal/Kepala Produksi | Daftar dan alokasi pekerjaan, mesin/vendor |
+| Penjadwal/Kepala Produksi | Daftar dan alokasi pekerjaan, mesin/Mitra Produksi |
 | Operator | Detail batch, hasil, pemakaian bahan, sisa/limbah |
-| Petugas Vendor/Procurement | Vendor, order/kemajuan vendor, penerimaan hasil |
+| Petugas Mitra Produksi/Procurement | Data Mitra Produksi, progres pihak luar, penerimaan hasil |
 | Petugas Counter | Detail nota dan pengambilan; antrean khusus bila disepakati |
 | Keuangan/Admin | Riwayat pembayaran, laporan, penutupan dan koreksi sesuai izin |
-| Pengelola Master | Produk, harga, bahan, mesin, supplier, vendor, dan master terkait |
+| Pengelola Master | Produk, harga, bahan, mesin, supplier, Mitra Produksi, dan master terkait |
 
 Ini bukan keputusan permission. Satu akun dapat memegang beberapa tanggung
 jawab sesuai organisasi.

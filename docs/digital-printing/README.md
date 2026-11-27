@@ -13,7 +13,7 @@
 2. [Konsep Frontend](./02-konsep-frontend.md) — kelompok menu, halaman, URL,
    pengguna, dan fungsi UI.
 3. [Alur Operasional](./03-alur-operasional.md) — simulasi nota, produksi
-   gabungan/parsial, bahan, vendor, dan pengambilan.
+   gabungan/parsial, bahan, pihak luar, dan pengambilan.
 4. [Audit Sebelum Database](./04-audit-sebelum-database.md) — urutan bahasan,
    keputusan yang harus dibuat, dan kriteria untuk mulai merancang skema.
 
@@ -57,7 +57,9 @@ ini sebelum memilih bagian yang layak digunakan kembali.
 | Pesanan Jasa | Baris jasa yang tidak menjadi barang untuk diserahkan |
 | Pekerjaan/batch | Satu unit kerja produksi yang dapat memuat beberapa item dan kuantitas |
 | Jalur Internal | Pekerjaan dikerjakan sendiri menggunakan alat dan/atau stok internal |
-| Jalur Vendor | Pekerjaan dikerjakan vendor; penerimaan hasil perlu dicatat |
+| Mitra Produksi | Pihak luar yang mengerjakan pesanan konsumen; dibedakan dari Supplier bahan/material |
+| Jalur Mitra Produksi | Pekerjaan dikerjakan pihak luar; progres dan penerimaan hasil perlu dicatat |
+| SPK | Surat Perintah Kerja yang dibuat CS/user desain setelah nota resmi dan diserahkan bersama pekerjaan kepada operator |
 | Siap diserahkan | Kuantitas hasil yang lolos penyelesaian/pemeriksaan dan dapat diambil konsumen |
 | Pengambilan | Transaksi serah-terima yang dapat mencakup beberapa item dan terjadi bertahap |
 
