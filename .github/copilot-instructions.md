@@ -1,1 +1,1 @@
-[AI_RULES](..\docs\AI_RULES.md)
+[AI_RULES](..\AI_RULES.md)

@@ -125,7 +125,7 @@ _modules/*
 .kilo/
 .vscode/
 AGENTS.md
-docs/AI_RULES.md
+AI_RULES.md
 
 /results/
 /phpunit*.xml
