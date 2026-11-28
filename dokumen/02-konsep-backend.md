@@ -1,0 +1,134 @@
+# Konsep Backend: Struktur MVC, Namespace, dan Integrasi CORE
+
+> **Status: konsep untuk dibekukan.** Turunan dari
+> [Konsep Utama](./00-konsep-utama.md) dan [Konsep Frontend](./01-konsep-frontend.md).
+> Belum menjadi kode final. Tujuan dokumen ini mengunci struktur folder, namespace,
+> pola route, dan cara integrasi dengan vendor CORE sebelum implementasi.
+
+## 1. Prinsip
+
+Cermin 5 lapis: URL ↔ Controller ↔ Model ↔ View ↔ Tabel memakai nama grup yang
+sama. Satu fitur = satu namespace = satu folder = satu prefix tabel.
+
+## 2. Struktur folder per divisi
+
+```text
+app/
+  Controllers/
+    Printing/        Nota.php, NotaIsi.php, NotaBayar.php, Cetak.php, Produk.php, ...
+    Billboard/       Sewa.php, Lokasi.php, Tagihan.php
+    Admin/           Keuangan.php, LaporanKeuangan.php
+    Advertising/     Produk.php, Bahan.php, Order.php
+    (root)           Home.php, Dropdown.php, Konsumen.php, Supplier.php, Mitra.php
+  Models/
+    Printing/  Billboard/  Admin/  Advertising/   (root) untuk umum
+  Views/
+    printing/  billboard/  admin/  advertising/   (root) untuk umum
+  Database/
+    Migrations/      ..._CreatePrintingNota.php, ..._CreateBillboardSewa.php, ...
+    Seeds/
+```
+
+Namespace mengikuti PSR-4 bawaan (`App\` → `app/`), jadi
+`App\Controllers\Printing\Nota`, `App\Models\Printing\Nota`.
+
+## 3. Konvensi penamaan
+
+| Lapis | Pola | Contoh |
+|---|---|---|
+| Controller | `App\Controllers\<Divisi>\<Nama>` | `App\Controllers\Printing\Nota` |
+| Model | `App\Models\<Divisi>\<Nama>` | `App\Models\Printing\Nota` |
+| View | `app\Views\<divisi>\<nama>\` | `app/Views/printing/nota/` |
+| Tabel | `<prefix>_<nama>` | `dp_nota`, `dp_nota_isi` |
+| Route | `/<divisi>/<nama>` | `/printing/nota` |
+
+Divisi umum (tanpa folder) memakai root: `App\Controllers\Konsumen`, view
+`app/Views/konsumen/`, tabel `konsumen`.
+
+## 4. Integrasi vendor CORE
+
+CORE menyediakan halaman admin bawaan di bawah `vendor/*` dan **tidak diduplikasi**
+di proyek. APP hanya:
+
+1. Mendaftarkan menu bisnis di `app/Config/CrbMenu.php` (`$menuApp`).
+2. Mengatur hak akses modul di `app/Config/CrbAkses.php` (`$modules`).
+3. Memakai filter `crbAkses` pada setiap route nonpublik.
+4. Mengubah label/ikon menu CORE via `CrbMenu::$menuCore` bila perlu (key & URL
+   CORE tidak dapat diubah).
+
+Controller CORE bersifat `public` agar dapat dioverride bila perlu (extend, jangan
+duplikasi). Halaman CORE: profil, user-list, user-login, setting-umum/cache/optimasi,
+log-email, statistik.
+
+## 5. Pola route
+
+Setiap grup route memakai namespace divisi + filter `crbAkses:<key>`.
+
+```php
+// app/Config/Routes.php
+$routes->group('printing', ['namespace' => 'App\Controllers\Printing'], function ($routes) {
+    $routes->group('nota', function ($routes) {
+        $routes->get('', 'Nota::index',            ['filter' => 'crbAkses:printing.nota']);
+        $routes->match(['GET', 'POST'], 'tabel', 'Nota::tabel', ['filter' => 'crbAkses:printing.nota']);
+        $routes->post('simpan', 'Nota::simpan',    ['filter' => 'crbAkses:printing.nota']);
+        $routes->get('detail/(:num)', 'NotaDetail::index/$1', ['filter' => 'crbAkses:printing.nota']);
+    });
+});
+```
+
+Key modul (mis. `printing.nota`) harus terdaftar di `CrbAkses::$modules` dan
+dipakai sebagai key menu di `CrbMenu::$menuApp` agar visibilitas menu dan
+keamanan route memakai aturan yang sama.
+
+## 6. Hak akses per divisi
+
+Kebijakan modul didefinisikan di `app/Config/CrbAkses.php`. Contoh:
+
+```php
+public array $modules = [
+    'home.dashboard'        => 'session',
+    'profil'                => 'session',
+    'konsumen'              => 'session',
+    'printing.nota'         => ['admin', 'user'],
+    'printing.produksi'     => ['admin', 'produksi'],
+    'printing.persediaan'   => ['admin', 'gudang'],
+    'billboard.sewa'        => ['admin', 'marketing'],
+    'admin.keuangan'        => ['admin', 'keuangan'],
+    'advertising.order'     => ['admin', 'marketing'],
+    // + key modul CORE (vendor.*) tetap dipertahankan
+];
+```
+
+Group default CORE: `superadmin`, `admin`, `user`, `developer`, `beta`. Group
+divisi (mis. `produksi`, `gudang`, `keuangan`, `marketing`) ditambah manual di
+`app/Config/AuthGroups.php`. Satu user satu group. Tidak ada permission
+CRUD/action; hak akses bersifat module-level.
+
+## 7. Organisasi migration
+
+Migration mengikuti prefix divisi dan diberi urutan tanggal:
+
+```text
+2026-...-000001_CreateUmum.php          (konsumen, supplier, mitra, mesin + divisi)
+2026-...-000002_CreatePrintingMaster.php (dp_produk, dp_bahan, dp_harga_*)
+2026-...-000003_CreatePrintingTransaksi.php (dp_nota, dp_cetak, dp_laporan)
+2026-...-000004_CreateBillboard.php     (bb_*)
+2026-...-000005_CreateAdmin.php         (adm_*)
+2026-...-000006_CreateLog.php           (log_*)
+```
+
+Migration CORE (Shield, Settings, log_email) berjalan lebih dulu; migration
+proyek memakai `--all` dan merujuk tabel CORE (mis. `users`).
+
+## 8. Batas tanggung jawab
+
+- **CORE**: capability (auth, profil, user, setting, log email, statistik, hak
+  akses mekanisme, menu bawaan).
+- **APP**: domain bisnis per divisi (printing, billboard, admin, advertising),
+  policy akses (`CrbAkses`), dan menu bisnis (`CrbMenu`).
+
+## 9. Dokumentasi berikutnya
+
+1. Skema database per divisi (migration + relasi + kolom `divisi`).
+2. Aturan lintas divisi (keuangan `adm_`, pelaporan, hak akses per divisi).
+3. Panduan implementasi CRUD per divisi mengikuti pola yang sudah ada.

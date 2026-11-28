@@ -1,0 +1,68 @@
+﻿Berkas     : D:\Data Aplikasi\Codeigniter\digital-printing\dokumen\lampiran\db_nota.mde
+Provider   : Microsoft.ACE.OLEDB.16.0 (Mode=Share Deny Write)
+Waktu baca : 2026-09-30 02:29:54
+
+## Tabel (2)
+- nota_data
+- nota_isi
+
+## Tabel: nota_data
+Kolom:
+  - Nota | Integer (I4) | len= | prec=10 | scale= | null=False
+  - Tanggal | Date (DATE) | len= | prec= | scale= | null=True
+  - Nama | Text (WSTR) | len=50 | prec= | scale= | null=True
+  - Subtotal | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Diskon | SmallInt (I2) | len= | prec=5 | scale= | null=True
+  - Net_Total | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Bayar | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Sisa | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Status | Text (WSTR) | len=50 | prec= | scale= | null=True
+  - Tanggal_1 | Date (DATE) | len= | prec= | scale= | null=True
+  - Metode_1 | Text (WSTR) | len=10 | prec= | scale= | null=True
+  - Jumlah_1 | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Tanggal_2 | Date (DATE) | len= | prec= | scale= | null=True
+  - Metode_2 | Text (WSTR) | len=10 | prec= | scale= | null=True
+  - Jumlah_2 | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Barang | Text (WSTR) | len=10 | prec= | scale= | null=True
+  - Tgl_Ambil | Date (DATE) | len= | prec= | scale= | null=True
+Primary key:
+  - Nota
+Index:
+  - Index_B88F4E07_861A_4552 | kolom=Nota | unik=True | pk=True
+  - Nama | kolom=Nama | unik=False | pk=False
+Contoh baris: Nota | Tanggal | Nama | Subtotal | Diskon | Net_Total | Bayar | Sisa | Status | Tanggal_1 | Metode_1 | Jumlah_1 | Tanggal_2 | Metode_2 | Jumlah_2 | Barang | Tgl_Ambil
+  - 12125 | 1/2/2023 00:00:00 | Aldea Creative | 72000 | 0 | 72000 | 72000 | 0 | Lunas | 1/2/2023 00:00:00 | Tunai | 72000 | NULL | NULL | NULL | NULL | NULL
+  - 12126 | 1/2/2023 00:00:00 | Harsono | 91000 | 0 | 91000 | 91000 | 0 | Lunas | 1/5/2023 00:00:00 | Tunai | 91000 | NULL | NULL | NULL | NULL | NULL
+  - 12127 | 1/2/2023 00:00:00 | Tedi  | 90000 | 0 | 90000 | 90000 | 0 | Lunas | 1/2/2023 00:00:00 | Tunai | 90000 | NULL | NULL | NULL | NULL | NULL
+  - 12128 | 2/1/2023 00:00:00 | Polres Cirebon Kota | 88000 | 0 | 88000 | 88000 | 0 | Lunas | 2/1/2023 00:00:00 | Tunai | 88000 | NULL | NULL | NULL | NULL | NULL
+  - 12129 | 2/1/2023 00:00:00 | Pak lili | 96000 | 0 | 96000 | 96000 | 0 | Lunas | 2/1/2023 00:00:00 | Tunai | 96000 | NULL | NULL | NULL | NULL | NULL
+  - 12130 | 1/2/2023 00:00:00 | Eiger | 72000 | 0 | 72000 | 72000 | 0 | Lunas | 1/3/2023 00:00:00 | Tunai | 72000 | NULL | NULL | NULL | NULL | NULL
+  - 12131 | 1/2/2023 00:00:00 | Second sunyaragi | 33000 | 0 | 33000 | 33000 | 0 | Lunas | 1/2/2023 00:00:00 | Tunai | 33000 | NULL | NULL | NULL | NULL | NULL
+  - 12132 | 1/2/2023 00:00:00 | Jasa Wisata Ayu | 128000 | 0 | 128000 | 128000 | 0 | Lunas | 1/2/2023 00:00:00 | Transfer | 128000 | NULL | NULL | NULL | NULL | NULL
+  - 12133 | 1/2/2023 00:00:00 | Bu Dini | 65000 | 0 | 65000 | 65000 | 0 | Lunas | 12/30/2022 00:00:00 | Tunai | 50000 | 1/2/2023 00:00:00 | Tunai | 15000 | NULL | NULL
+  - 12134 | 1/3/2023 00:00:00 | Pak Sugih | 132000 | 0 | 132000 | 132000 | 0 | Lunas | 1/6/2023 00:00:00 | Tunai | 132000 | NULL | NULL | NULL | NULL | NULL
+
+## Tabel: nota_isi
+Kolom:
+  - ﻿Nota | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Tema | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Bahan | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - L | Double (R8) | len= | prec=15 | scale= | null=True
+  - P | Double (R8) | len= | prec=15 | scale= | null=True
+  - Qty | Double (R8) | len= | prec=15 | scale= | null=True
+  - Harga | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Subtotal | Integer (I4) | len= | prec=10 | scale= | null=True
+Index:
+  - Nota | kolom=﻿Nota | unik=False | pk=False
+Contoh baris: ﻿Nota | Tema | Bahan | L | P | Qty | Harga | Subtotal
+  - 12847 | Spanduk Tanah Kavling  Siwuni | Flexy 300 | 3 | 1.5 | 1 | 18000 | 81000
+  - 12847 | Banner Tanah Kavling | Flexy 300 | 0.6 | 1 | 2 | 18000 | 22000
+  - 12848 | Spanduk Pisah Sambut | Flexy 300 | 4 | 2 | 1 | 22000 | 176000
+  - 12848 | Spanduk Selamat Datang | Flexy 300 | 4 | 1 | 1 | 22000 | 88000
+  - 12848 | Spanduk Gathering | Flexy 300 | 3 | 1.2 | 1 | 22000 | 80000
+  - 12849 | Spanduk Ghost Northen | Flexy 300 | 1.5 | 2.5 | 1 | 18000 | 68000
+  - 12850 | Spanduk Umroh | Flexy 300 | 3 | 1 | 1 | 22000 | 66000
+  - 12850 | Visual Banner | Flexy 300 | 2 | 1 | 1 | 22000 | 44000
+  - 12851 | Poster Sushi Festival | Albatros | 0.6 | 1 | 2 | 150000 | 180000
+  - 12852 | Visual Papan Nama | Korea 440 | 3 | 2 | 2 | 55000 | 660000
+

@@ -1,0 +1,62 @@
+﻿Berkas     : D:\Data Aplikasi\Codeigniter\digital-printing\dokumen\lampiran\db_laporan.mde
+Provider   : Microsoft.ACE.OLEDB.16.0 (Mode=Share Deny Write)
+Waktu baca : 2026-09-30 02:29:53
+
+## Tabel (2)
+- laporan_data
+- laporan_isi
+
+## Tabel: laporan_data
+Kolom:
+  - Tanggal | Date (DATE) | len= | prec= | scale= | null=False
+  - Pemasukan | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Pengeluaran | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Pendapatan | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Transfer | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Tunai | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Diserahkan | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Diterima | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Diketahui | Text (WSTR) | len=255 | prec= | scale= | null=True
+Primary key:
+  - Tanggal
+Index:
+  - PrimaryKey | kolom=Tanggal | unik=True | pk=True
+  - Tanggal | kolom=Tanggal | unik=True | pk=False
+Contoh baris: Tanggal | Pemasukan | Pengeluaran | Pendapatan | Transfer | Tunai | Diserahkan | Diterima | Diketahui
+  - 1/2/2023 00:00:00 | 1416000 | 50000 | 1366000 | 1022000 | 344000 | Null | Null | Null
+  - 1/3/2023 00:00:00 | 670000 | 0 | 670000 | 0 | 670000 | Null | Null | Null
+  - 1/4/2023 00:00:00 | 180000 | 15000 | 165000 | 87000 | 78000 | Null | Null | Null
+  - 1/5/2023 00:00:00 | 4464000 | 20000 | 4444000 | 87000 | 4357000 | Null | Null | Null
+  - 1/6/2023 00:00:00 | 1055000 | 15000 | 1040000 | 0 | 1040000 | Null | Null | Null
+  - 1/9/2023 00:00:00 | 977000 | 50000 | 927000 | 306000 | 621000 | Null | Null | Null
+  - 1/10/2023 00:00:00 | 1643000 | 50000 | 1593000 | 854000 | 739000 | Null | Null | Null
+  - 1/11/2023 00:00:00 | 233000 | 0 | 233000 | 0 | 233000 | Null | Null | Null
+  - 1/12/2023 00:00:00 | 670000 | 35000 | 635000 | 264000 | 371000 | Null | Null | Null
+  - 1/13/2023 00:00:00 | 7739000 | 15000 | 7724000 | 7498000 | 226000 | Null | Null | Null
+
+## Tabel: laporan_isi
+Kolom:
+  - Tanggal | Date (DATE) | len= | prec= | scale= | null=True
+  - Nota | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Nama | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Qty | Byte (UI1) | len= | prec=3 | scale= | null=True
+  - Satuan | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Harga | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Pemasukan | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Pengeluaran | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Keterangan | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - id | Integer (I4) | len= | prec=10 | scale= | null=False
+Index:
+  - Tanggal | kolom=Tanggal | unik=False | pk=False
+Contoh baris: Tanggal | Nota | Nama | Qty | Satuan | Harga | Pemasukan | Pengeluaran | Keterangan | id
+  - 1/2/2023 00:00:00 | 12117 | Pa Aji | 1 | Nota | 894000 | 894000 | 0 | Transfer | 1
+  - 1/2/2023 00:00:00 | 12128 | Polres Cirebon Kota | 1 | Nota | 88000 | 88000 | 0 | Tunai - Lunas | 2
+  - 1/2/2023 00:00:00 | 12129 | Pak lili | 1 | Nota | 96000 | 96000 | 0 | Tunai - Lunas | 3
+  - 1/2/2023 00:00:00 | 2001 | Lap Kain | 1 | Karung | 50000 | 0 | 50000 | NULL | 4
+  - 1/2/2023 00:00:00 | 12131 | Second sunyaragi | 1 | Nota | 33000 | 33000 | 0 | Tunai - Lunas | 5
+  - 1/2/2023 00:00:00 | 12127 | Tedi | 1 | Nota | 90000 | 90000 | 0 | Tunai - Lunas | 6
+  - 1/2/2023 00:00:00 | 12125 | Aldea Creative | 1 | Nota | 72000 | 72000 | 0 | Tunai - Lunas | 7
+  - 1/2/2023 00:00:00 | 12132 | Jasa Wisata Ayu | 1 | Nota | 128000 | 128000 | 0 | Transfer - Lunas | 8
+  - 1/2/2023 00:00:00 | 12133 | Bu Dini | 1 | Nota | 15000 | 15000 | 0 | Tunai - Lunas | 9
+  - 1/3/2023 00:00:00 | 12130 | Eiger | 1 | Nota | 72000 | 72000 | 0 | Tunai - Lunas | 10
+

@@ -1,0 +1,284 @@
+# Konsep Utama Portal MA
+
+> **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
+> dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
+> folder, dan klasifikasi tabel) **sebelum** menulis dokumen turunan atau
+> menyentuh kode. Bila ada dokumen lain yang bertentangan, dokumen ini yang
+> berlaku selama statusnya masih konsep.
+
+## 1. Konteks proyek
+
+- **MA = Mulyatama Abadi**, perusahaan yang bergerak di produk dan jasa:
+  digital printing, advertising, dan billboard (sewa reklame).
+- **Portal MA** adalah **proyek utama** (versi final) yang menampung seluruh
+  divisi dalam satu aplikasi.
+- "Rombak total" di sini berarti **membangun versi final**, bukan dari nol:
+  `portal-ma.lama` gagal, `digital-printing` adalah versi baru yang matang, lalu
+  **disesuaikan** ke struktur multi-divisi Portal MA. Jadi Portal MA = kode
+  `digital-printing` + penyesuaian (prefix `dp_`, shared `divisi`, CORE, multi-divisi).
+- Basis kode Portal MA yang baru bersumber dari proyek `digital-printing`
+  (<https://github.com/cirebonweb/digital-printing>). Backup proyek lama
+  tersimpan di `portal-ma.lama`
+  (<https://github.com/cirebonweb/portal-ma-lama>) — tidak dipakai sebagai acuan
+  aktif, hanya bahan pembanding/arsip.
+- Alasan versi lama gagal: `portal-ma.lama` **buntu** pada tahap CRUD karena
+  status barang, kategori produk, dan jalur cetak yang kaku. Rincian kebuntuan
+  tercatat pada arsip `digital-printing/dokumen/07-analisis-dokumen-lama.md`.
+- Fondasi admin (auth, profil, pengguna, setting, log email, statistik) memakai
+  vendor CORE `cirebonweb/core`
+  (<https://github.com/cirebonweb/core>) — lihat §2b.
+
+## 2. Divisi, prefix, folder, dan URL
+
+Satu divisi = satu prefix tabel = satu folder = satu grup URL.
+
+| Divisi | Prefix tabel | Folder & URL | Keterangan |
+|---|---|---|---|
+| Digital Printing | `dp_` | `printing/*` | Divisi yang dikerjakan pertama |
+| Advertising | `adv_` | `advertising/*` | Belum dikerjakan, konsep sudah fix |
+| Billboard | `bb_` | `billboard/*` | Bagian dari advertising, dipisah karena sifatnya hanya sewa reklame |
+| Admin Keuangan | `adm_` | `admin/*` | Keuangan lintas 3 divisi operasional |
+| Umum | (tanpa prefix) | root (tanpa folder) | Master lintas divisi: konsumen, supplier, mitra, dll |
+| Log Sistem | `log_` | `log-*` | Log sistem lain (email/notifikasi bawaan CORE di `vendor/*`) |
+
+**Urutan pengerjaan:** printing → billboard → admin keuangan → advertising.
+
+## 2b. Vendor CORE (halaman bawaan)
+
+Halaman admin bawaan disediakan CORE dan **tidak dibuat ulang** di proyek. Semua
+URL CORE berada di bawah prefiks `vendor/*` (path datar), sehingga dari URL saja
+jelas mana halaman CORE mana halaman proyek.
+
+| Halaman CORE | URL | Keterangan |
+|---|---|---|
+| Login / Magic Link | `magic-link`, `verify-magic-link` | Autentikasi Shield |
+| Profil | `/profil` | Foto, akun, info, perangkat aktif |
+| Daftar Pengguna | `vendor/user-list` | Kelola akun + group |
+| Riwayat Login | `vendor/user-login` | Device detection dari `auth_logins` |
+| Setting Umum | `vendor/setting-umum` | Sistem, situs, logo, SMTP, Recaptcha |
+| Setting Cache | `vendor/setting-cache` | Durasi & berkas cache |
+| Setting Optimasi | `vendor/setting-optimasi` | Analisis/optimasi database |
+| Log Email | `vendor/log-email` | Riwayat email keluar (tabel `log_email`) |
+| Statistik | `vendor/statistik/*` | Statistik user, login, email |
+
+Hak akses diatur APP lewat `app/Config/CrbAkses.php` (key modul → group), dan
+menu APP didaftarkan di `app/Config/CrbMenu.php` (`$menuApp`). CORE **tidak**
+menyediakan halaman "Role & Permission": group dikelola manual di
+`app/Config/AuthGroups.php` (default: `superadmin`, `admin`, `user`, `developer`,
+`beta`; satu group per user). Rincian: `modul-hak-akses.md` pada CORE.
+
+## 3. Aturan penamaan: cermin 5 lapis
+
+Nama grup yang sama dipakai konsisten di lima lapis. Tujuannya memudahkan
+maintenance: satu fitur cukup dicari di satu namespace.
+
+```text
+URL        : /printing/nota
+Controller : App\Controllers\Printing\Nota
+Model      : App\Models\Printing\Nota
+View       : app\Views\printing\nota\
+Tabel      : dp_nota
+```
+
+## 4. Klasifikasi tabel
+
+### 4.1 Shared + kolom `divisi` (tanpa prefix)
+
+Master yang dapat dipakai lintas divisi memakai satu tabel + kolom `divisi`
+(`0` Umum, `1` Printing, `2` Advertising). Daftar awal:
+
+- `konsumen` (sudah punya kolom `divisi`)
+- `supplier` (tambah kolom `divisi`)
+- `mitra` (tambah kolom `divisi`)
+- `mesin` (tambah kolom `divisi`; lihat §5)
+- `mesin_tipe`, `konsumen_tipe`, `harga_tipe` (master tipe, umum)
+
+### 4.2 Per divisi (berprefix)
+
+Data yang **turunan/relasi dari produk** bersifat spesifik per divisi:
+
+- Printing: `dp_produk`, `dp_bahan`, `dp_bahan_jenis`, `dp_harga_tipe`,
+  `dp_harga_khusus`, `dp_nota`, `dp_nota_isi`, `dp_nota_bayar`, `dp_cetak`,
+  `dp_laporan`, dst.
+- Advertising: `adv_produk`, `adv_bahan`, `adv_order`, dst (konsep).
+- Billboard: `bb_sewa`, `bb_lokasi`, `bb_tagihan`, dst (konsep).
+
+### 4.3 Admin & log
+
+- `adm_*` untuk kas, penerimaan, pengeluaran, dan laporan keuangan lintas divisi.
+- `log_*` untuk log sistem (email, notifikasi, dan sejenisnya).
+
+### 4.4 Aturan memilih
+
+- **Ragu apakah data dipakai lintas divisi** → taruh shared + kolom `divisi`,
+  **jangan** prefix-gandakan.
+- **Turunan/relasi dari produk** → spesifik per divisi (berprefix).
+- Prinsip: biaya menambah kolom `divisi` sekarang jauh lebih murah daripada
+  rename/merge tabel nanti.
+
+## 5. Keputusan `mesin`
+
+`mesin` dibuat **shared + kolom `divisi`** (opsi 2) agar fleksibel untuk
+printing dan advertising.
+
+- Kolom: `divisi` (`0` Umum, `1` Printing, `2` Advertising).
+- Alternatif yang ditolak: `dp_mesin` + `adv_mesin` (opsi 1) — hanya dipakai
+  bila kelak terbukti perlu benar-benar terpisah.
+
+## 6. Draf menu dan URL
+
+### Umum (root)
+
+```text
+/                         beranda
+/konsumen                 konsumen
+/supplier                 supplier
+/mitra                    mitra
+/harga-tipe               harga_tipe
+```
+
+### Vendor CORE (`vendor/*`)
+
+```text
+/profil                       profil
+vendor/user-list              daftar pengguna
+vendor/user-login             riwayat login
+vendor/setting-umum           setting umum
+vendor/setting-cache          setting cache
+vendor/setting-optimasi       setting optimasi
+vendor/log-email              log email
+vendor/statistik/*            statistik
+```
+
+### Printing (`printing/*`, prefix `dp_`)
+
+```text
+/printing/nota                    dp_nota
+/printing/nota/detail/{id}        dp_nota, dp_nota_isi, dp_nota_bayar
+/printing/nota/bayar              dp_nota_bayar
+/printing/laporan                 dp_laporan
+/printing/cetak                   dp_cetak (produksi)
+/printing/pengambilan             dp_pengambilan
+/printing/bahan-jenis             dp_bahan_jenis
+/printing/bahan                   dp_bahan
+/printing/bahan-order             dp_bahan_order
+/printing/bahan-stok              dp_bahan_stok
+/printing/material-stok           dp_material_stok
+/printing/bahan-sisa              dp_bahan_sisa
+/printing/bahan-limbah            dp_bahan_limbah
+/printing/produk                  dp_produk
+/printing/mesin                   mesin (shared, filter divisi)
+/printing/finishing               dp_finishing
+/printing/harga-khusus            dp_harga_khusus
+```
+
+### Billboard (`billboard/*`, prefix `bb_`)
+
+```text
+/billboard/sewa                 bb_sewa
+/billboard/lokasi               bb_lokasi
+/billboard/tagihan              bb_tagihan
+```
+
+### Admin (`admin/*`, prefix `adm_`)
+
+```text
+/admin/keuangan                 adm_kas, adm_penerimaan, adm_pengeluaran
+/admin/laporan-keuangan         adm_laporan
+```
+
+### Advertising (`advertising/*`, prefix `adv_`) — konsep
+
+```text
+/advertising/produk             adv_produk
+/advertising/bahan              adv_bahan
+/advertising/order              adv_order
+```
+
+## 7. Dampak ke migration yang ada
+
+Migration `digital-printing` yang menjadi baseline perlu disesuaikan:
+
+- `..._CreateMasterEksternal` → tambah kolom `divisi` pada `supplier` dan
+  `mitra` (`konsumen` sudah punya).
+- `..._CreateMasterProduk` → `mesin` diberi kolom `divisi`; `produk`, `bahan`,
+  `bahan_jenis`, `harga_tipe`, `harga_khusus` menjadi berprefix `dp_`.
+- Migration transaksi (`dp_nota`, `dp_cetak`, `dp_laporan`, dll) memakai prefix
+  `dp_` dan folder `Printing/`.
+
+Penyesuaian ini dikerjakan setelah dokumen konsep disepakati, bukan sekarang.
+
+## 8. Urutan dokumentasi
+
+1. [Konsep Frontend](./01-konsep-frontend.md) — menu + URL final.
+2. [Konsep Backend](./02-konsep-backend.md) — struktur folder MVC + namespace + CORE.
+3. Skema database per divisi:
+   - [Printing](./03-skema-db-printing.md) (`dp_*`)
+   - [Billboard](./03-skema-db-billboard.md) (`bb_*`)
+   - [Admin Keuangan](./03-skema-db-admin.md) (`adm_*`, konsep)
+   - [Advertising](./03-skema-db-advertising.md) (`adv_*`, konsep)
+4. Aturan lintas divisi (keuangan `adm_`, pelaporan, hak akses per divisi).
+
+Setiap dokumen baru menautkan kembali ke dokumen ini sebagai sumber utama.
+
+## 9. Dokumen aturan (dibawa dari `digital-printing`)
+
+Dokumen berikut dipindahkan dari `digital-printing/dokumen` sebagai sumber aturan
+bisnis. Nama tabel baseline dipetakan ke prefix `dp_` pada
+[Log Keputusan](./05-keputusan-terkonfirmasi.md).
+
+- [Audit Sebelum Database](./04-audit-sebelum-database.md) — arsip audit (selesai).
+- [Log Keputusan Terkonfirmasi](./05-keputusan-terkonfirmasi.md) — K-01…K-105.
+- [Migrasi Excel/.mde](./06-migrasi-excel-mde.md) — kebijakan impor data 2023+.
+- [Analisis Dokumen Lama](./07-analisis-dokumen-lama.md) — perbandingan & kebuntuan.
+- [Ringkasan Alur Final](./08-ringkasan-alur-final.md) — aturan inti.
+- [Sampel Bahan](./09-sampel-bahan.md) — data bahan + pivot multi-mesin (K-100).
+- [`lampiran/`](./lampiran/) — audit `.mde` (struktur, penjelasan, skrip read-only).
+
+## 10. Tahapan pengerjaan (roadmap)
+
+Urutan pengerjaan Portal MA. Status ditandai `[x]` selesai, `[p]` proses,
+`[ ]` belum. Target urutan divisi: printing → billboard → admin → advertising.
+
+| # | Tahap | Isi | Status |
+|---|---|---|---|
+| 0 | Dokumentasi | Konsep (00–03), aturan (04–09), lampiran | `[x]` |
+| 1 | Fondasi aplikasi | Pasang `cirebonweb/core`, `shield:setup`, `cirebonweb:publish --all`, `.env`, `CrbMenu`/`CrbAkses`, layout | `[ ]` |
+| 2 | Skema inti | Migration shared (`konsumen`, `supplier`, `mitra`, `mesin` + `divisi`) + `dp_` master (`dp_produk`, `dp_bahan`, `dp_harga_*`) | `[ ]` |
+| 3 | Skema transaksi printing | `dp_nota`/`dp_nota_isi`/`dp_nota_bayar`, `dp_cetak*`, `dp_bahan_sisa/limbah`, `dp_laporan*` + trigger `sql/trg_*.sql` | `[ ]` |
+| 4 | CRUD printing | Master → persediaan → nota/POS → produksi → laporan (pola `CrudTrait`) | `[ ]` |
+| 5 | Billboard | Migration `bb_*` + CRUD sewa/lokasi/tagihan | `[ ]` |
+| 6 | Admin keuangan | Migration `adm_*` + modul lintas divisi (kolom `divisi`) | `[ ]` |
+| 7 | Advertising | Migration `adv_*` + CRUD (katalog/bahan/order) | `[ ]` |
+| 8 | Migrasi data | Impor Excel/.mde 2023+ (uji data 2026), validasi pemetaan, delta sebelum cutover | `[ ]` |
+| 9 | Pengujian & finalisasi | Uji tiap modul, finalisasi role/permission, panduan pengguna | `[ ]` |
+| 10 | Deployment | Siapkan production, backup, cutover dari aplikasi lama | `[ ]` |
+
+Catatan:
+- Tahap 2–4 adalah inti printing; tahap 5–7 menambah divisi tanpa mengganggu yang
+  sudah stabil (cermin 5 lapis + prefix).
+- Tahap 8 baru berjalan setelah aplikasi baru siap; aplikasi lama tetap dipakai
+  sampai cutover (K-36, K-38).
+- Setiap tahap yang selesai memperbarui status pada tabel ini.
+
+## 11. Fokus & cakupan minimum
+
+Konsep Portal MA **sudah final** untuk keperluan mulai membangun; pertanyaan yang
+tampak di [Audit](./04-audit-sebelum-database.md) adalah arsip, bukan sisa kerja.
+
+**Cakupan minimum (critical path) = alur nota**, karena ini target migrasi `.mde`:
+
+```text
+produk (dp_produk) → bahan (dp_bahan) → nota (dp_nota/isi/bayar) → laporan (dp_laporan)
+```
+
+- **Selesaikan alur nota dulu** (produk, bahan, nota, laporan). Jangan loncat ke
+  Data Cetak, Order/Stok Bahan, atau divisi lain sebelum alur nota stabil.
+- **Data Cetak** dan **Order/Stok Bahan** = fitur baru. Skemanya tetap dirancang
+  (agar tidak rombak database/alur nanti) tetapi tidak memblokir alur nota.
+- **Mendesak karena `.mde` menumpuk tiap hari**: makin lama proyek berjalan, makin
+  banyak data lama yang harus diimpor. Karena itu alur nota diprioritaskan agar
+  cutover tidak makin berat.
+
+Pada roadmap §10, critical path = tahap 2–4 (bagian alur nota) lebih dulu; tahap
+5–7 menyusul setelah alur nota stabil.

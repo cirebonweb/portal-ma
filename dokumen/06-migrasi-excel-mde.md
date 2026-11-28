@@ -1,0 +1,41 @@
+# Migrasi dari Excel VBA/Access
+
+Dokumen ini hanya mencatat konteks migrasi dan kebijakan pemindahan data.
+Struktur berkas lama yang telah diaudit tersedia di
+[`lampiran/penjelasan-mde.md`](./lampiran/penjelasan-mde.md). Struktur aplikasi
+baru ditentukan oleh `app/Database/Migrations/`; aturan bisnis dijelaskan pada
+[log keputusan](./05-keputusan-terkonfirmasi.md).
+
+## Cakupan
+
+- Aplikasi lama menyimpan nota penjualan dan laporan harian dalam berkas Access
+  `.mde`.
+- Persediaan, produksi, pekerjaan Mitra, dan pengambilan adalah fitur baru.
+- Berkas `.mde` sudah diaudit secara read-only. Jangan menyalin detail struktur
+  tabel lama ke dokumentasi ini; gunakan hasil audit di lampiran.
+
+## Kebijakan migrasi
+
+- Impor seluruh data sejak 2023 setelah aplikasi baru siap; gunakan data 2026
+  untuk pengujian.
+- Pertahankan nomor nota lama. Nomor berlanjut antar tahun.
+- Karena aplikasi lama tetap dipakai hingga cutover, lakukan impor awal lalu
+  salin perubahan terakhir (delta) sebelum perpindahan operasional.
+- Data lama menyimpan beberapa nilai sebagai teks dan tidak seluruhnya cocok
+  langsung dengan model baru. Validasi pemetaan dengan hasil audit di lampiran
+  dan aturan bisnis pada log keputusan sebelum impor.
+
+## Membaca ulang Access
+
+Utamakan hasil audit tersimpan. Bila audit perlu diulang, gunakan skrip
+read-only berikut dengan jumlah contoh baris yang dibatasi:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dokumen\lampiran\read-access-schema.ps1 `
+  -Path "dokumen\lampiran\nama-berkas.mde" `
+  -OutFile "dokumen\lampiran\mde-struktur.txt" `
+  -SampleRows 10
+```
+
+File `.mde` menyimpan kode VBA dalam bentuk terkompilasi; kode sumber hanya
+dapat diaudit bila file `.mdb` atau `.accdb` asli tersedia.

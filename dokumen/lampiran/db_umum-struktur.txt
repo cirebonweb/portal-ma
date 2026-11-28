@@ -1,0 +1,136 @@
+﻿Berkas     : D:\Data Aplikasi\Codeigniter\digital-printing\dokumen\lampiran\db_umum.mde
+Provider   : Microsoft.ACE.OLEDB.16.0 (Mode=Share Deny Write)
+Waktu baca : 2026-09-30 02:29:53
+
+## Tabel (6)
+- tbl_bahan
+- tbl_harga
+- tbl_konsumen
+- tbl_satuan
+- tbl_tahun
+- tbl_update
+
+## Tabel: tbl_bahan
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - Bahan | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - L | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - P | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Harga | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Rumus | Integer (I4) | len= | prec=10 | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - Bahan | kolom=Bahan | unik=True | pk=False
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | Bahan | L | P | Harga | Rumus
+  - 2 | Flexy 340 | 1 | 1 | 28000 | 1
+  - 3 | Korea 440 | 1 | 1 | 45000 | 1
+  - 4 | German 510 | 1 | 1 | 100000 | 1
+  - 5 | Albatros | 1 | 1 | 110000 | 1
+  - 6 | Backlite German 510 | 1 | 1 | 90000 | 1
+  - 7 | Backlite Korea 440 | 1 | 1 | 100000 | 1
+  - 8 | Mini X-Banner + Rangka | 0.3 | 0.4 | 35000 | 2
+  - 9 | X-Banner 280gr + Rangka  | 0.6 | 1.6 | 70000 | 2
+  - 10 | X-Banner 340gr + Rangka | 0.6 | 1.6 | 78000 | 2
+  - 11 | X-Banner 440gr + Rangka | 0.6 | 1.6 | 95000 | 2
+
+## Tabel: tbl_harga
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - ID_Nama | Integer (I4) | len= | prec=10 | scale= | null=True
+  - ID_Bahan | Integer (I4) | len= | prec=10 | scale= | null=True
+  - Harga | Integer (I4) | len= | prec=10 | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | ID_Nama | ID_Bahan | Harga
+  - 15 | 13 | 9 | 85000
+  - 30 | 16 | 2 | 30000
+  - 31 | 16 | 3 | 50000
+  - 36 | 26 | 9 | 85000
+  - 37 | 26 | 12 | 355000
+  - 38 | 3 | 3 | 45000
+  - 47 | 1 | 16 | 80000
+  - 50 | 26 | 5 | 100000
+  - 52 | 39 | 3 | 45000
+  - 53 | 39 | 2 | 30000
+
+## Tabel: tbl_konsumen
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - Nama | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Whatsapp | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Kategori | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Member | Text (WSTR) | len=255 | prec= | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - ID | kolom=ID | unik=True | pk=False
+  - Nama | kolom=Nama | unik=True | pk=False
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | Nama | Whatsapp | Kategori | Member
+  - 1 | MA Mahmud | 0812-8345-8558 | Corporate | NULL
+  - 2 | Hotel Prima | 0812-2400-0986 | Corporate | NULL
+  - 3 | Luxton |  | Corporate | 
+  - 4 | Demokrat |  | Corporate | 
+  - 8 | Unu |  | Corporate | 
+  - 9 | Wani Amal | 0818-161-026 | Corporate | 
+  - 11 | Sempoa |  | Corporate | 
+  - 13 | BKD Indramayu |  | Corporate | 
+  - 14 | Bea Cukai |  | Corporate | 
+  - 16 | Sharp |  | Corporate | 
+
+## Tabel: tbl_satuan
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - Nama | Text (WSTR) | len=255 | prec= | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - ID | kolom=ID | unik=True | pk=False
+  - Nama | kolom=Nama | unik=True | pk=False
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | Nama
+  - 1 | Bahan
+  - 2 | Box
+  - 3 | Buah
+  - 4 | Dus
+  - 5 | Karung
+  - 6 | Lembar
+  - 7 | Lusin
+  - 8 | Meter
+  - 9 | Nota
+  - 10 | Pak
+
+## Tabel: tbl_tahun
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - tahun | SmallInt (I2) | len= | prec=5 | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | tahun
+  (tabel kosong)
+
+## Tabel: tbl_update
+Kolom:
+  - ID | Integer (I4) | len= | prec=10 | scale= | null=False
+  - Versi | Text (WSTR) | len=255 | prec= | scale= | null=True
+  - Tanggal | Date (DATE) | len= | prec= | scale= | null=True
+Primary key:
+  - ID
+Index:
+  - PrimaryKey | kolom=ID | unik=True | pk=True
+Contoh baris: ID | Versi | Tanggal
+  - 1 | 1.8.0 | 8/22/2024 01:01:30
+  - 2 | 1.8.7 | 9/2/2024 22:01:58
+  - 3 | 1.9.4 | 1/2/2025 20:06:42
+  - 4 | 1.9.8 | 1/3/2025 19:52:52
+  - 5 | 1.9.9 | 9/3/2025 19:21:25
+  - 6 | 1.9.16 | 9/16/2025 20:26:47
+  - 7 | 1.9.18 | 1/5/2026 16:25:56
+  - 8 | 1.9.19 | 2/4/2026 14:45:07
+
