@@ -95,4 +95,6 @@ Log lokal ignored: `build/9d-{http,integration,master-integration,routes}.txt`, 
 ## 6. Git
 
 - Kalkulasi/penutupan 9C: `111242a`, push origin/main berhasil.
-- Paket integrasi nota/UI/penyimpanan/akun lokal/tests: commit dan status push dicatat setelah commit dibuat. Laporan satu ini dipakai seluruh 9D; tidak membuat laporan paket redundan.
+- Paket integrasi nota/UI/penyimpanan/akun lokal/tests: **`cdd4b74`**, push origin/main berhasil. Pada source tersebut ulang PHPUnit 29/2.041, HTTP/browser 588 dan integrasi nota 21 lulus. Regresi master/resolver 17 juga lulus; pemeriksaan akhir target test bersih dan source referensi tetap read-only.
+- Verifikasi Git sesudah push implementasi: HEAD=origin/main, ahead/behind 0/0; working tree hanya empat SQL referensi untracked yang dikecualikan sejak awal. Pembaruan SHA/status laporan ini di-commit terpisah agar tidak memakai SHA self-referential.
+- Laporan satu ini dipakai seluruh 9D; tidak membuat laporan paket redundan. **Siap evaluasi akhir GPT Chat, belum memulai 9E.**
