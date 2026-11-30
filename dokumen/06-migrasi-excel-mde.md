@@ -39,3 +39,8 @@ powershell -ExecutionPolicy Bypass -File dokumen\lampiran\read-access-schema.ps1
 
 File `.mde` menyimpan kode VBA dalam bentuk terkompilasi; kode sumber hanya
 dapat diaudit bila file `.mdb` atau `.accdb` asli tersedia.
+
+
+## Kompatibilitas laporan MDE pasca Audit G
+
+Sumber: [db_laporan-struktur.txt](https://github.com/cirebonweb/digital-printing/blob/main/dokumen/lampiran/db_laporan-struktur.txt). Pertahankan nama, qty, satuan, harga, pemasukan, pengeluaran, keterangan asli dan nomor nota. Pengeluaran lama (mis. Lap Kain, nomor 2001) bukan FK nota penjualan; identitas asli harus tetap terbaca. Pemetaan metode/status dari teks lama hanya jika diketahui; jangan mengarang urutan atau shift yang tidak tersedia. Representasi legacy untuk laporan tanpa shift dan pembayaran tanpa referensi diputuskan pada audit teknis. Header historis pemasukan/pengeluaran/pendapatan tetap dapat direkonsiliasi; transaksi baru mengikuti G pada 05. Tidak melakukan impor pada tahap dokumentasi.
