@@ -135,4 +135,6 @@ AI_RULES.md
 !/public/vendor/
 
 # Project documentation is versioned with the repository.
-/sql/
+# /sql/*
+# !/sql/
+# !/sql/trg_dp_*.sql
