@@ -1,6 +1,6 @@
 # Konsep Utama Portal MA
 
-> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Baseline 9A diterima dan pemeriksaan penutup lulus; berikutnya 9B hak akses dan navigasi. Hasil aktual pada laporan 09A.
+> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. 9A–9C diterima teknis; 9C ditutup pada baseline `cecd8e80e77bcc3f254d4673f737d2082748b65a`. 9D pembuatan/daftar/detail nota dikerjakan; pembayaran dan tahap selanjutnya menunggu evaluasi.
 
 > **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
 > dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
@@ -292,17 +292,17 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 |---|---|
 | 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
 | 9B | Fondasi CrbAkses/CrbMenu, filter dan policy H diterima teknis pada baseline single-group; arah multi-group menggantikan batas lama secara konsep, implementasi menunggu revisi. Finalisasi wewenang menunggu diskusi dan meeting. |
-| 9C | CRUD master minimum yang dibutuhkan nota; kerjakan bertahap bersama kebutuhan 9D, tanpa menunggu seluruh master. |
-| 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP, pencarian/riwayat, print-out dan statistik sesuai audit fungsi Excel VBA. |
+| 9C | Ditutup: Paket 0 dan master minimum P1-a–P1-d diterima teknis oleh pemilik/GPT Chat pada baseline `cecd8e8`. |
+| 9D | Pembuatan, daftar/detail nota resmi; allocator, snapshot harga/promo/diskon/HPP, kalkulasi dan validasi H07. Tidak mencakup edit/batal, pembayaran, print-out atau statistik. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |
 | 9F | Laporan shift, setoran, filter dan lock. |
 | 9G | Edit/batal nota dan refund teknis. |
 | 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
-| 9I | Pengujian integrasi; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
+| 9I | Setelah inti ekosistem nota 9D–9H stabil: integrasi, print-out nota, statistik/dashboard bisnis dan fitur pelengkap sesuai bukti kebutuhan; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
 | 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
 
 ### Prioritas terbaru (30 November 2026)
 
-Fokus ekosistem nota pengganti Excel VBA, termasuk print-out dan statistik. Finalisasi hak akses tidak memblokir pengembangan lokal; jangan membuka akses publik atau menerapkan hak sementara pada production. Struktur organisasi, group sementara dan agenda meeting dicatat pada [05 — Keputusan pemilik](./05-keputusan-terkonfirmasi.md#keputusan-pemilik--30-november-2026-prioritas-nota-dan-penundaan-finalisasi-wewenang). Keputusan terbaru ini mengungguli roadmap lama yang bertentangan.
+Fokus fungsi inti ekosistem nota pengganti Excel VBA terlebih dahulu. Print-out, statistik/dashboard bisnis dan fitur pelengkap sesudah seluruh fungsi inti selesai dan stabil (arahan penutupan 9C/pembukaan 9D). Finalisasi hak akses tidak memblokir pengembangan lokal; jangan membuka akses publik atau menerapkan hak sementara pada production. Konsep multi-group belum mendapat izin implementasi pada 9D; matriks H01–H20 dan pengaman Paket 0 tetap. Struktur organisasi, group sementara dan agenda meeting dicatat pada [05 — Keputusan pemilik](./05-keputusan-terkonfirmasi.md#keputusan-pemilik--30-november-2026-prioritas-nota-dan-penundaan-finalisasi-wewenang). Keputusan terbaru ini mengungguli roadmap lama yang bertentangan.
