@@ -213,4 +213,4 @@ Path relatif berikut berada di `D:\Data Aplikasi\Codeigniter\portal-ma\`:
 
 **Paket 0 selesai diuji awal; master P1-a–P1-d, fixture master/MDE dan pengujian CRUD master belum dikerjakan. 9C belum selesai dan 9D belum dimulai.** Tidak mengklaim pengujian integritas trigger/locking atau produk/harga/HPP master yang belum ada. Allowlist development lokal tetap kosong sampai akun fixture dipilih eksplisit pada server lokal.
 
-Commit paket pengaman menggunakan pesan `feat: secure 9C development and test foundation`; SHA final/status push dicatat setelah commit berhasil (tidak membuat self-referential SHA).
+Commit paket pengaman: `5106013c5dae0d58c5bba23e386008558c52dd1c` — `feat: secure 9C development and test foundation`, **push berhasil ke origin/main**. Setelah push, HEAD dan origin/main sama (ahead/behind 0/0); working tree hanya empat SQL referensi untracked. Lint seluruh PHP yang diubah/ditambah, `node --check` kedua JavaScript, `composer validate --no-check-publish`, dan diff/staged check lulus. Pembaruan SHA ini merupakan commit dokumentasi sesudah commit implementasi.
