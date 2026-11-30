@@ -204,3 +204,7 @@ Nota tanpa Draft; input dinamis dan harga readonly (A–C). Pengambilan manual/S
 
 
 Refund sebelum setor: konfirmasi pengembalian aktual pada alur edit nota, tanpa menu refund terpisah. Setelah setor, arahkan H11/Admin Keuangan; laporan CS lama tetap. Tampilkan penerimaan bruto, rincian refund terkait dari query terpisah dan rekap net, tanpa kolom refund fisik pada tabel laporan. CRUD produksi/persediaan/Billboard/Advertising menunggu laporan Printing stabil; menu yang belum siap jangan diaktifkan. Tabel adm_* belum dibuat.
+
+### Prioritas frontend setelah evaluasi 9B
+
+Fokus nota Digital Printing: master minimum, daftar/pencarian/filter/riwayat nota, input dan detail, pembayaran, print-out nota dan statistik yang dibutuhkan sebagai pengganti Excel VBA. Audit referensi aktual untuk memastikan keluaran dan statistik yang diperlukan. Menu diaktifkan ketika route tersedia; wewenang per jabatan menunggu meeting sesuai [05](./05-keputusan-terkonfirmasi.md), tanpa membuka akses publik.

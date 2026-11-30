@@ -291,14 +291,18 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | Tahap | Cakupan |
 |---|---|
 | 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
-| 9B | Implementasi dan pengujian group tunggal, CrbAkses/CrbMenu, filter dan policy H selesai; menunggu evaluasi GPT Chat sebelum 9C. |
-| 9C | CRUD shared master dan master Printing; skema awal telah dibuat pada 9A. |
-| 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP. |
+| 9B | Fondasi group tunggal, CrbAkses/CrbMenu, filter dan policy H diterima teknis; finalisasi wewenang ditunda sampai meeting manajemen. |
+| 9C | CRUD master minimum yang dibutuhkan nota; kerjakan bertahap bersama kebutuhan 9D, tanpa menunggu seluruh master. |
+| 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP, pencarian/riwayat, print-out dan statistik sesuai audit fungsi Excel VBA. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |
 | 9F | Laporan shift, setoran, filter dan lock. |
 | 9G | Edit/batal nota dan refund teknis. |
 | 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
-| 9I | Pengujian integrasi. |
+| 9I | Pengujian integrasi; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
 | 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
+
+### Prioritas terbaru (30 November 2026)
+
+Fokus ekosistem nota pengganti Excel VBA, termasuk print-out dan statistik. Finalisasi hak akses tidak memblokir pengembangan lokal; jangan membuka akses publik atau menerapkan hak sementara pada production. Struktur organisasi, group sementara dan agenda meeting dicatat pada [05 — Keputusan pemilik](./05-keputusan-terkonfirmasi.md#keputusan-pemilik--30-november-2026-prioritas-nota-dan-penundaan-finalisasi-wewenang). Keputusan terbaru ini mengungguli roadmap lama yang bertentangan.

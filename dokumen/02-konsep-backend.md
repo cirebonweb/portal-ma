@@ -158,3 +158,7 @@ Menu Dashboard/Profil dan menu vendor CORE aktif sesuai `CrbAkses`; rencana bisn
 - Metadata laporan legacy/shift 0 tidak merekalkulasi nominal. Rekalkulasi disengaja hanya melalui `@portal_ma_reconcile_legacy=1` setelah rekonsiliasi header/detail/metode; reset dalam `finally`. Guard bukan permission pengguna atau input request.
 - Shift 0 hanya histori; detail operasional dan refund modern tidak boleh masuk laporan legacy. Pembayaran baru nota lama menggunakan laporan shift 1/2.
 - Pemasukan tetap bruto, refund diagregasikan terpisah per metode; pendapatan/metode net/setor otomatis tunai bersih memakai signed arithmetic. Harga/HPP/diskon/status, izin, lock, transaksi atomik serta validasi domain lengkap tetap tanggung jawab backend pada tahap CRUD.
+
+### Kebijakan akses sementara setelah evaluasi 9B (30 November 2026)
+
+Implementasi 9B di atas merupakan fakta historis source saat diuji, bukan matriks final organisasi. Penetapan group sementara dan wewenang final mengikuti keputusan terbaru pada [05](./05-keputusan-terkonfirmasi.md). Pertahankan mekanisme CORE/Shield, policy reusable dan keamanan backend. Akses umum untuk pengujian fungsi nota hanya pada development/test terkontrol; tidak publik dan tidak menjadi izin production. Identitas group dan akun seed perlu dipetakan secara aman, tanpa revisi CORE global yang tidak diperlukan. Wewenang final dan uji akses wajib sebelum deployment operasional.

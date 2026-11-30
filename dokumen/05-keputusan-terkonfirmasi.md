@@ -458,6 +458,43 @@ empat nilai pada `cetak_isi` — `0 Antrian`, `1 Proses`, `2 Selesai`,
 | K-103 | GSM/micron/size fleksibel; Mug/Kaos = bahan qty | (a) Kolom `bahan_jenis.gsm` menampung angka gramasi **atau** angka micron cutting (80/100/300/500) sebagai pembeda — tidak ada kolom `micron` tersendiri; beda asal/karakteristik dengan angka sama (Flexy China 280 vs Korea 280) dibedakan lewat `nama`, bukan gsm. (b) Kaos/Mug tidak memakai gsm/size khusus: `gsm = 0`, `lebar = 0`, `panjang = 0`, pembeda di `nama` (contoh: `Kaos hitam XL`, `Mug putih lokal`). (c) Mug dan Kaos adalah **bahan dinamis** (`bahan_jenis.kategori = 0`, `rumus = 1` qty, stok per dus via `bahan_stok`); `kategori = 1` (material statis, `material_stok`) hanya untuk rangka/aksesori paket (X-banner, tripod, frame). (d) `bahan.kode` dan `bahan_jenis.kode` diisi manual oleh user (unik); kode duplikat di dokumen (2× `FLX-510-3270` Korea vs Jerman) wajib dibedakan manual sebelum insert. `bahan_stok.kode` tetap auto-generate controller (`{kode bahan}-{ke}-{nomor}`). | Skema sudah mendukung nol/unik; aturan ini mencegah penambahan kolom yang tidak perlu dan menjaga antrian press (Mug/Kaos kategori 0 tetap masuk `produksi()`). |
 | K-104 | Aturan FOREIGN KEY (ON UPDATE / ON DELETE) | Urutan argumen CodeIgniter: `addForeignKey($kolom, $tabelInduk, $kolomInduk, $onUpdate, $onDelete)` — **argumen ke-4 = ON UPDATE, ke-5 = ON DELETE**, ditulis berpasangan seperti `('CASCADE', 'RESTRICT')`. Ketetapan: **(1) ON UPDATE = CASCADE untuk seluruh FK.** **(2) ON DELETE = RESTRICT secara default** — wajib untuk data yang sudah masuk turunan/riwayat (`nota`, `nota_isi`, `nota_bayar`, `cetak`, `cetak_isi`, `bahan_sisa`, `bahan_limbah`, `laporan`, `laporan_isi`, `bahan_order`, `bahan_order_isi`, `bahan_stok`, `material_stok`, `stok_koreksi`) dan untuk rujukan dari riwayat ke master (`users`, `konsumen`, `konsumen_tipe`, `produk`, `mesin`, `mesin_tipe`, `bahan`, `bahan_jenis`, `supplier`, `finishing`). **(3) ON DELETE = CASCADE hanya untuk baris turunan murni**: `bahan_jenis_mesin_tipe` (pivot K-100), `harga_tipe`, `harga_khusus`, dan `laporan_log.laporan_id`. **(4) ON DELETE = SET NULL hanya untuk rujukan opsional pada kolom nullable**: `produk.bahan_jenis_id`, `produk.material_jenis_id`, `bahan_stok.bahan_order_id`, `bahan_sisa.bahan_stok_id`, `bahan_limbah.bahan_stok_id`, `cetak.bahan_sisa_id`. Seluruh aturan ini ditulis langsung pada migrasi `Create...` (`2026-09-30-000001` s/d `000006`); perubahan tabel saat sudah production baru memakai migrasi `Alter...`. | Hapus data master tidak boleh ikut menghapus riwayat nota/laporan, tetapi baris pemetaan dan harga turunan harus ikut hilang bersama induknya. Urutan argumen yang tertukar membuat ON DELETE justru terpasang sebagai CASCADE (data hilang tanpa sengaja) atau RESTRICT (hapus master selalu gagal) — persis yang terjadi sebelum pivot diperbaiki. |
 
+## Keputusan pemilik — 30 November 2026: prioritas nota dan penundaan finalisasi wewenang
+
+- Fondasi 9A dan mekanisme akses/navigasi 9B diterima secara teknis. Finalisasi wewenang bisnis per jabatan, termasuk H01–H20, ditunda hingga meeting manajemen; matriks lama tetap disimpan sebagai bahan konfirmasi, bukan ketetapan final.
+- Prioritas adalah ekosistem Nota Digital Printing pengganti Excel VBA: master minimum yang dibutuhkan nota, input/edit nota, pembayaran, pencarian/filter/riwayat, print-out nota, statistik nota/penjualan dan laporan. Audit fungsi Excel VBA dan referensi lama agar fungsi penting tidak terlewat; format statistik dan print-out ditentukan dari referensi aktual dan dikonfirmasi bila ambigu. Tidak perlu menuntaskan seluruh CRUD master atau modul lain sebelum nota.
+- Group sementara yang diminta: Owner, HRD (Manajemen), Supervisor Advertising, Supervisor Printing, CS Printing, Admin Printing, Admin Advertising, Admin Umum, Karyawan (pengganti label User), Programmer (pengganti label Developer); Beta dihapus dari pilihan aktif. Identifier fisik dan pemetaan akun lama perlu diperiksa Cline; jangan mengubah group/seed CORE secara global, memberi hak bisnis otomatis, atau mengunci akun yang sudah ada. Struktur ini belum merupakan matriks wewenang final.
+- Selama development lokal, gunakan akses umum terautentikasi untuk pengujian fungsi nota dan master yang diperlukan, dengan akun pengujian terkontrol. Pertahankan autentikasi, group tunggal, keamanan endpoint, validasi domain, proteksi HPP/data sensitif dan pembatasan administrasi CORE. Jangan menganggap akses umum berarti publik atau izin production. Policy H tetap dipelihara sebagai fondasi; jangan menetapkan kewenangan baru tanpa meeting. Bila perlu kelonggaran pengujian, isolasi pada environment development/test, default deny di production. Finalisasi dan uji otorisasi sebelum deployment operasional.
+
+### Referensi struktur organisasi dari pemilik
+
+```text
+Owner (Direktur Utama)
+├── HRD (Manajemen)
+├── Admin Umum
+├── Staff Legalitas
+├── Manajer Advertising
+│   └── Supervisor
+│       ├── Admin Keuangan
+│       ├── Staff Operasional
+│       ├── Staff Gudang (Karyawan)
+│       ├── Driver Operasional (Karyawan)
+│       └── Tim Produksi & Lapangan (Karyawan)
+├── Manajer Digital Printing
+│   └── Supervisor
+│       ├── Customer Service
+│       ├── Desainer Grafis
+│       ├── Admin Keuangan
+│       └── Bagian Produksi
+│           ├── Operator Mesin Outdoor (Karyawan)
+│           ├── Operator Mesin Cutting & Copy Colour (Karyawan)
+│           └── Tim Produksi (Karyawan)
+└── Petugas Umum & Keamanan (Karyawan)
+```
+
+### Agenda meeting hak akses (belum diputuskan)
+
+Buat percakapan khusus hak akses ketika meeting dijadwalkan. Atas permintaan pemilik, GPT Chat membaca bagian ini, matriks H01–H20, konfigurasi aktual AuthGroups/CrbAkses/CrbMenu dan modul yang sudah dibangun, lalu menyusun daftar pertanyaan konfirmasi manajemen. Bahas pemetaan jabatan ke group (termasuk manajer, supervisor per divisi, desainer, staf legalitas, admin keuangan dan karyawan), satu group per akun dan tugas rangkap/shift, scope lihat data lintas divisi, CRUD master, harga/HPP/margin, diskon/persetujuan, nota/edit/batal, pembayaran/koreksi/refund, laporan/setoran/lock, produksi/pengambilan, statistik, print-out/cetak ulang/ekspor, administrasi akun dan delegasi. Pertanyaan harus membedakan akses lihat, aksi, persetujuan dan batas kondisi transaksi. Catat keputusan, pihak yang menyetujui, dan hal yang masih terbuka sebelum menerapkan matriks final. Tidak perlu mengulang audit bisnis selain aspek wewenang yang terdampak.
+
 ## Catatan status
 
 Log ini merekam keputusan dari fase perancangan dan bukan daftar status
