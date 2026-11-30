@@ -7,11 +7,12 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-
-                    </div> <!-- .card-body -->
-                </div> <!-- .card -->
-            </div> <!-- .col-12 -->
-        </div> <!-- .row -->
-    </div> <!-- .container-fluid -->
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
+
 <?= $this->endSection() ?>
