@@ -49,7 +49,34 @@ const {chromium} = require(process.env.PORTAL_BROWSER_MODULE);
         const finishUpdated = page.waitForResponse(r => r.url().endsWith('/finishing/simpan'));
         await page.locator('#formFinishing [type=submit]').click();
         if (!(await (await finishUpdated).json()).success) throw new Error('Finishing update failed');
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'printing/harga');
+        for (const key of ['Tipe', 'Khusus']) {
+            await page.locator('#add' + key).click();
+            await page.locator('#modal' + key + '.show').waitFor();
+            await page.locator('#select2-owner' + key + '-container').click();
+            await page.locator('.select2-search__field').fill(name);
+            await page.locator('.select2-results__option').filter({hasText: name}).click();
+            await page.locator('#select2-produk' + key + '-container').click();
+            await page.locator('.select2-search__field').fill(name);
+            await page.locator('.select2-results__option').filter({hasText: name}).click();
+            await page.locator('#harga' + key).fill('25000');
+            const endpoint = key === 'Tipe' ? '/harga-tipe/simpan' : '/harga-khusus/simpan';
+            const priceSaved = page.waitForResponse(r => r.url().endsWith(endpoint));
+            await page.locator('#form' + key + ' [type=submit]').click();
+            const price = await (await priceSaved).json();
+            if (!price.success) throw new Error(JSON.stringify(price));
+            await page.locator('#modal' + key).waitFor({state: 'hidden'});
+            await page.locator('#tabel' + key + '_filter input').fill(name);
+            await page.locator('#tabel' + key + ' [data-edit="' + price.data.id + '"]').click();
+            await page.locator('#modal' + key + '.show').waitFor();
+            await page.locator('#harga' + key).fill('24000');
+            const priceUpdated = page.waitForResponse(r => r.url().endsWith(endpoint));
+            await page.locator('#form' + key + ' [type=submit]').click();
+            if (!(await (await priceUpdated).json()).success) throw new Error('Price update failed');
+            await page.locator('#modal' + key).waitFor({state: 'hidden'});
+        }
         if (errors.length) throw new Error(errors.join('\n'));
         console.log('SUCCESS P1-c browser: product/finishing create/edit, H19 endpoint, promo, DataTables');
+        console.log('SUCCESS P1-d browser: type/special tariff create/edit, Select2 options, DataTables');
     } finally { await browser.close(); }
 })().catch(error => {console.error(error); process.exitCode = 1;});

@@ -22,6 +22,7 @@ try {
         check(post($actor, '/printing/produk/simpan', array_replace($valid, $invalid))['success'] === false, 'invalid product/price/promo rejected');
     }
     $json = post($actor, '/printing/produk/simpan', $valid);
+    check(post($actor, '/printing/produk/simpan', array_replace($valid, ['nama' => $prefix . 'precision', 'lebar' => '0.001']))['success'] === false, 'dimension precision not silently truncated');
     check($json['success'] === true, 'Cetak product create');
     $product = $productIds[] = $json['data']['id'];
     check(post($actor, '/printing/produk/simpan', $valid)['success'] === false, 'product unique');

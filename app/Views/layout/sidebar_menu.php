@@ -63,4 +63,7 @@ $renderMenu($menus);
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/konsumen') ?>"><i class="nav-icon bi bi-people"></i><p>Konsumen &amp; Tipe</p></a></li>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/bahan-jenis') ?>"><i class="nav-icon bi bi-layers"></i><p>Jenis Bahan &amp; Tipe Mesin</p></a></li>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/produk') ?>"><i class="nav-icon bi bi-box"></i><p>Produk &amp; Finishing</p></a></li>
+<?php if ((new \App\Libraries\PrintingAccess())->allows('printing.h20', auth()->user())): ?>
+<li class="nav-item"><a class="nav-link" href="<?= site_url('printing/harga') ?>"><i class="nav-icon bi bi-tags"></i><p>Harga Tipe &amp; Khusus</p></a></li>
+<?php endif ?>
 <?php endif ?>

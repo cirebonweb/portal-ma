@@ -60,6 +60,7 @@ class Produk extends BaseController
         unset($value);
         if (!$this->model->validate($data)) return $this->json(false, $this->model->errors());
         $this->db->transBegin();
+        $committed = false;
         try {
             if (!empty($data['id']) && !$this->db->query('SELECT id FROM dp_produk WHERE id=? FOR UPDATE', [$data['id']])->getRow()) return $this->json(false, 'Produk tidak ditemukan.', null, 404);
             if (($error = $this->model->businessError($data)) !== null) return $this->json(false, $error);
@@ -67,11 +68,12 @@ class Produk extends BaseController
             if (!$this->db->transStatus()) return $this->json(false, 'Penyimpanan produk gagal.');
             $id = !empty($data['id']) ? (int) $data['id'] : (int) $this->model->getInsertID();
             $this->db->transCommit();
+            $committed = true;
             return $this->json(true, 'Produk disimpan.', ['id' => $id]);
         } catch (\CodeIgniter\Database\Exceptions\DatabaseException $error) {
             log_message('error', 'Produk master: ' . $error->getMessage());
             return $this->json(false, 'Relasi atau nilai unik produk berubah; muat ulang dan periksa data.');
-        } finally { $this->db->transRollback(); }
+        } finally { if (!$committed) $this->db->transRollback(); }
     }
 
     public function dropdown()

@@ -38,8 +38,10 @@ class BahanJenisModel extends Model
     {
         // Controller memiliki transaksi + row lock induk sebelum memanggil ini.
         $pivot = $this->db->table('dp_bahan_jenis_mesin_tipe');
-        $pivot->where('bahan_jenis_id', $id)->delete();
-        if ($ids !== []) $pivot->insertBatch(array_map(static fn ($machine) => ['bahan_jenis_id' => $id, 'mesin_tipe_id' => $machine], $ids));
+        if (!$pivot->where('bahan_jenis_id', $id)->delete()) throw new \RuntimeException('Gagal menghapus kompatibilitas lama.');
+        if ($ids !== [] && $pivot->insertBatch(array_map(static fn ($machine) => ['bahan_jenis_id' => $id, 'mesin_tipe_id' => $machine], $ids)) === false) {
+            throw new \RuntimeException('Gagal menyimpan kompatibilitas mesin.');
+        }
     }
 
     protected function protectProducts(array $data): array

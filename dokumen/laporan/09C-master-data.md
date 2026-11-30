@@ -1,10 +1,10 @@
 # Rencana Tahap 9C — Master Minimum dan Ekosistem Nota Printing
 
 - Tanggal: 30 November 2026.
-- Status: **Paket 0 diterima; P1-a–P1-c selesai diuji; P1-d dalam antrian implementasi**.
+- Status: **master minimum P1-a–P1-d selesai diimplementasikan dan diuji; siap evaluasi akhir 9C. 9D belum dimulai**.
 - Acuan remote: `3f9e664538a80d99ba0a35c7b6719028811f16b8`, disinkronkan fast-forward dari `origin/main` setelah memeriksa working tree.
 - 9A diterima dan ditutup; fondasi teknis 9B diterima. Tidak mengulang audit database/9B atau menetapkan matriks wewenang baru. Finalisasi jabatan dan H01–H20 menunggu meeting manajemen.
-- Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil implementasi aktual dipisahkan pada bagian 11; status lama di bagian rencana bukan status implementasi terbaru.
+- Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil Paket 0 pada bagian 11, catatan akses bagian 12, hasil master terbaru bagian 13; status lama bukan status implementasi terbaru.
 
 ## 1. Dasar dan bukti pemeriksaan
 
@@ -250,3 +250,30 @@ Keputusan terbaru pada [05](../05-keputusan-terkonfirmasi.md) mengarahkan multi-
 - Seeder menambahkan produk Cetak luas DEV Flexy 340 (contoh katalog/harga MDE), paket Qty DEV X-Banner, Jasa Desain, dan finishing anonim. Mapping rumus MDE 1 luas/2 qty → Portal 0 luas/1 qty; HPP/promo dan tarif contoh bukan nilai operasional resmi. Seeder dua kali tetap idempoten dan test di-rollback.
 - Pengujian aktual: **21 test/1.171 assertion PHPUnit dan 385 assertion HTTP lulus**, termasuk browser Edge CORE/P1-a/b/c. P1-c browser create/edit produk+finishing, pemuatan HPP terotorisasi, promo dan DataTables lulus. HTTP mencakup input invalid, batas unsigned/dimensi, unique/FK, promo/tanggal, H19 tanpa H20, HPP tidak bocor, nonaktif tetap terbaca, relasi transaksi dan snapshot tidak berubah.
 - File tambahan di root repository: `app/Models/{Produk,Finishing}Model.php`, `app/Controllers/Printing/{Produk,Finishing}.php`, `app/Views/printing/produk.php`, `public/js/printing/produk.js`, `tests/http/{master-product.php,product-browser.cjs}`; route/sidebar/seeder dan regresi yang sama diperbarui. Commit kelompok `feat(9c): implement product and finishing masters with HPP isolation`; P1-d berikutnya, 9D belum dimulai.
+
+### P1-d — Harga Tipe, Harga Khusus dan resolver master
+
+- P1-c commit `88bf1f2`, push berhasil. Dua model/controller tarif menggunakan tabel aktual `dp_harga_tipe`/`dp_harga_khusus`, satu halaman terpadu `printing/harga`, CRUD/DataTables CORE dan Select2. Mutasi/list/detail tarif dan halaman memerlukan gate development **serta H20**. HPP tidak masuk respons tarif. Pencarian konsumen Select2 server-side mendukung daftar >50; pilihan produk baru hanya aktif, tarif produk nonaktif tetap terbaca/dapat dihapus.
+- Validasi server: owner/produk wajib, FK terdaftar, scope Umum/Printing untuk harga khusus termasuk direct ID/list/update/delete, integer positif/rentang unsigned, harga > HPP, pasangan unik pada validator **dan constraint database**. Transaksi tarif mengunci produk yang sama dengan update HPP; update HPP produk menolak konflik tarif yang sudah disimpan. Derived price memakai CASCADE sesuai K-104; tidak mengubah snapshot transaksi. Tidak menambah kolom/status/tabel/migration/trigger.
+- Resolver `PrintingPriceResolver` memilih minimum default, harga setelah potongan promo pada tanggal inklusif, tipe, khusus. Tidak mengurangi promo dua kali, seri deterministik, tanggal invalid/konsumen di luar scope/produk nonaktif atau hilang ditolak; hasil tidak mengirim HPP. **Bukan** implementasi item nota: pembulatan Rp500, luas/qty/minimum transaksional, diskon header/alokasi, H07, snapshot/locking nota tetap menunggu evaluasi 9C dan izin 9D.
+- Seeder reusable melengkapi dua tarif dummy anonim (Corporate 26.000, khusus fixture Corporate 25.000 untuk contoh produk 28.000/HPP dummy 12.000). Lookup semua relasi berdasarkan nilai/kunci alami, tidak hardcode ID konsumen/tipe. Seeder tidak menimpa master yang sudah ada, idempoten; perubahan katalog UAT yang sudah ada bukan direset diam-diam. Contoh harga/HPP/promo **bukan nilai produksi yang disahkan**.
+- Review akhir memperketat presisi dimensi dua desimal agar tidak dipotong diam-diam; sinkron pivot memeriksa hasil database, transaksi menghindari rollback tambahan setelah commit. Fault injection pada model test memaksa FK pivot gagal **setelah induk diubah** melalui controller nyata: response gagal, induk dan pivot kembali persis seperti sebelumnya. Tidak menambah fault endpoint/trigger di aplikasi.
+- Browser Edge menguji create/edit kedua tarif lewat Select2/DataTables dan regresi CORE/P1-a/b/c; tabel harga diberi wrapper responsif setelah browser menemukan overflow menutupi tombol panel sebelah. HTTP mencakup H20, H19 saja ditolak, CSRF, input/FK/unique, scope direct ID Advertising, produk nonaktif, konflik HPP, unique/FK database dan cascade harga turunan.
+
+### Verifikasi akhir dan penggunaan development
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| `php tests/run.php --no-coverage` | **21 test / 1.171 assertion lulus** (regresi PHPUnit Paket 0/H01–H20). CRUD master diuji terpisah di HTTP/MySQL, bukan dihitung sebagai test PHPUnit tambahan. |
+| `php tests/http/security.php` | **495 assertion HTTP lulus** dengan browser lokal dikonfigurasi; mencakup CORE dan P1-a–P1-d. Browser memakai module/executable lokal, tidak menambah dependency aplikasi. |
+| `php tests/integration/master-seeder.php` | Seeder 9 tabel master dijalankan dua kali tanpa duplikasi, **17 pemeriksaan resolver/controller lulus**, fixture di-rollback/dibersihkan. Menolak target selain `portal_ma_test` pada runner. Exception runner menghasilkan exit nonzero. |
+| Pemeriksaan statis | Lint PHP baru/berubah, `node --check` JavaScript, `composer validate --no-check-publish`, `git diff --check` lulus; `spark routes` mengonfirmasi session/gate/H19/H20 pada route yang relevan. |
+| Database dan akun | Inventaris read-only akhir: `portal_ma` dan `portal_ma_test` masing-masing tetap 2 akun, 0 akun fixture `ma9c*`, 0 individual grants, master uji bersih. Tidak drop/rebuild; database operasional/reference/MDE tidak ditulis oleh test. |
+| Allowlist | Konfigurasi default tetap kosong, `.env` tidak diubah. Harness mengizinkan ID fixture Developer/Supervisor/CS secara eksplisit **hanya di child server `portal_ma_test`**; akun dibersihkan sesudah uji. Tidak membuat izin group sementara/auto-remap. |
+| Batas uji | Fault rollback controller diuji, tetapi belum load/race test multi-worker menyeluruh atau migrasi historis MDE; tidak mengklaim alur nota UI/print/statistik sudah tersedia. |
+
+Untuk pengisian master development persisten, dari `D:\Data Aplikasi\Codeigniter\portal-ma` jalankan `php spark db:seed PrintingMasterDevelopmentSeeder` **setelah** memeriksa environment development dan koneksi database `portal_ma` (atau koneksi development test yang sengaja dipilih). Seeder sendiri memeriksa `SELECT DATABASE()` dan environment. Seeder telah diuji pada koneksi eksplisit `portal_ma_test` dalam transaksi rollback; tidak otomatis mengisi database lokal pengguna. Konfigurasikan `printingdevelopment.accountIds` di server lokal dengan ID fixture yang benar-benar aktif dan satu group terdaftar; tarif membutuhkan H20 dan baca HPP H19. Setelah rebuild, ID/allowlist harus diperiksa ulang, jangan memakai ID lama secara membuta. Tidak ada kredensial/identitas pribadi pelanggan baru dalam commit.
+
+File P1-d pada root `D:\Data Aplikasi\Codeigniter\portal-ma\`: `app/Controllers/Printing/{HargaTipe,HargaKhusus}.php`, `app/Models/{HargaTipe,HargaKhusus}Model.php`, `app/Libraries/PrintingPriceResolver.php`, `app/Views/printing/harga.php`, `public/js/printing/harga.js`, `tests/http/master-price.php`; route/sidebar/seeder/test/regresi dan laporan yang sama diperbarui. Commit kelompok: `feat(9c): implement scoped price masters and minimum price resolver`.
+
+**Kesimpulan:** P1-a–P1-d selesai untuk pengembangan terkontrol dan siap evaluasi akhir 9C. Tidak ada blocker master minimum. Pengamanan Paket 0, CORE/Shield/Settings, identifier group dan matriks H01–H20 dipertahankan. Tidak memulai 9D, master persediaan/produksi lanjutan, print-out atau statistik. Persyaratan “menyimpan nota tanpa SQL manual” adalah penerimaan integrasi nota sesudah 9D tersedia, bukan klaim hasil CRUD master ini.

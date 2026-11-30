@@ -53,6 +53,12 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get($path . '/dropdown', $controller . '::dropdown');
     }
     $routes->post('produk/hpp', 'Produk::hpp', ['filter' => 'printingAction:printing.h19']);
+    $routes->get('harga', 'HargaTipe::index', ['filter' => 'printingAction:printing.h20']);
+    foreach (['harga-tipe' => 'HargaTipe', 'harga-khusus' => 'HargaKhusus'] as $path => $controller) {
+        foreach (['tabel', 'get-id' => 'getId', 'simpan', 'hapus'] as $key => $method) {
+            $routes->post($path . '/' . (is_string($key) ? $key : $method), $controller . '::' . $method, ['filter' => 'printingAction:printing.h20']);
+        }
+    }
     foreach (['konsumen' => 'Konsumen', 'konsumen-tipe' => 'KonsumenTipe', 'mesin-tipe' => 'MesinTipe', 'bahan-jenis' => 'BahanJenis'] as $path => $controller) {
         foreach (['tabel', 'get-id' => 'getId', 'simpan', 'hapus'] as $key => $method) {
             $routes->post($path . '/' . (is_string($key) ? $key : $method), $controller . '::' . $method);

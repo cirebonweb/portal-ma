@@ -62,6 +62,7 @@ class BahanJenis extends BaseController
         $id = $this->request->getPost('id');
         if ($id !== null && $id !== '' && (! is_string($id) || ! ctype_digit($id) || (int) $id < 1)) return $this->json(false, 'ID tidak valid.');
         $this->db->transBegin();
+        $committed = false;
         try {
             if ($id) {
                 $current = $this->db->query('SELECT * FROM dp_bahan_jenis WHERE id=? FOR UPDATE', [$id])->getRow();
@@ -74,13 +75,14 @@ class BahanJenis extends BaseController
             $payload = json_decode($response->getBody(), true);
             if (($payload['success'] ?? false) && $this->db->transStatus()) {
                 $this->db->transCommit();
+                $committed = true;
             } else {
-                $this->db->transRollback();
+                if ($payload['success'] ?? false) return $this->json(false, 'Penyimpanan jenis bahan/kompatibilitas gagal; perubahan dibatalkan.');
             }
             return $response;
         } finally {
             // Juga membersihkan transaksi ketika guard mengembalikan response lebih awal.
-            $this->db->transRollback();
+            if (!$committed) $this->db->transRollback();
         }
     }
 
