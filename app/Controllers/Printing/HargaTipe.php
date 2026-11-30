@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class HargaTipe extends BaseController
 {
-    use CrudTrait { hapus as private hapusCrud; }
+    use CrudTrait;
 
     protected $modelClass = HargaTipeModel::class;
     protected $searchable = ['b.nama', 'c.nama'];
@@ -43,13 +43,23 @@ class HargaTipe extends BaseController
         $data = $this->request->getPost(['id', $owner, 'produk_id', 'harga']);
         if ($data['id'] === '') $data['id'] = null;
         if (!$this->model->validate($data)) return $this->json(false, $this->model->errors());
-        $this->db->transBegin();
+        $existing = !empty($data['id']) ? $this->model->getIdCustom($data['id']) : null;
+        if (!empty($data['id']) && !$existing) return $this->json(false, 'Tarif tidak ditemukan dalam scope Printing.', null, 404);
+        if (!$this->db->transBegin()) return $this->json(false, 'Transaksi tarif tidak dapat dimulai.');
         $committed = false;
         try {
             // Lock produk yang sama dengan update HPP produk: tarif tidak dapat lolos HPP stale.
-            $product = $this->db->query('SELECT id,hpp,status FROM dp_produk WHERE id=? FOR UPDATE', [$data['produk_id']])->getRow();
+            $productIds = array_unique([(int) $data['produk_id'], (int) ($existing->produk_id ?? $data['produk_id'])]);
+            sort($productIds, SORT_NUMERIC);
+            foreach ($productIds as $productId) {
+                $locked = $this->db->query('SELECT id,hpp,status FROM dp_produk WHERE id=? FOR UPDATE', [$productId])->getRow();
+                if ($productId === (int) $data['produk_id']) $product = $locked;
+            }
             if (!$product || !(int) $product->status) return $this->json(false, 'Pilih produk aktif.');
-            if (!empty($data['id']) && !$this->model->getIdCustom($data['id'])) return $this->json(false, 'Tarif tidak ditemukan dalam scope Printing.', null, 404);
+            if ($existing) {
+                $current = $this->db->query('SELECT produk_id FROM ' . ($owner === 'konsumen_id' ? 'dp_harga_khusus' : 'dp_harga_tipe') . ' WHERE id=? FOR UPDATE', [$data['id']])->getRow();
+                if (!$current || (int) $current->produk_id !== (int) $existing->produk_id) return $this->json(false, 'Tarif berubah; muat ulang.');
+            }
             if ($owner === 'konsumen_id') {
                 $consumer = $this->db->query('SELECT divisi FROM konsumen WHERE id=? FOR UPDATE', [$data[$owner]])->getRow();
                 if (!$consumer || !in_array((int) $consumer->divisi, [0, 1], true)) return $this->json(false, 'Pilih konsumen Umum/Printing yang terdaftar.');
@@ -59,7 +69,7 @@ class HargaTipe extends BaseController
             if (!$this->model->save($data)) return $this->json(false, $this->model->errors());
             if (!$this->db->transStatus()) return $this->json(false, 'Penyimpanan tarif gagal.');
             $id = !empty($data['id']) ? (int) $data['id'] : (int) $this->model->getInsertID();
-            $this->db->transCommit();
+            if (!$this->db->transCommit()) return $this->json(false, 'Commit tarif gagal.');
             $committed = true;
             return $this->json(true, 'Tarif disimpan.', ['id' => $id]);
         } catch (\CodeIgniter\Database\Exceptions\DatabaseException $error) {
@@ -72,7 +82,18 @@ class HargaTipe extends BaseController
     {
         if (($res = $this->ajax()) !== null) return $res;
         $id = $this->request->getPost('id');
-        if (!is_string($id) || !ctype_digit($id) || !$this->model->getIdCustom($id)) return $this->json(false, 'Tarif tidak ditemukan dalam scope Printing.', null, 404);
-        return $this->hapusCrud(); // Harga transaksi adalah snapshot, bukan referensi ke baris tarif.
+        if (!is_string($id) || !ctype_digit($id)) return $this->json(false, 'Tarif tidak ditemukan dalam scope Printing.', null, 404);
+        $row = $this->model->getIdCustom($id);
+        if (!$row) return $this->json(false, 'Tarif tidak ditemukan dalam scope Printing.', null, 404);
+        if (!$this->db->transBegin()) return $this->json(false, 'Transaksi tarif tidak dapat dimulai.');
+        $committed = false;
+        try {
+            $this->db->query('SELECT id FROM dp_produk WHERE id=? FOR UPDATE', [$row->produk_id]);
+            $current = $this->model->getIdCustom($id);
+            if (!$current || (int) $current->produk_id !== (int) $row->produk_id) return $this->json(false, 'Tarif berubah; muat ulang.');
+            if (!$this->model->delete($id) || !$this->db->transStatus() || !$this->db->transCommit()) return $this->json(false, 'Tarif gagal dihapus.');
+            $committed = true;
+            return $this->json(true, 'Tarif dihapus.');
+        } finally { if (!$committed) $this->db->transRollback(); }
     }
 }

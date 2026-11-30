@@ -42,6 +42,14 @@ $crb->auth()->routes($routes);
 
 // Gate sementara 9C tidak memberikan izin H dan selalu menolak production.
 $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter' => ['session', 'printingDevelopment']], static function ($routes) {
+    $routes->group('nota', ['filter' => 'crbAkses:printing.nota'], static function ($routes) {
+        $routes->get('', 'Nota::index');
+        $routes->get('baru', 'Nota::baru', ['filter' => 'printingAction:printing.h03']);
+        $routes->post('kalkulasi', 'Nota::kalkulasi', ['filter' => 'printingAction:printing.h03']);
+        $routes->post('simpan', 'Nota::simpan', ['filter' => 'printingAction:printing.h03']);
+        $routes->post('tabel', 'Nota::tabel');
+        $routes->get('detail/(:num)', 'Nota::detail/$1');
+    });
     $routes->get('konsumen', 'Konsumen::index');
     $routes->get('bahan-jenis', 'BahanJenis::index');
     $routes->get('produk', 'Produk::index');

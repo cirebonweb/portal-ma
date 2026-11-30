@@ -1,0 +1,44 @@
+const {chromium} = require(process.env.PORTAL_BROWSER_MODULE);
+(async () => {
+    const browser = await chromium.launch({executablePath: process.env.PORTAL_BROWSER_EXECUTABLE, headless: true});
+    try {
+        const page = await browser.newPage();
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'login');
+        await page.locator('[name=email]').fill(process.env.PORTAL_BROWSER_EMAIL);
+        await page.locator('[name=password]').fill(process.env.PORTAL_BROWSER_PASSWORD);
+        await Promise.all([page.waitForURL(url => !url.pathname.endsWith('/login')), page.locator('button[type=submit]').click()]);
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'printing/nota/baru');
+        await page.locator('#select2-notaKonsumen-container').click();
+        await page.locator('.select2-search__field').fill('DEV Sampel Corporate');
+        await page.locator('.select2-results__option').filter({hasText: 'DEV Sampel Corporate'}).click();
+        await page.locator('.nota-item').waitFor();
+        const row = page.locator('.nota-item').first();
+        await row.locator('.select2-selection').first().click();
+        await page.locator('.select2-search__field').fill('DEV Flexy Dinamis');
+        await page.locator('.select2-results__option').filter({hasText: 'DEV Flexy Dinamis'}).click();
+        await row.locator('.item-tema').fill('UAT 9D browser ' + process.env.PORTAL_BROWSER_NEW_NAME);
+        await row.locator('.item-lebar').fill('1.01'); await row.locator('.item-panjang').fill('1.01');
+        await row.locator('.item-qty').fill('2');
+        await page.locator('#addNotaItem').click();
+        const second = page.locator('.nota-item').nth(1);
+        await second.locator('.select2-selection').first().click();
+        await page.locator('.select2-search__field').fill('DEV Jasa Desain');
+        await page.locator('.select2-results__option').filter({hasText: 'DEV Jasa Desain'}).click();
+        await second.locator('.item-tema').fill('Jasa browser');
+        await page.locator('#addNotaItem').click();
+        await page.locator('.nota-item').nth(2).locator('.remove-item').click();
+        if (await page.locator('.nota-item').count() !== 2) throw new Error('Item editor add/remove failed');
+        const calculation = page.waitForResponse(r => r.url().endsWith('/nota/kalkulasi'));
+        await page.locator('#calculateNota').click();
+        if (!(await (await calculation).json()).success) throw new Error('Browser calculation failed');
+        await page.waitForFunction(() => !document.querySelector('#saveNota').disabled);
+        await page.locator('#saveNota').click();
+        await page.waitForURL('**/printing/nota/detail/*');
+        if (await page.locator('#notaItems tbody tr').count() !== 2) throw new Error('Incomplete browser nota');
+        const number = (await page.locator('.content .card-header').first().innerText()).match(/Nota\s+(\d+)/)[1];
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'printing/nota');
+        await page.locator('#tabelNota_filter input').fill(number);
+        await page.locator('#tabelNota a').filter({hasText: number}).waitFor();
+        console.log('PASS browser nota seeded Select2/add/edit/remove/calculate/save/detail/search', number);
+    } finally { await browser.close(); }
+})().catch(error => {console.error(error); process.exitCode = 1;});

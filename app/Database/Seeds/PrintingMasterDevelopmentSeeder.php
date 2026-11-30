@@ -50,6 +50,7 @@ class PrintingMasterDevelopmentSeeder extends Seeder
                 ['nama' => 'DEV Flexy 340', 'kategori' => 0, 'bahan_jenis_id' => $bahan, 'lebar' => 1, 'panjang' => 1, 'rumus' => 0, 'hpp' => 12000, 'harga' => 28000, 'promo' => 1000, 'promo_awal' => '2026-11-01', 'promo_akhir' => '2026-12-31'],
                 ['nama' => 'DEV X-Banner Paket', 'kategori' => 0, 'bahan_jenis_id' => $bahan, 'material_jenis_id' => $material, 'lebar' => 0.6, 'panjang' => 1.6, 'rumus' => 1, 'hpp' => 40000, 'harga' => 78000],
                 ['nama' => 'DEV Jasa Desain', 'kategori' => 1, 'lebar' => 0, 'panjang' => 0, 'rumus' => 1, 'hpp' => 10000, 'harga' => 35000],
+                ['nama' => 'DEV Flexy Dinamis', 'kategori' => 0, 'bahan_jenis_id' => $bahan, 'lebar' => 0, 'panjang' => 0, 'rumus' => 0, 'hpp' => 12000, 'harga' => 28000],
             ] as $produk) {
                 if ($this->db->table('dp_produk')->where('nama', $produk['nama'])->countAllResults() === 0) $this->db->table('dp_produk')->insert($produk);
             }

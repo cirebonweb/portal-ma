@@ -97,4 +97,38 @@ final class PrintingNotaCalculatorTest extends CIUnitTestCase
         $this->expectException(\DomainException::class);
         $calc->calculate([], 'persen', 0, 10);
     }
+
+    public function testDeterministicAllocationPropertyCases(): void
+    {
+        $calc = new PrintingNotaCalculator();
+        mt_srand(9);
+        for ($sample = 0; $sample < 200; ++$sample) {
+            $lines = [];
+            for ($i = 0, $count = mt_rand(1, 20); $i < $count; ++$i) {
+                $lines[] = $this->line(['hpp' => 0], ['lebar' => 1, 'panjang' => 1], ['harga' => mt_rand(1, 1000000), 'sumber' => 'default']);
+            }
+            $r = $calc->calculate($lines, 'persen', (string) mt_rand(0, 99), '10');
+            $this->assertSame($r['diskon_efektif'], array_sum(array_column($r['items'], 'alokasi_diskon')));
+            $this->assertSame($r['total'], array_sum(array_column($r['items'], 'jumlah_bersih')));
+            $this->assertSame(0, $r['total'] % 500);
+            $this->assertSame($r, $calc->calculate($lines, 'persen', $r['diskon_persen'], '10'));
+        }
+    }
+
+    public function testDiscountedHppStrictBoundaryAndItemSmallResidue(): void
+    {
+        $calc = new PrintingNotaCalculator();
+        foreach ([999, 1000, 1001] as $hpp) {
+            $line = $this->line(['hpp' => $hpp], ['lebar' => 1, 'panjang' => 1], ['harga' => 2000, 'sumber' => 'default']);
+            try {
+                $r = $calc->calculate([$line], 'persen', 50, 10);
+                $this->assertSame(999, $hpp);
+                $this->assertSame(1000, $r['items'][0]['jumlah_bersih']);
+            } catch (\DomainException $e) { $this->assertGreaterThanOrEqual(1000, $hpp); }
+        }
+        $small = $this->line(['hpp' => 0], ['lebar' => 1, 'panjang' => 1], ['harga' => 1, 'sumber' => 'default']);
+        $large = $this->line(['hpp' => 0], ['lebar' => 1, 'panjang' => 1], ['harga' => 1000000, 'sumber' => 'default']);
+        $this->expectException(\DomainException::class); // Item kecil menjadi nol; tidak boleh meloloskan HPP 0.
+        $calc->calculate([$small, $large], 'nominal', 1000000, 10);
+    }
 }

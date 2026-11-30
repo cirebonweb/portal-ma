@@ -59,7 +59,7 @@ class Produk extends BaseController
         foreach ($data as &$value) if ($value === '') $value = null;
         unset($value);
         if (!$this->model->validate($data)) return $this->json(false, $this->model->errors());
-        $this->db->transBegin();
+        if (!$this->db->transBegin()) return $this->json(false, 'Transaksi produk tidak dapat dimulai.');
         $committed = false;
         try {
             if (!empty($data['id']) && !$this->db->query('SELECT id FROM dp_produk WHERE id=? FOR UPDATE', [$data['id']])->getRow()) return $this->json(false, 'Produk tidak ditemukan.', null, 404);
@@ -67,7 +67,7 @@ class Produk extends BaseController
             if (!$this->model->save($data)) return $this->json(false, $this->model->errors());
             if (!$this->db->transStatus()) return $this->json(false, 'Penyimpanan produk gagal.');
             $id = !empty($data['id']) ? (int) $data['id'] : (int) $this->model->getInsertID();
-            $this->db->transCommit();
+            if (!$this->db->transCommit()) return $this->json(false, 'Commit produk gagal.');
             $committed = true;
             return $this->json(true, 'Produk disimpan.', ['id' => $id]);
         } catch (\CodeIgniter\Database\Exceptions\DatabaseException $error) {

@@ -60,6 +60,7 @@ $renderMenu($menus);
 ?>
 <?php if ((new \App\Libraries\PrintingDevelopmentAccess())->allows(auth()->user())): ?>
 <li class="nav-header">MASTER PRINTING — DEVELOPMENT</li>
+<?php if (aksesModul('printing.nota')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/nota') ?>"><i class="nav-icon bi bi-receipt"></i><p>Nota Penjualan</p></a></li><?php endif ?>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/konsumen') ?>"><i class="nav-icon bi bi-people"></i><p>Konsumen &amp; Tipe</p></a></li>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/bahan-jenis') ?>"><i class="nav-icon bi bi-layers"></i><p>Jenis Bahan &amp; Tipe Mesin</p></a></li>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/produk') ?>"><i class="nav-icon bi bi-box"></i><p>Produk &amp; Finishing</p></a></li>
