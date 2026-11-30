@@ -1,10 +1,10 @@
 # Rencana Tahap 9C — Master Minimum dan Ekosistem Nota Printing
 
 - Tanggal: 30 November 2026.
-- Status: **rencana siap evaluasi GPT Chat; belum implementasi group/master/nota**.
+- Status: **rencana diterima; Paket 0 diimplementasikan dan diuji; P1-a–P1-d belum diimplementasikan**.
 - Acuan remote: `3f9e664538a80d99ba0a35c7b6719028811f16b8`, disinkronkan fast-forward dari `origin/main` setelah memeriksa working tree.
 - 9A diterima dan ditutup; fondasi teknis 9B diterima. Tidak mengulang audit database/9B atau menetapkan matriks wewenang baru. Finalisasi jabatan dan H01–H20 menunggu meeting manajemen.
-- Cakupan pekerjaan ini hanya laporan ini dan indeks laporan. Tidak mengubah aplikasi, vendor CORE, konfigurasi lokal, database, referensi, atau mengimpor MDE.
+- Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil implementasi aktual dipisahkan pada bagian 11; status lama di bagian rencana bukan status implementasi terbaru.
 
 ## 1. Dasar dan bukti pemeriksaan
 
@@ -175,3 +175,42 @@ Filter periode konsisten antara angka dan drill-down, rentang dibatasi untuk beb
 - 9C baru dinyatakan implementasi selesai sesudah master minimum benar-benar mendukung input nota dan test terkait lulus; laporan ini **tidak** menandai CRUD selesai.
 - Sesudah laporan diperiksa, commit/push hanya dua berkas dokumentasi. Commit laporan dapat dilacak melalui riwayat Git; SHA final diberikan kepada pemilik, tidak memasukkan self-referential SHA ke isi commit ini.
 - Validasi pekerjaan dokumentasi: regresi fondasi dan suite penuh di atas, cek tautan lokal/sumber, `git diff --check`, pemeriksaan staged file, dan verifikasi sinkronisasi `HEAD`/`origin/main` setelah push. Tidak ada lint kode baru karena tidak ada kode berubah; tidak ada klaim UAT/browser/database baru.
+
+## 11. Hasil implementasi aktual — Paket 0 (30 November 2026)
+
+Persetujuan pemilik atas rencana commit `a9c23e99552d6400115f3b5cc0c7469e19db3af8` membuka implementasi 9C, bukan 9D. Prioritas terbaru: fungsi inti nota/pembayaran/laporan/edit/batal/refund/pengambilan/Penawaran lebih dulu; statistik/dashboard/print-out sesudah inti stabil. Sampel MDE boleh digunakan read-only sebagai data pengembangan, bukan import historis Tahap 10; dummy harga/HPP/promo boleh sebagai fixture, bukan angka operasional. Belum ada pengambilan sampel MDE atau seeder master pada Paket 0.
+
+### Perubahan aktual
+
+| Komponen | Hasil |
+|---|---|
+| Group sementara | Label Owner/HRD (Manajemen)/Supervisor Printing/CS Printing/Admin Umum/Karyawan/Programmer; tambahan identifier `supervisor_advertising`, `admin_printing`, `admin_advertising` dengan matriks kosong. Identifier teknis CORE dan policy H01–H20 tetap. |
+| Assignment | `AuthGroups::$assignableGroups` + override kecil UserList menyaring opsi dan validasi backend CORE; Beta/group transisi tetap terdaftar tetapi tidak bisa ditetapkan baru. Tidak auto-map akun. |
+| Inventaris read-only `portal_ma` | Dua akun: satu `superadmin`, satu `user`; tidak ada tanpa/multi-group, tidak ada grant individual. Tidak menjalankan ulang seed akun. |
+| Gate | `PrintingDevelopmentAccess` + filter `printingDevelopment`: session terautentikasi, akun aktif, tepat satu group terdaftar dan ID allowlist server. Hanya development/testing; production/staging selalu ditolak, allowlist kosong default deny. Tidak mengubah `PrintingAccess`; gate tidak memberi H19 atau izin bisnis H lainnya. Alias siap untuk master berikutnya; belum ada route master. |
+| CSRF | Filter global aktif, session token tetap diverifikasi setiap mutasi. `regenerate=false` mendukung request paralel/multi-tab tanpa token usang; helper AJAX CORE memakai meta token yang sudah ada. Token kosong/salah ditolak. Tidak membuat CSRF exception bisnis. |
+| Cache privat | Pagecache before/after dihapus dari required; header respons normal private/no-store/max-age=0, Pragma no-cache, Expires 0. Tidak menghapus cache Settings/statistik CORE. Respons redirect/penolakan tetap memakai no-store session bawaan; uji antar akun dan setelah logout lulus. |
+| Registrasi | `Auth::$allowRegistration=false`, route register dikecualikan agar Settings override tidak membuka endpoint self-registration. Login/logout/profil dan administrasi CORE dipertahankan. |
+| SQLite/HealthTest | Runner `tests/run.php` memuat ekstensi SQLite3 pada proses anak bila belum loaded (tidak mengubah php.ini global), meneruskan exit status PHPUnit. `composer test -- --no-coverage` memakai runner. HealthTest menguji URL efektif environment/config beserta scheme/host, bukan mewajibkan URL ganda di App.php. Tidak menghapus/skip test. |
+| Browser CORE | Uji Edge menemukan limit runtime Select2 belum cukup mencegah pilihan kedua; event `select2:selecting` APP kini menolak pilihan tambahan. Backend single-group tetap sumber integritas. Tidak mengubah vendor CORE. |
+
+### Pengujian yang benar-benar dijalankan
+
+- `php tests/run.php --no-coverage`: **21 test / 1.171 assertion lulus**, termasuk semua tes sebelumnya, SQLite ExampleDatabaseTest, HealthTest, policy 9B, group sementara, gate production/default deny dan header privat.
+- `php tests/http/security.php` dengan browser lokal diaktifkan: **157 assertion HTTP lulus** pada target terverifikasi `portal_ma_test`; browser Edge headless lulus login, DataTables AJAX, opsi group aktif, penolakan pilihan kedua Select2, create akun melalui form/CSRF AJAX. Akun/password acak dan cleanup pada finally; server uji dihentikan. Tidak menulis ke database referensi.
+- Pengujian mencakup 12 group fixture termasuk group transisi, autentikasi/direct URL, larangan assignment transisi, assignment aktif tepat satu, pembatasan Programmer, GET mutasi tidak terdaftar, token kosong/salah/benar, response privat antar akun, profil CORE, logout dan penolakan URL privat sesudah logout.
+- Uji HTTP memakai router **khusus CLI server** dalam `tests/http/router.php` agar override environment Windows benar-benar menuju `portal_ma_test`, bukan `.env` lokal. Router tidak berada di public/ dan tidak didaftarkan sebagai endpoint aplikasi. Penyiapan pertama gagal karena environment bertitik Windows tidak diteruskan efektif; diperbaiki di runner, bukan mengubah `.env`/aplikasi untuk meloloskan test.
+- Runner browser opsional menggunakan instalasi automation lokal melalui `PORTAL_BROWSER_MODULE` dan `PORTAL_BROWSER_EXECUTABLE`; bukan dependency aplikasi baru. Tanpa kedua variabel, runner hanya menjalankan 156 assertion HTTP dan **tidak boleh diklaim sebagai uji browser**. Variabel DB opsional: `PORTAL_TEST_DB_HOST`, `PORTAL_TEST_DB_USER`, `PORTAL_TEST_DB_PASSWORD`; nama target tetap `portal_ma_test`.
+
+### File dan batas hasil
+
+Path relatif berikut berada di `D:\Data Aplikasi\Codeigniter\portal-ma\`:
+
+- Konfigurasi: `app/Config/{Auth,AuthGroups,Filters,Routes,Security,PrintingDevelopment}.php`.
+- APP: `app/Controllers/User/UserList.php`, `app/Filters/{PrintingDevelopment,PrivateResponse}.php`, `app/Libraries/PrintingDevelopmentAccess.php`, `public/js/user_single_group.js`.
+- Pengujian: `tests/run.php`, `tests/unit/{HealthTest,AccessFoundationTest,PrintingDevelopmentTest}.php`, `tests/http/{security.php,router.php,core-browser.cjs}`, script test pada `composer.json`.
+- Dokumentasi: laporan ini dan indeks yang sama. Tidak mengubah migration/trigger/vendor/.env; empat SQL referensi lokal tetap untracked dan tidak disertakan commit.
+
+**Paket 0 selesai diuji awal; master P1-a–P1-d, fixture master/MDE dan pengujian CRUD master belum dikerjakan. 9C belum selesai dan 9D belum dimulai.** Tidak mengklaim pengujian integritas trigger/locking atau produk/harga/HPP master yang belum ada. Allowlist development lokal tetap kosong sampai akun fixture dipilih eksplisit pada server lokal.
+
+Commit paket pengaman menggunakan pesan `feat: secure 9C development and test foundation`; SHA final/status push dicatat setelah commit berhasil (tidak membuat self-referential SHA).

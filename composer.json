@@ -40,6 +40,6 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "@php tests/run.php"
     }
 }

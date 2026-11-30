@@ -5,6 +5,11 @@ namespace App\Controllers\User;
 /** Menegakkan kontrak satu group APP tanpa menyalin CRUD pengguna CORE. */
 class UserList extends \Cirebonweb\Controllers\User\UserList
 {
+    protected function grupYangBolehDitetapkan(): array
+    {
+        return array_values(array_intersect(parent::grupYangBolehDitetapkan(), config('AuthGroups')->assignableGroups));
+    }
+
     protected function normalisasiGrupDiminta($input): array
     {
         if (is_array($input) && (! array_is_list($input) || count($input) !== 1 || ! is_string(reset($input)))) {

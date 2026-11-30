@@ -135,7 +135,7 @@ class Auth extends ShieldAuth
      * Allow Registration
      * --------------------------------------------------------------------
      */
-    public bool $allowRegistration = true;
+    public bool $allowRegistration = false;
 
     /**
      * --------------------------------------------------------------------

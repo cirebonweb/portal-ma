@@ -37,5 +37,5 @@ $crb->log()->routes($routes, ['filter' => 'crbAkses:vendor.log-email']);
 $crb->dropdown()->routes($routes, ['filter' => 'crbAkses:dropdown']);
 
 // Auth: login & magic link ditangani core, sisanya Shield.
-service('auth')->routes($routes, ['except' => ['magic-link']]);
+service('auth')->routes($routes, ['except' => ['magic-link', 'register']]);
 $crb->auth()->routes($routes);

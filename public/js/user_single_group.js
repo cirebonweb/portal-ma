@@ -11,4 +11,13 @@ document.addEventListener('DOMContentLoaded', function () {
     limitGroup();
     $('#modal-div').on('shown.bs.modal', limitGroup);
     group.on('select2:opening', limitGroup);
+    // Adapter Select2 sudah terbentuk sebelum opsi runtime diubah oleh APP.
+    // Tegakkan juga pada event pemilihan; backend tetap sumber integritas.
+    group.on('select2:selecting', function (event) {
+        const selected = group.val() || [];
+        if (selected.length >= 1 && !selected.includes(String(event.params.args.data.id))) {
+            event.preventDefault();
+            $('#groupHelp').text('Hapus pilihan lama sebelum memilih group lain.');
+        }
+    });
 });

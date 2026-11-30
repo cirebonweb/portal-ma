@@ -71,7 +71,8 @@ class Security extends BaseConfig
      *
      * Regenerate CSRF Token on every submission.
      */
-    public bool $regenerate = true;
+    // Session token tetap diverifikasi pada setiap mutasi; aman untuk AJAX paralel/multi-tab.
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

@@ -25,6 +25,12 @@ class AuthGroups extends ShieldAuthGroups
      */
     public string $defaultGroup = 'user';
 
+    /** Pilihan assignment sementara; group transisi tetap terdaftar untuk akun lama. */
+    public array $assignableGroups = [
+        'superadmin', 'manajemen', 'supervisor_advertising', 'supervisor', 'cs',
+        'admin_printing', 'admin_advertising', 'admin', 'user', 'developer',
+    ];
+
     /**
      * --------------------------------------------------------------------
      * Groups
@@ -41,27 +47,30 @@ class AuthGroups extends ShieldAuthGroups
      * @see https://codeigniter4.github.io/shield/quick_start_guide/using_authorization/#change-available-groups for more info
      */
     public array $groups = [
-        'cs' => ['title' => 'Customer Service', 'description' => 'Operasional CS sesuai Audit H.'],
-        'supervisor' => ['title' => 'Supervisor', 'description' => 'Supervisi bisnis Printing sesuai Audit H.'],
+        'cs' => ['title' => 'CS Printing', 'description' => 'Group sementara; policy H tetap bahan meeting.'],
+        'supervisor' => ['title' => 'Supervisor Printing', 'description' => 'Group sementara; policy H tetap bahan meeting.'],
+        'supervisor_advertising' => ['title' => 'Supervisor Advertising', 'description' => 'Belum diberi wewenang bisnis.'],
+        'admin_printing' => ['title' => 'Admin Printing', 'description' => 'Bukan pemetaan otomatis Admin Keuangan.'],
+        'admin_advertising' => ['title' => 'Admin Advertising', 'description' => 'Belum diberi wewenang bisnis.'],
         'desainer' => ['title' => 'Desainer', 'description' => 'Pembuatan nota; bukan otomatis kewenangan CS.'],
         'operator' => ['title' => 'Operator', 'description' => 'Operasional produksi dan pengambilan sesuai Audit H.'],
         'kepala_produksi' => ['title' => 'Kepala Produksi', 'description' => 'Validasi produksi dan pengambilan sesuai Audit H.'],
         'admin_keuangan' => ['title' => 'Admin Keuangan', 'description' => 'Kewenangan keuangan bisnis; bukan administrator sistem.'],
-        'manajemen' => ['title' => 'Manajemen', 'description' => 'Kewenangan manajemen bisnis sesuai Audit H.'],
+        'manajemen' => ['title' => 'HRD (Manajemen)', 'description' => 'Policy historis dipertahankan sebagai bahan meeting.'],
         'superadmin' => [
-            'title'       => 'Super Admin',
+            'title'       => 'Owner',
             'description' => 'Complete control of the site.',
         ],
         'admin' => [
-            'title'       => 'Admin',
+            'title'       => 'Admin Umum',
             'description' => 'Day to day administrators of the site.',
         ],
         'developer' => [
-            'title'       => 'Developer',
+            'title'       => 'Programmer',
             'description' => 'Site programmers.',
         ],
         'user' => [
-            'title'       => 'User',
+            'title'       => 'Karyawan',
             'description' => 'General users of the site. Often customers.',
         ],
         'beta' => [
@@ -117,6 +126,9 @@ class AuthGroups extends ShieldAuthGroups
      * This defines group-level permissions.
      */
     public array $matrix = [
+        'supervisor_advertising' => [],
+        'admin_printing' => [],
+        'admin_advertising' => [],
         'cs' => ['printing.h03', 'printing.h04', 'printing.h05', 'printing.h06', 'printing.h08', 'printing.h09', 'printing.h10', 'printing.h12', 'printing.h13', 'printing.h14', 'printing.h15', 'printing.h19'],
         'supervisor' => ['printing.h02', 'printing.h03', 'printing.h04', 'printing.h05', 'printing.h06', 'printing.h07', 'printing.h12', 'printing.h13', 'printing.h14', 'printing.h15', 'printing.h17', 'printing.h19', 'printing.h20'],
         'desainer' => ['printing.h03'],

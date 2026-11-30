@@ -120,7 +120,7 @@ final class AccessFoundationTest extends CIUnitTestCase
         $target = new User();
         $target->setGroupsCache(['user']);
         $this->actor(['superadmin']);
-        $this->assertSame(array_keys(config('AuthGroups')->groups), $controller->allowed());
+        $this->assertSame(array_values(array_intersect(array_keys(config('AuthGroups')->groups), config('AuthGroups')->assignableGroups)), $controller->allowed());
         foreach (['cs', ['cs']] as $input) {
             $this->assertSame(['cs'], $controller->normalize($input));
             $this->assertNull($controller->validateGroups($target, $controller->normalize($input)));
