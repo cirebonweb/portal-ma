@@ -5,10 +5,12 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | Tahap | Laporan | Status | Tanggal pembaruan | Commit implementasi | Pekerjaan berikutnya |
 |---|---|---|---|---|---|
 | 9A | [Fondasi vendor dan migration](09A-fondasi-dan-migration.md) | Ditutup; baseline diterima dan pemeriksaan penutup lulus | 30 November 2026 | `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` | Lanjut 9B; 102 assertion regresi, 34 assertion penutup dan 9 pemeriksaan HTTP lulus. |
-| 9B | [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) | Fondasi teknis diterima; finalisasi wewenang ditunda | 30 November 2026 | `1f3e13106d6c5b87245345248c4477953b3e5f3a` (push berhasil) | Master minimum dan nota diprioritaskan; meeting hak akses terpisah. |
+| 9B | [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) | Fondasi teknis diterima; arah konsep akses direvisi, source belum berubah | 30 November 2026 | `1f3e13106d6c5b87245345248c4477953b3e5f3a` (push berhasil) | Master minimum dan nota diprioritaskan; diskusi konsep multi-group sebelum materi meeting. |
 | 9C | [Master minimum dan ekosistem nota](09C-master-data.md) | Rencana diterima; Paket 0 selesai diuji awal; master belum implementasi | 30 November 2026 | `5106013c5dae0d58c5bba23e386008558c52dd1c` (push berhasil) | Lanjut P1-a konsumen/tipe, lalu P1-b–d; 21 test/1.171 assertion + 157 HTTP termasuk browser CORE lulus. Belum 9D. |
 
 ## Ketentuan pembaruan
+
+Keputusan terbaru hak akses: arah multi-group dan wewenang per group didokumentasikan pada [05](../05-keputusan-terkonfirmasi.md); 9B/Paket 0 masih single-group. Revisi ini dokumentasi saja, bukan hasil implementasi/pengujian multi-group atau persetujuan wewenang final.
 
 Tahap 9B: [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) — implementasi dan pengujian terarah selesai 30 November 2026, fondasi diterima secara teknis; matriks final menunggu meeting manajemen. Prioritas selanjutnya master minimum dan nota, termasuk print-out dan statistik. Hasil: 11 test/899 assertion policy, 117 assertion HTTP, 9 assertion smoke seed lulus. Batas suite bawaan dan transaksi yang belum tersedia dijelaskan pada laporan.
 

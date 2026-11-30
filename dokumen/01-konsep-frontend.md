@@ -11,6 +11,8 @@
 
 ## Prinsip
 
+Arah konsep hak akses terbaru: menu/URL ditentukan per group melalui CORE; satu akun dapat memiliki beberapa group. Bedakan Lihat (read-only) dan Kelola (mutasi sesuai aturan), lalu bahas permission khusus bila diperlukan. Ini arah diskusi, bukan pemetaan izin final atau perubahan source; lihat [05](./05-keputusan-terkonfirmasi.md).
+
 Satu halaman = satu URL = satu folder = satu prefix tabel (cermin 5 lapis).
 Pengelompokan menu mengikuti alur kerja tiap divisi. Divisi yang belum
 dikerjakan tetap dicantumkan agar konsep fix sejak awal.

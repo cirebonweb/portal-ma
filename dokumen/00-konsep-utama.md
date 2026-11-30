@@ -66,7 +66,7 @@ Hak akses diatur APP lewat `app/Config/CrbAkses.php` (key modul → group), dan
 menu APP didaftarkan di `app/Config/CrbMenu.php` (`$menuApp`). CORE **tidak**
 menyediakan halaman "Role & Permission": group dikelola manual di
 `app/Config/AuthGroups.php` (default: `superadmin`, `admin`, `user`, `developer`,
-`beta`; satu group per user). Rincian: `modul-hak-akses.md` pada CORE.
+`beta`). Arah konsep terbaru: satu akun dapat memiliki beberapa group terdaftar; hak akses ditetapkan per group. Akses halaman, wewenang umum Lihat/Kelola, permission khusus dan kondisi data dibedakan. Rincian dan batas revisi pada [05](./05-keputusan-terkonfirmasi.md); source 9B/Paket 0 masih single-group hingga revisi implementasi disetujui. Rincian mekanisme: `modul-hak-akses.md` pada CORE.
 
 ## 3. Aturan penamaan: cermin 5 lapis
 
@@ -291,7 +291,7 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | Tahap | Cakupan |
 |---|---|
 | 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
-| 9B | Fondasi group tunggal, CrbAkses/CrbMenu, filter dan policy H diterima teknis; finalisasi wewenang ditunda sampai meeting manajemen. |
+| 9B | Fondasi CrbAkses/CrbMenu, filter dan policy H diterima teknis pada baseline single-group; arah multi-group menggantikan batas lama secara konsep, implementasi menunggu revisi. Finalisasi wewenang menunggu diskusi dan meeting. |
 | 9C | CRUD master minimum yang dibutuhkan nota; kerjakan bertahap bersama kebutuhan 9D, tanpa menunggu seluruh master. |
 | 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP, pencarian/riwayat, print-out dan statistik sesuai audit fungsi Excel VBA. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |

@@ -158,3 +158,7 @@ Tidak ada revisi repository CORE, tidak ada perubahan composer.lock/package, seh
 ## 9. Evaluasi dan keputusan lanjutan pemilik (30 November 2026)
 
 Fondasi 9B diterima secara teknis. Hasil pengujian di atas tetap merupakan bukti implementasi saat commit 1f3e131; tidak menyatakan group sementara sudah diterapkan. Finalisasi wewenang H01–H20 dan pemetaan jabatan ditunda sampai meeting manajemen. Prioritas berikutnya master minimum dan nota Digital Printing termasuk print-out/statistik. Referensi organisasi, group sementara dan agenda meeting ada di [05](../05-keputusan-terkonfirmasi.md). Catatan review: verifikasi CSRF endpoint mutasi, isolasi pagecache privat, SQLite3/HealthTest dan Select2; tidak perlu mengulang audit 9B tanpa alasan material.
+
+## 10. Catatan revisi konsep hak akses (30 November 2026)
+
+Pembahasan pemilik setelah 9B/Paket 0 9C menetapkan arah penyederhanaan dokumentasi: multi-group, kewenangan berdasarkan group, pemisahan akses halaman/Lihat/Kelola dan permission khusus bila diperlukan. H01–H20 tetap referensi historis; tidak menetapkan izin baru. Lihat [keputusan terbaru 05](../05-keputusan-terkonfirmasi.md). Implementasi single-group dan hasil uji di atas tetap fakta baseline, bukan bukti bahwa multi-group sudah diterapkan. Evaluasi source dan regresi terkait diperlukan sebelum perubahan implementasi disetujui; tidak ada perubahan kode atau uji runtime pada revisi dokumen ini.

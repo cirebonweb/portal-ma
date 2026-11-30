@@ -103,7 +103,7 @@ public array $modules = [
 
 Group default CORE: `superadmin`, `admin`, `user`, `developer`, `beta`. Group
 divisi (mis. `produksi`, `gudang`, `keuangan`, `marketing`) ditambah manual di
-`app/Config/AuthGroups.php`. Satu user satu group. Mekanisme akses modul CORE tetap digunakan. T7-Q4 mengunci satu group per pengguna; untuk H01–H20, APP menegakkan validasi tingkat aksi pada backend apabila akses modul saja tidak cukup. Tidak membuat tabel atau menu role/permission baru. Nama group fisik dan mapping ditetapkan setelah memeriksa CORE.
+`app/Config/AuthGroups.php`. Arah konsep terbaru menggantikan batas satu group T7-Q4: satu akun dapat memiliki beberapa group terdaftar dengan wewenang aditif. CORE tetap menangani akses modul/menu tanpa bypass global superadmin; APP menetapkan wewenang umum (Lihat/Kelola), permission khusus bila perlu, scope data dan validasi domain pada backend. Permission individual bukan mekanisme utama. H01–H20 merupakan referensi aktivitas/baseline historis, bukan keharusan satu permission per aksi. Tidak membuat tabel atau menu role/permission baru. Mapping/identifier final dan bentuk implementasi menunggu diskusi; lihat [05](./05-keputusan-terkonfirmasi.md).
 
 ## 7. Organisasi migration
 
@@ -161,4 +161,4 @@ Menu Dashboard/Profil dan menu vendor CORE aktif sesuai `CrbAkses`; rencana bisn
 
 ### Kebijakan akses sementara setelah evaluasi 9B (30 November 2026)
 
-Implementasi 9B di atas merupakan fakta historis source saat diuji, bukan matriks final organisasi. Penetapan group sementara dan wewenang final mengikuti keputusan terbaru pada [05](./05-keputusan-terkonfirmasi.md). Pertahankan mekanisme CORE/Shield, policy reusable dan keamanan backend. Akses umum untuk pengujian fungsi nota hanya pada development/test terkontrol; tidak publik dan tidak menjadi izin production. Identitas group dan akun seed perlu dipetakan secara aman, tanpa revisi CORE global yang tidak diperlukan. Wewenang final dan uji akses wajib sebelum deployment operasional.
+Implementasi 9B di atas merupakan fakta historis source saat diuji, bukan matriks final organisasi. Paket 0 9C masih menggunakan pembatasan single-group. Arah multi-group terbaru belum diterapkan; evaluasi filter SingleGroup, User List/Select2, PrintingAccess, PrintingDevelopmentAccess dan regresi terkait sebelum perubahan source disetujui. Penetapan group sementara dan wewenang final mengikuti keputusan terbaru pada [05](./05-keputusan-terkonfirmasi.md). Pertahankan mekanisme CORE/Shield, policy reusable dan keamanan backend. Akses umum untuk pengujian fungsi nota hanya pada development/test terkontrol; tidak publik dan tidak menjadi izin production. Identitas group dan akun seed perlu dipetakan secara aman, tanpa revisi CORE global yang tidak diperlukan. Wewenang final dan uji akses wajib sebelum deployment operasional.
