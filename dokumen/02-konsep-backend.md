@@ -114,7 +114,7 @@ Migration mengikuti prefix divisi dan diberi urutan tanggal:
 2026-...-000002_CreatePrintingMaster.php (dp_produk, dp_bahan, dp_harga_*)
 2026-...-000003_CreatePrintingTransaksi.php (dp_nota, dp_cetak, dp_laporan)
 2026-...-000004_CreateBillboard.php     (bb_*)
-2026-...-000005_CreateAdmin.php         (adm_*)
+(CreateAdmin ditunda sampai audit Excel VBA Admin Keuangan)
 2026-...-000006_CreateLog.php           (log_*)
 ```
 
@@ -136,7 +136,7 @@ proyek memakai `--all` dan merujuk tabel CORE (mis. `users`).
 
 ## Validasi backend Printing
 
-Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konversi, pembayaran/koreksi, batal, pengambilan dan serah terima. Validasi HPP dan otorisasi di backend; trigger ringan/deterministik (K-07) untuk agregasi bila sesuai. Hindari formula ganda dan duplikasi pembayaran/pengambilan. Hak akses aksi H perlu dipetakan ke mekanisme CORE tanpa membuat sistem role baru; detail teknis belum dikunci.
+Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konversi, pembayaran/koreksi, batal, pengambilan dan serah terima. Validasi HPP dan otorisasi di backend; trigger ringan/deterministik (K-07) untuk agregasi bila sesuai. Hindari formula ganda dan duplikasi pembayaran/pengambilan. Hak akses aksi H perlu dipetakan ke mekanisme CORE tanpa membuat sistem role baru; ikuti keputusan T8 dan verifikasi CORE aktual.
 
 
-Tahap 8 hanya merancang integrasi, kontrak aksi dan strategi versioning SQL. Pemasangan/publish CORE, perubahan route/filter serta implementasi migration/trigger menunggu Tahap 9. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.
+Tahap 8 ditutup. Tahap 9A hanya fondasi vendor; 9B akses; 9C skema awal seluruh domain non-keuangan yang sudah dirancang. Lihat roadmap 00 dan kontrak kalkulasi 03. SQL CreatePrintingTriggers tracked Git, file eksplisit, Alter hanya sesudah baseline harus dipertahankan. Backend domain memegang formula dan transaksi; agregat refund dan pembayaran terpisah. Pemeriksaan produksi manual H12 selama CRUD produksi belum tersedia. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.

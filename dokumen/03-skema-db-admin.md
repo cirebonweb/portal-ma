@@ -1,6 +1,6 @@
 # Skema Database: Admin Keuangan (`adm_*`) — Konsep
 
-> **Status: konsep, belum diimplementasikan.** Admin keuangan melayani **3 divisi
+> **Status: konsep sementara, dikecualikan dari migration awal.** Admin keuangan melayani **3 divisi
 > operasional** (printing, billboard, advertising). Karena lintas divisi, tabel
 > keuangan tidak berprefix divisi melainkan `adm_`, dan memakai kolom `divisi`
 > untuk memisahkan sumber pemasukan/pengeluaran per divisi.
@@ -32,3 +32,5 @@
 - Hak akses: group `keuangan`/`admin` (lihat `CrbAkses`).
 - Rincian field final ditetapkan saat modul ini dikerjakan (urutan: setelah
   billboard).
+
+Keputusan pemilik 30 November 2026: jangan membuat tabel adm_* sampai data dan alur aplikasi Excel VBA khusus Admin Keuangan diaudit dan skema disetujui. dp_nota_refund adalah domain nota Printing, tetap dibuat; refund H11 nantinya dicatat keuangan tanpa mengubah laporan CS yang sudah disetor. Pembukuan keuangan menggunakan laporan/setoran CS sebagai sumber, bukan menggandakan penerimaan.

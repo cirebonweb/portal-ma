@@ -1,6 +1,6 @@
 # Skema Database: Billboard (`bb_*`)
 
-> **Status: skema aktif.** Basis: migration `digital-printing`
+> **Status: skema target baseline, disetujui untuk migration awal; belum diterapkan.** Basis: migration `digital-printing`
 > `000007_CreateBillboard`. Billboard adalah cabang advertising yang dipisah
 > karena alurnya khusus sewa reklame. Semua tabel berprefix `bb_`.
 
@@ -76,3 +76,5 @@ bb_lahan ──┘      │
   menyusul (lihat dokumen admin/keuangan).
 - Status `bb.status_sewa` (0/1) dan `bb.status_aktif` (0/1) memisahkan ketersediaan
   sewa dari keaktifan unit.
+
+Tabel Billboard dibuat pada fase skema awal 9C dari migration 000007, setelah shared master. CRUD Billboard menyusul setelah laporan Printing stabil; tidak ada migration Admin Keuangan pada fase awal.

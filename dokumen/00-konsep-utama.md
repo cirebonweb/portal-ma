@@ -1,6 +1,6 @@
 # Konsep Utama Portal MA
 
-> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit bisnis dan evaluasi audit source Tahap 7 disetujui; verifikasi runtime tertunda. Berikutnya Tahap 8 finalisasi rancangan, lihat 04.
+> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit A–H, Tahap 7 dan Tahap 8B disetujui; berikutnya Tahap 9A fondasi vendor, lihat 04.
 
 > **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
 > dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
@@ -249,7 +249,7 @@ Urutan pengerjaan Portal MA. Status ditandai `[x]` selesai, `[p]` proses,
 | 3 | Skema transaksi printing | `dp_nota`/`dp_nota_isi`/`dp_nota_bayar`, `dp_cetak*`, `dp_bahan_sisa/limbah`, `dp_laporan*` + trigger `sql/trg_*.sql` | `[ ]` |
 | 4 | CRUD printing | Master minimum → nota/POS → pembayaran → laporan → pengambilan/SPB → Penawaran; stok/produksi penuh lanjutan | `[ ]` |
 | 5 | Billboard | Migration `bb_*` + CRUD sewa/lokasi/tagihan | `[ ]` |
-| 6 | Admin keuangan | Migration `adm_*` + modul lintas divisi (kolom `divisi`) | `[ ]` |
+| 6 | Admin keuangan | Audit Excel VBA Admin Keuangan dahulu; migration adm_* dan CRUD setelah skema disetujui | `[ ]` |
 | 7 | Advertising | Migration `adv_*` + CRUD (katalog/bahan/order) | `[ ]` |
 | 8 | Migrasi data | Impor Excel/.mde 2023+ (uji data 2026), validasi pemetaan, delta sebelum cutover | `[ ]` |
 | 9 | Pengujian & finalisasi | Uji tiap modul, finalisasi role/permission, panduan pengguna | `[ ]` |
@@ -284,4 +284,21 @@ produk (dp_produk) → bahan (dp_bahan) → nota (dp_nota/isi/bayar) → laporan
 Pada roadmap §10, critical path = tahap 2–4 (bagian alur nota) lebih dulu; tahap
 5–7 menyusul setelah alur nota stabil.
 
-**Gerbang pengembangan nota:** Tahap 7 audit teknis source disetujui (runtime belum terverifikasi), Tahap 8 finalisasi rancangan tanpa perubahan kode, Tahap 9 implementasi/pengujian, Tahap 10 migrasi/deployment. Nomor tahap gerbang ini berbeda dari nomor roadmap modul pada §10. Status dan batas pekerjaan ada di 04; keputusan T7-Q1–Q4 di 05.
+## 12. Roadmap implementasi aktif Tahap 9–10
+
+Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor tahap §10 hanya referensi historis.
+
+| Tahap | Cakupan |
+|---|---|
+| 9A | Fondasi CORE, Shield, Settings, konfigurasi dan smoke test vendor. |
+| 9B | Group tunggal, CrbAkses, CrbMenu, filter dan policy aksi. |
+| 9C | Migration awal seluruh skema non-keuangan yang sudah dirancang: shared, master Printing, nota/penawaran/pembayaran/laporan/refund/pengambilan, persediaan, produksi, Billboard dan Advertising sesuai konsep. Seeder minimum; CRUD shared/master Printing dahulu. |
+| 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP. |
+| 9E | Pembayaran, DP, cicilan, kembalian. |
+| 9F | Laporan shift, setoran, filter dan lock. |
+| 9G | Edit/batal nota dan refund teknis. |
+| 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
+| 9I | Integrasi, trigger, pengujian, staging MDE 2026. |
+| 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
+
+CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.

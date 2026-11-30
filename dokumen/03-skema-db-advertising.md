@@ -1,6 +1,6 @@
 # Skema Database: Advertising (`adv_*`) — Konsep
 
-> **Status: konsep, belum diimplementasikan.** Advertising dikerjakan terakhir.
+> **Status: konsep skema awal, belum diimplementasikan.** CRUD Advertising dikerjakan setelah laporan Printing stabil.
 > Konsep sudah fix agar tidak berubah saat divisi lain berjalan. Semua tabel
 > berprefix `adv_` dan folder `Advertising/`.
 
@@ -29,3 +29,5 @@
 - Billboard (`bb_*`) adalah bagian advertising namun tetap terpisah karena alur
   sewa reklame; pelaporan melebur keduanya di level `adm_*`.
 - Rincian field final ditetapkan saat modul ini dikerjakan (urutan terakhir).
+
+Tabel yang sudah dirancang di atas masuk fase skema awal non-keuangan 9C; tentukan tipe/FK minimum konsisten dengan baseline dan shared, jangan menciptakan fitur tambahan tanpa audit. CRUD menyusul. Tabel adm_* menunggu audit Excel VBA Admin Keuangan.

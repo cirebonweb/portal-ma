@@ -199,3 +199,6 @@ jawab. Hak akses per divisi ditetapkan pada dokumen backend/skema.
 ## Kebutuhan UI Printing terbaru
 
 Nota tanpa Draft; input dinamis dan harga readonly (A–C). Pengambilan manual/SPB dengan pilihan semua barang tersisa siap (F). Laporan per shift: Nota, Nama, Metode, Status snapshot, Pemasukan, Pengeluaran, Keterangan Bayar ke-n; filter metode/status, pengeluaran historis saja. Form penerimaan nominal otomatis, input aktual dan alasan hanya saat selisih (G). Route baru belum dikunci.
+
+
+Refund sebelum setor: konfirmasi pengembalian aktual pada alur edit nota, tanpa menu refund terpisah. Setelah setor, arahkan H11/Admin Keuangan; laporan CS lama tetap. Tampilkan penerimaan bruto, rincian refund terkait dari query terpisah dan rekap net, tanpa kolom refund fisik pada tabel laporan. CRUD produksi/persediaan/Billboard/Advertising menunggu laporan Printing stabil; menu yang belum siap jangan diaktifkan. Tabel adm_* belum dibuat.

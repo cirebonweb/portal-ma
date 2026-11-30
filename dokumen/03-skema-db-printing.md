@@ -1,115 +1,97 @@
-# Skema Database: Printing (`dp_*`)
+# Skema Database: Printing (dp_*) — target Tahap 8B
 
-> **Status: baseline terdokumentasi, belum skema target pasca Audit A–H.** Basis: migration `digital-printing`
-> `000001`–`000006` + `000010` (trigger). Pada Portal MA, tabel printing memakai
-> prefix `dp_`; tabel bersama (konsumen, supplier, mitra, mesin) tanpa prefix +
-> kolom `divisi`; tabel bawaan CORE (`users`, `user_profil`, `log_email`) tidak
-> dibuat ulang. Acuan keputusan: [05-keputusan-terkonfirmasi.md](./05-keputusan-terkonfirmasi.md) (aturan bisnis aktif).
+Status: rancangan disetujui 30 November 2026, belum diterapkan. Baseline [migration Digital Printing](https://github.com/cirebonweb/digital-printing/tree/main/app/Database/Migrations) 000001–000006, 000010; adaptasi prefix dp_, shared master divisi 0 umum/1 Printing/2 Advertising. Mesin divisi 0 dan 1 tersedia untuk Printing. CORE memiliki tabel vendor sendiri (jangan duplikasi 000008/000009). Semua tabel di bawah dibuat pada baseline awal; CRUD produksi/persediaan ditunda sampai laporan stabil. Billboard dan Advertising lihat dokumen masing-masing; adm_* dikecualikan. Keputusan bisnis di [05](./05-keputusan-terkonfirmasi.md), migrasi di [06](./06-migrasi-excel-mde.md).
 
-## 1. Tabel bersama (referensi printing)
+## Konvensi data dictionary
 
-Dikelola di master umum, dipakai printing lewat kolom `divisi`:
+Notasi ringkas: U = INT UNSIGNED, T = TINYINT UNSIGNED, S = SMALLINT UNSIGNED, D = DECIMAL(9,2), V(n) = VARCHAR(n), $ = U rupiah, I = INT signed, DT = DATETIME. Kecuali dinyatakan nullable (?), kolom NOT NULL; angka default 0 kecuali ID/FK wajib dan nilai wajib tanpa default; teks/tanggal wajib tanpa default. Kolom nullable default NULL. Semua tabel memiliki id U AUTO_INCREMENT PK dan created_at/updated_at TIMESTAMP NULL, kecuali pivot dan allocator yang disebut eksplisit. FK ke id induk, ON UPDATE CASCADE; ON DELETE RESTRICT default, CASCADE untuk pivot/harga turunan murni dan log sesuai K-104, SET NULL hanya FK opsional yang ditetapkan K-104. Periksa tipe PK vendor users aktual sebelum DDL. Indeks FK, unique serta indeks operasional disebut di bawah; hindari indeks duplikat. Rincian baseline yang tidak diubah tetap mengikuti migration referensi, termasuk field yang tidak tercantum pada ringkasan.
 
-| Tabel | Fungsi | Kolom kunci |
-|---|---|---|
-| `konsumen` | Pihak yang dicetak nota | `divisi`, `konsumen_tipe_id` |
-| `konsumen_tipe` | Retail/Corporate/Karyawan/Reseller | `nama` |
-| `supplier` | Pemasok bahan/material | `divisi`, `nama` |
-| `mitra` | Pihak luar pengerjaan | `divisi`, `keterangan` |
-| `mesin` | Unit produksi berukuran | `divisi`, `mesin_tipe_id`, `print_area`, `min/max_lebar`, `min_panjang` |
-| `mesin_tipe` | Kelompok/tipe mesin | `nama` |
+## Shared master (tanpa prefix)
 
-## 2. Master katalog (`dp_`)
-
-| Tabel | Fungsi | Kolom kunci | Relasi |
-|---|---|---|---|
-| `dp_bahan_jenis` | Level 1 jenis bahan/material | `kategori` (0 bahan/1 material), `kode`, `gsm`, `rumus` | — |
-| `dp_bahan_jenis_mesin_tipe` | Pivot kompatibilitas bahan × tipe mesin | `bahan_jenis_id`, `mesin_tipe_id` | ke `dp_bahan_jenis`, `mesin_tipe` |
-| `dp_bahan` | Level 2 paket fisik bahan | `bahan_jenis_id`, `kode`, `lebar`, `panjang`, `isi_paket`, `satuan_1/2` | ke `dp_bahan_jenis` |
-| `dp_finishing` | Opsi finishing | `nama` | — |
-| `dp_produk` | Katalog produk Cetak/Jasa | `kategori`, `bahan_jenis_id`, `material_jenis_id`, `harga`, `promo`, `rumus`, `hpp` | ke `dp_bahan_jenis` |
-| `dp_harga_tipe` | Tier 3 harga per tipe konsumen × produk | `konsumen_tipe_id`, `produk_id`, `harga` | ke `konsumen_tipe`, `dp_produk` |
-| `dp_harga_khusus` | Tier 4 harga per konsumen × produk | `konsumen_id`, `produk_id`, `harga` | ke `konsumen`, `dp_produk` |
-
-## 3. Persediaan (`dp_`)
-
-Rantai: `dp_bahan_jenis` → `dp_bahan` → `dp_bahan_stok` (dinamis, per roll);
-material → `dp_material_stok` (statis, per jenis). Keduanya lahir dari order.
-
-| Tabel | Fungsi | Kolom kunci | Relasi |
-|---|---|---|---|
-| `dp_bahan_order` | Header pembelian | `supplier_id`, `tgl_order`, `status_order`, `status_stok` | ke `supplier`, `users` |
-| `dp_bahan_order_isi` | Rincian pembelian + harga supplier | `bahan_order_id`, `bahan_id`, `harga_satuan`, `qty_paket` | ke `dp_bahan_order`, `dp_bahan` |
-| `dp_bahan_stok` | Stok dinamis 1 baris/roll | `bahan_id`, `bahan_order_id`, `kode`, `masuk`, `pakai`, `kondisi`, `status` | ke `dp_bahan`, `dp_bahan_order` |
-| `dp_material_stok` | Stok statis 1 baris/jenis | `bahan_jenis_id` (unik), `masuk`, `pakai`, `status` | ke `dp_bahan_jenis` |
-| `dp_stok_koreksi` | Koreksi stok generik (polymorphic) | `jenis_stok`, `stok_id`, `qty_sebelum`, `qty_sesudah`, `alasan` | ke `users` |
-
-## 4. Transaksi nota (`dp_`)
-
-| Tabel | Fungsi | Kolom kunci | Relasi |
-|---|---|---|---|
-| `dp_nota` | Header transaksi = SPK | `no_nota` (unik), `subtotal`, `diskon_persen/nominal`, `total`, `bayar`, `sisa`, `status_nota`, `status_barang` | ke `konsumen`, `users` |
-| `dp_nota_isi` | Baris pesanan (harga snapshot) | `produk_id`, `finishing_id`, `kode` (unik), `lebar/panjang/luas`, `qty`, `harga`, `harga_min`, `status_cetak` | ke `dp_nota`, `dp_produk`, `dp_finishing` |
-| `dp_nota_bayar` | Pembayaran bebas jumlah | `metode_bayar`, `uang_terima`, `uang_bayar`, `uang_kembali`, `bukti_transfer` | ke `dp_nota`, `users` |
-
-Status ringkas: `status_nota` 0 Belum Bayar/1 Belum Lunas/2 Lunas/3 Batal;
-`status_barang` 0 Belum Diambil/1 Sudah/2 Sebagian; `status_cetak`
-0 Draft/1 Antrian/2 Pending/3 Proses/4 Selesai/5 Batal.
-
-## 5. Produksi (`dp_`)
-
-| Tabel | Fungsi | Kolom kunci | Relasi |
-|---|---|---|---|
-| `dp_cetak` | Satu file cetak/pekerjaan | `kode` (unik), `mesin_id`, `bahan_stok_id`, `bahan_sisa_id`, `luas`, `status`, `is_cetak` | ke `mesin`, `dp_bahan_stok`, `dp_bahan_sisa`, `users` |
-| `dp_cetak_isi` | Alokasi many-to-many nota_isi ↔ cetak | `cetak_id`, `nota_isi_id` | ke `dp_cetak`, `dp_nota_isi` |
-| `dp_bahan_sisa` | Potongan layak pakai (1 per cetak) | `cetak_id` (unik), `bahan_stok_id`, `status` | ke `dp_cetak`, `dp_bahan_stok` |
-| `dp_bahan_limbah` | Potongan tidak layak (1 per cetak) | `cetak_id` (unik), `bahan_stok_id`, `keterangan` | ke `dp_cetak`, `dp_bahan_stok`, `users` |
-
-Kaidah: satu baris `dp_cetak` menghasilkan tepat satu `dp_bahan_sisa` **atau**
-`dp_bahan_limbah` **atau** tidak ada (dijaga unique `cetak_id`). `is_cetak`
-penanda satu arah pemicu trigger.
-
-## 6. Laporan (`dp_`)
-
-| Tabel | Fungsi | Kolom kunci | Relasi |
-|---|---|---|---|
-| `dp_laporan` | Penutupan kas harian | `tanggal` (unik), `pemasukan`, `pengeluaran`, `pendapatan`, `tunai`, `transfer`, `user_serah/terima/tahu` | ke `users` |
-| `dp_laporan_isi` | Rincian pemasukan/pengeluaran | `laporan_id`, `nota_id` (NULL = manual), `nama` (snapshot), `pemasukan`, `pengeluaran` | ke `dp_laporan`, `dp_nota` |
-| `dp_laporan_log` | Jejak perubahan laporan | `laporan_id`, `user_id`, `aksi`, `catatan` | ke `dp_laporan`, `users` |
-
-## 7. Trigger (`000010`)
-
-Trigger menjaga perilaku database (ringan & statis): `dp_nota`, `dp_nota_isi`,
-`dp_nota_bayar`, `dp_cetak`, `dp_bahan_order_isi`, `dp_laporan`. Logika ada di
-`sql/trg_*.sql`; migration hanya `DROP TRIGGER` pada `down()`.
-
-## 8. Catatan migrasi ke Portal MA
-
-- `dp_nota`/`dp_nota_isi` merujuk `dp_produk`, `dp_finishing` (bukan lagi
-  `produk`/`finishing` tanpa prefix).
-- `mesin` menjadi shared + `divisi`; `dp_cetak.mesin_id` tetap merujuk `mesin`.
-- `user_profil` dan `log_email` (baseline `000008`/`000009`) disediakan CORE,
-  bukan migration proyek.
-- Seluruh FK `ON DELETE RESTRICT` untuk data riwayat; `CASCADE` hanya untuk
-  turunan murni (pivot, harga bertingkat).
-
-## 9. Kebutuhan skema target pasca Audit A–H dan Tahap 7 (belum DDL)
-
-| Objek | Review teknis |
+| Tabel | Kolom / tipe dan constraint |
 |---|---|
-| Master | Pertahankan shared/master; periksa status aktif, rumus, ukuran, HPP. |
-| dp_nota | Referensi Penawaran opsional, kelebihan bayar, validasi diskon, alasan batal; tanpa Draft. |
-| dp_nota_isi | Tema, qty integer, promo, target, finishing custom, HPP snapshot, status barang/qty. |
-| dp_nota_bayar | Tanggal, shift, bukti, urutan/status bila perlu; refund terpisah (T7-Q2). |
-| dp_nota_refund | Tabel terpisah (T7-Q2); FK nota, tanggal, metode, nominal, petugas, alasan opsional, relasi laporan bila sebelum setor; detail fisik pada Tahap 8. |
-| dp_penawaran/isi | Usulan baru, konversi tervalidasi. |
-| dp_pengambilan/isi | Usulan riwayat bersama manual/SPB. |
-| dp_laporan | Tanggal+shift unik; shift 0 Legacy, 1/2 operasional (T7-Q1), QRIS terpisah, serah terima, selisih, kunci. |
-| dp_laporan_isi | Metode dan status snapshot kolom terpisah, keterangan Bayar ke-n; pertahankan qty/satuan/harga/pemasukan/pengeluaran/keterangan; nota_bayar_id nullable dan UNIQUE jika terisi (T7-Q3); wajib secara aturan bisnis untuk penerimaan baru, bukan untuk pengeluaran legacy/refund. |
-| dp_laporan_log | Pembukaan ulang laporan. |
-| dp_cetak/isi dan stok | Pertahankan konsep, verifikasi relasi; implementasi lengkap lanjutan. |
+| konsumen_tipe | nama V(30) UNIQUE |
+| konsumen | konsumen_tipe_id U FK; user_id U? FK users; nama V(100) UNIQUE; perusahaan V(100)?, alamat V(255)?, kota V(50)?, whatsapp V(20)?, telegram_id V(50)?, email V(100)?; divisi T IX |
+| supplier | nama V(100) UNIQUE; perusahaan V(100)?, alamat V(255)?, kota V(50)?, kontak V(30)?, email V(100)?; divisi T IX |
+| mitra | seperti supplier + keterangan V(255)? |
+| mesin_tipe | nama V(30) UNIQUE |
+| mesin | mesin_tipe_id U FK; nama V(50) UNIQUE; divisi T IX; print_area T; min_lebar, max_lebar, min_panjang DECIMAL(5,2)? |
 
-Nama dan tipe kolom fisik belum ditetapkan. Jangan menghapus kolom legacy atau menganggap perubahan sudah diterapkan. Audit source tahap 7 telah selesai; lihat 04 untuk keterbatasan runtime dan gerbang berikutnya. Adaptasi migration baseline digital-printing; jangan menganggap skema sudah terpasang.
+## Master Printing
 
+| Tabel | Kolom / tipe dan constraint |
+|---|---|
+| dp_bahan_jenis | kategori T IX (0 bahan,1 material); kode V(30) UNIQUE; nama V(100) IX; gsm S; rumus T (0 luas,1 qty) |
+| dp_bahan_jenis_mesin_tipe | bahan_jenis_id U FK, mesin_tipe_id U FK, PK komposit; tanpa id/timestamp; CASCADE |
+| dp_bahan | bahan_jenis_id U FK; kode V(50) UNIQUE; nama V(100) IX; lebar,panjang DECIMAL(5,2); isi_paket D default 1; satuan_1 V(10), satuan_2 V(10)? |
+| dp_finishing | nama V(100) UNIQUE; status T default 1 |
+| dp_produk | kategori T (0 Cetak,1 Jasa); nama V(100) UNIQUE; bahan_jenis_id,material_jenis_id U? FK dp_bahan_jenis; lebar,panjang DECIMAL(5,2); rumus T; hpp,harga $; promo $?; promo_awal,promo_akhir DATE?; unggulan T; status T default 1; IX(status,kategori), IX(promo_awal,promo_akhir) |
+| dp_harga_tipe | konsumen_tipe_id U FK, produk_id U FK, harga $; UNIQUE(konsumen_tipe_id,produk_id) |
+| dp_harga_khusus | konsumen_id U FK, produk_id U FK, harga $; UNIQUE(konsumen_id,produk_id) |
 
-Tahap 8 menetapkan data dictionary, FK/index, strategi alokasi nomor, agregasi/trigger yang versioned, urutan migration dan kontrak transaksi. Tabel refund terpisah tidak berarti modul Admin Keuangan penuh harus dibangun sekarang. Jangan menambah omzet/piutang pada dp_laporan (G12). Master bahan minimum merupakan bagian critical path; stok penuh lanjutan. Rancangan referensi refund ke laporan dan koreksi pembayaran dengan FK RESTRICT harus eksplisit agar tidak ada penghapusan atau pengurangan ganda.
+## Nomor, Penawaran dan nota
+
+| Tabel | Kolom / tipe dan constraint |
+|---|---|
+| dp_nomor_urut | kode V(30) PK (nota); nomor_terakhir U default 0; updated_at TIMESTAMP NULL; tanpa id/created_at |
+| dp_penawaran | konsumen_id U FK; no_penawaran V(20) UNIQUE; tgl_penawaran,berlaku_sampai DATE IX; subtotal $, diskon_persen DECIMAL(5,2), diskon_nominal,diskon_efektif,total $; status T IX (0 dibuat,1 disetujui,2 kedaluwarsa,3 ditolak,4 dikonversi); disetujui_at DT?, disetujui_oleh U? FK users; keterangan V(255)?; user_buat,user_ubah U? FK users |
+| dp_penawaran_isi | penawaran_id U FK; urutan_item S, UNIQUE(penawaran_id,urutan_item); produk_id U FK, finishing_id U? FK; tema V(255), finishing_custom V(255)?; lebar,panjang,luas D; qty U default 1; target_selesai DATE?; harga,promo_nominal,jumlah,alokasi_diskon $; harga_min T; keterangan_legacy V(255)?; tanpa snapshot HPP |
+| dp_nota | konsumen_id U FK; penawaran_id U? FK UNIQUE; no_nota V(10) UNIQUE; tgl_nota DATE IX; subtotal $, diskon_persen DECIMAL(5,2), diskon_nominal,diskon_efektif,total,bayar,sisa,kelebihan_bayar $; status_nota,status_barang T IX; alasan_batal V(255)?; diskon_validasi_user_id U? FK users, diskon_validasi_at DT?; is_legacy T IX; user_buat,user_ubah U? FK users; IX(konsumen_id,tgl_nota) |
+| dp_nota_isi | nota_id U FK, urutan_item S UNIQUE bersama nota; produk_id U FK, finishing_id U? FK; kode V(20) UNIQUE format 12345.01; tema V(255), finishing_custom V(255)?; lebar,panjang,luas D; qty D (default 1; integer positif wajib untuk transaksi baru, pecahan legacy dipertahankan jika valid); target_selesai DATE? IX; kategori_snapshot,rumus_snapshot T; hpp_satuan,hpp_total $? (wajib untuk baru); harga,promo_nominal,jumlah,alokasi_diskon,jumlah_bersih $; harga_min T; status_cetak T default 1 IX; qty_diambil D; status_barang T IX; keterangan_legacy V(255)? |
+| dp_nota_bayar | nota_id U FK; urutan U (nullable legacy bila urutan tidak diketahui), UNIQUE(nota_id,urutan); tgl_bayar DATE; shift T (0 legacy,1/2 baru); metode_bayar T? (0 tunai,1 transfer,2 QRIS; NULL hanya legacy tidak diketahui); uang_terima,uang_kembali,uang_bayar $; bukti_bayar V(255)?; keterangan V(255)?; is_legacy T; user_id U? FK users; IX(tgl_bayar,shift,metode_bayar) |
+| dp_nota_refund | nota_id U FK; laporan_id U? FK dp_laporan RESTRICT (hanya sebelum setor); tgl_refund DATE IX; shift T? (1/2 bila sebelum setor); metode_refund T; nominal $ wajib positif; status_setor T (0 sebelum,1 setelah); alasan V(255)?; user_id U FK users |
+
+Status nota 0 belum bayar,1 belum lunas,2 lunas,3 batal; status barang 0 belum,1 sudah,2 sebagian; status cetak 0 draft produksi,1 antrian,2 pending,3 proses,4 selesai,5 batal. Tidak ada Draft nota. Item Jasa otomatis status barang sudah; tidak membuat pengambilan fisik. H12 menandai status produksi minimum dengan otorisasi, tanpa record cetak palsu.
+
+## Laporan dan pengambilan
+
+| Tabel | Kolom / tipe dan constraint |
+|---|---|
+| dp_laporan | tanggal DATE, shift T, UNIQUE(tanggal,shift); pemasukan,pengeluaran $; pendapatan,tunai,transfer,qris,nominal_setor_otomatis I; nominal_setor_aktual U?; selisih_setor I; alasan_selisih V(255)?; status T IX (0 terbuka,1 diserahkan,2 terkunci); user_serah,user_terima,user_tahu,terkunci_oleh U? FK users; diserahkan_at,diterima_at,diketahui_at,terkunci_at DT?; is_legacy T; keterangan V(255)?; user_buat,user_ubah U? FK users |
+| dp_laporan_isi | laporan_id U FK; nota_id U? FK; nota_bayar_id U? FK UNIQUE RESTRICT; no_referensi_legacy V(100)? (nomor asli non-nota); nama V(100)?; qty D; satuan V(20)?; harga,pemasukan,pengeluaran $; metode_bayar,status_bayar T? IX; keterangan V(255)?; is_legacy T; user_buat,user_ubah U? FK users |
+| dp_laporan_log | laporan_id U FK; user_id U? FK; aksi V(30) IX; status_sebelum,status_sesudah T?; catatan V(255)?; append-only |
+| dp_pengambilan | nota_id U FK; no_spb V(30)? IX; mode T (0 manual,1 SPB); tgl_pengambilan DATE; nama_pengambil V(100); keterangan V(255)?; user_id U FK users; IX(nota_id,tgl_pengambilan) |
+| dp_pengambilan_isi | pengambilan_id U FK; nota_isi_id U FK; qty D positif (integer baru; legacy pecahan hanya jika sumber dapat dibuktikan); UNIQUE(pengambilan_id,nota_isi_id) |
+
+T7-Q3: penerimaan baru wajib nota_bayar_id; data legacy boleh NULL. Status snapshot setelah pembayaran (1 belum lunas,2 lunas), keterangan Bayar ke-n. Refund tidak membuat baris detail pembayaran; lihat kontrak agregasi. Tidak ada kolom refund, nota_refund_id, jenis_entri, omzet, piutang pada laporan. no_referensi_legacy adalah usulan nama fisik untuk kebutuhan referensi asli yang disetujui; gunakan nama baseline ekuivalen bila ada.
+
+## Persediaan dan produksi — tabel dibuat, CRUD kemudian
+
+Adaptasi struktur lengkap migration referensi 000003 dan 000005, jangan mengganti dengan tabel kosong/placeholder. Ringkasan kolom kunci (tipe/default lain mengikuti baseline):
+
+| Tabel | Kolom kunci dan relasi |
+|---|---|
+| dp_bahan_order | supplier_id FK shared, tgl_order,tgl_terima,no_order,total_qty,subtotal,ongkir,diskon,total,status_order,status_stok,keterangan,user_id FK |
+| dp_bahan_order_isi | bahan_order_id FK,bahan_id FK,harga_satuan,harga_paket,qty_paket,jumlah,keterangan |
+| dp_bahan_stok | bahan_id FK,bahan_order_id nullable FK,kode UNIQUE,masuk,pakai,kondisi,status,keterangan |
+| dp_material_stok | bahan_jenis_id FK UNIQUE,masuk,pakai,status,keterangan |
+| dp_stok_koreksi | jenis_stok,stok_id polymorphic,qty_sebelum,qty_sesudah,alasan,user_id FK |
+| dp_cetak | kode UNIQUE,mesin_id FK,bahan_stok_id FK nullable,bahan_sisa_id FK nullable,lebar,panjang,luas,lokasi,status,is_cetak,keterangan,user_id FK; jalur Internal/Mitra dan relasi mitra dipersiapkan sesuai baseline/keputusan, detail audit produksi |
+| dp_cetak_isi | cetak_id FK,nota_isi_id FK; relasi dasar many-to-many; detail qty/status alokasi ditunda, jangan membuat kolom baru tanpa audit |
+| dp_bahan_sisa | cetak_id FK UNIQUE,bahan_stok_id FK nullable,lebar,panjang,luas,status,keterangan |
+| dp_bahan_limbah | cetak_id FK UNIQUE,bahan_stok_id FK nullable,lebar,panjang,luas,keterangan,user_id FK |
+
+Satu cetak menghasilkan maksimal satu sisa ATAU satu limbah, atau tidak keduanya; unique masing-masing tabel saja tidak cukup untuk menjamin eksklusivitas lintas tabel, validasi saat audit/implementasi produksi. is_cetak satu arah 0→1; koreksi stok terpisah. Jangan mengaktifkan proses pemakaian stok sebelum domain produksi siap.
+
+## Kontrak kalkulasi dan integritas
+
+- Harga terendah yang berlaku dari default/promo/tier/khusus. harga snapshot, promo_nominal hanya informasi potongan yang benar-benar berlaku, tidak dikurangi dua kali. Basis fisik luas = lebar×panjang×qty atau qty. harga_min opsional luas mengikuti K-10: nilai dasar harga satuan berlaku; tolak toggle yang menurunkan nilai normal di atas minimum. Jumlah = pembulatan ke atas Rp500 setelah promo. HPP total = ceil(hpp_satuan×basis fisik), snapshot saat item dibuat. Edit qty/ukuran item mempertahankan HPP satuan historis dan menghitung ulang HPP total; item baru mengambil HPP terkini. Konversi Penawaran memvalidasi HPP terkini.
+- subtotal = sum(jumlah); total = ceil((subtotal-diskon_nominal)/500)×500; diskon_efektif=subtotal-total. Validasi rentang 0–100%/0–subtotal; alokasi diskon efektif proporsional, residu deterministik tanpa membuat alokasi melebihi jumlah item; jumlah bersih seluruh item = total. HPP ketat per item kecuali H07 100%. Simpan harga/jumlah/hasil alokasi sebagai snapshot, bukan kalkulasi ulang dari master untuk nota lama.
+- bayar=sum(uang_bayar)-sum(refund.nominal); sisa=max(0,total-bayar); kelebihan=max(0,bayar-total). Refund hanya kelebihan sah akibat edit nota sebelumnya belum lunas dan belum masuk cetak; lock nota dan laporan, konfirmasi uang dikembalikan; jangan mengubah pembayaran asli. Pembayaran langsung berlebih E08/kembalian minimarket tidak menjadi refund.
+- Laporan: pemasukan=sum(detail.pemasukan), pengeluaran=sum(detail.pengeluaran legacy); refund = sum(refund.nominal WHERE laporan_id=laporan.id) sebagai nilai query, bukan kolom. pendapatan=pemasukan-pengeluaran-refund; metode net = penerimaan metode dikurangi refund metode. Agregasikan dua sumber terpisah sebelum join, agar tidak fan-out. Tampilkan rincian refund terpisah saat cetak/rekonsiliasi laporan. nominal_setor_otomatis=tunai bersih; bila negatif, eskalasi rekonsiliasi kas, jangan mengarang setoran negatif fisik. Laporan setelah setor tidak berubah karena refund H11. Koreksi transaksi laporan terkunci perlu H18, log dan rekonsiliasi setoran; edit nota sendiri bukan mutasi laporan.
+- Pembayaran/nomor/konversi/refund/pengambilan atomik, lock induk dengan urutan konsisten. Pembayaran baru pada nota legacy masih memperbarui saldo sah: lindungi nominal historis, jangan melewati semua agregasi saldo karena is_legacy; gunakan saldo impor terverifikasi dan delta baru, cegah hitung ulang yang menghapus selisih lama. Detail strategi staging di 06.
+- Backend sumber formula domain/otorisasi H01–H20; trigger hanya agregasi deterministik dengan pemilik kalkulasi tunggal, bukan membuat laporan atau approval. Koreksi pembayaran salah mengikuti E05, hapus detail FK RESTRICT yang sah sebelum hapus pembayaran dalam transaksi, log dan lindungi laporan lain; snapshot pembayaran berikutnya tidak berubah diam-diam. Nomor pembayaran per nota row lock, kebijakan koreksi urutan dijelaskan sebelum coding. Pengambilan per item siap, qty kumulatif tidak melebihi qty, manual/SPB satu riwayat.
+- SQL tracked Git, CreatePrintingTriggers memanggil aset eksplisit, down menghapus trigger eksplisit. Tidak perlu Alter pada baseline belum dirilis. Trigger stok/produksi diaktifkan ketika domain siap; tabel tetap dibuat sejak awal.
+
+## Urutan migration awal (dependensi, bukan urutan CRUD)
+
+1. CORE/Shield/Settings vendor terlebih dahulu.
+2. Shared master (adaptasi 000001).
+3. Master Printing (000002).
+4. Allocator dan Penawaran, nota/item/pembayaran (000004).
+5. Laporan/detail/log (000006), kemudian refund (FK laporan), pengambilan.
+6. Persediaan (000003), produksi (000005); FK cetak→bahan_sisa ditambahkan terakhir di Create yang sama, rollback urutan terbalik.
+7. Billboard (000007), Advertising sesuai dokumen skema.
+8. Trigger awal tracked Git; seeder minimum setelah struktur stabil.
+
+Tidak membuat migration adm_*; tunggu audit Excel VBA Admin Keuangan. Tidak membuat ulang user_profil/log_email dari baseline jika CORE menyediakan. Tahap 9A hanya vendor; pembuatan tabel bisnis dilaksanakan pada tahap skema 9C setelah fondasi diuji. Sebelum DDL, cocokkan nama/tipe/default/FK baseline aktual, dokumentasikan perbedaan material; rincian Advertising dan produksi yang belum terkunci jangan diada-adakan. 
