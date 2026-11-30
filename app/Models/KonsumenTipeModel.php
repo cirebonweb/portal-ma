@@ -19,4 +19,10 @@ class KonsumenTipeModel extends Model
     {
         return $this->builder()->select('id,nama,created_at,updated_at');
     }
+
+    // CORE memakai is_callable(), sedangkan Model::__call membuatnya true walau method tidak ada.
+    public function getIdCustom($id)
+    {
+        return $this->find($id);
+    }
 }

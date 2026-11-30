@@ -1,7 +1,7 @@
 # Rencana Tahap 9C — Master Minimum dan Ekosistem Nota Printing
 
 - Tanggal: 30 November 2026.
-- Status: **Paket 0 diterima; P1-a/P1-b selesai diuji; P1-c/P1-d dalam antrian implementasi**.
+- Status: **Paket 0 diterima; P1-a–P1-c selesai diuji; P1-d dalam antrian implementasi**.
 - Acuan remote: `3f9e664538a80d99ba0a35c7b6719028811f16b8`, disinkronkan fast-forward dari `origin/main` setelah memeriksa working tree.
 - 9A diterima dan ditutup; fondasi teknis 9B diterima. Tidak mengulang audit database/9B atau menetapkan matriks wewenang baru. Finalisasi jabatan dan H01–H20 menunggu meeting manajemen.
 - Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil implementasi aktual dipisahkan pada bagian 11; status lama di bagian rencana bukan status implementasi terbaru.
@@ -240,3 +240,13 @@ Keputusan terbaru pada [05](../05-keputusan-terkonfirmasi.md) mengarahkan multi-
 - Pengujian **21 test/1.171 assertion PHPUnit, 278 assertion HTTP lulus**. Browser Edge lulus checkbox mesin (restore edit), create/update jenis bahan, switch material menghapus pivot; regresi P1-a/CORE tetap lulus. HTTP menguji input salah/unique/FK, sync dua mesin→satu dengan deduplikasi, filter/dropdown pivot, proteksi produk dan storage rollback parent/pivot akibat FK gagal. Uji storage ini bukan simulasi race endpoint/concurrency menyeluruh.
 - File tambahan pada root repository: `app/Models/{MesinTipe,BahanJenis}Model.php`, `app/Controllers/Printing/{MesinTipe,BahanJenis}.php`, `app/Views/printing/bahan_jenis.php`, `public/js/printing/bahan_jenis.js`, `tests/http/master-material.php`; route/sidebar, seeder/test/browser/laporan yang sama diperbarui. Tidak rebuild database atau mengubah allowlist lokal persisten; harness hanya memberi ID akun fixture sendiri ke child server dan membersihkan akun setelah selesai.
 - Commit kelompok: `feat(9c): add material types and atomic machine compatibility`; P1-c/d menyusul, 9D belum dimulai.
+
+### P1-c — Produk dan Finishing
+
+- P1-b commit `c3694ff`, push berhasil. CRUD produk/finishing terintegrasi menggunakan CORE DataTables/CrudTrait; simpan produk menggunakan transaksi khusus untuk validasi lintas field, row lock dan HPP. Cetak/Jasa dan rumus luas/qty, bahan/material opsional sesuai kategorinya, default dimensi, status/unggulan serta promo nominal bertanggal memakai kolom migration aktual. Tidak menambah schema/soft delete/mesin fisik/stok.
+- H20 wajib untuk mutasi produk/finishing, H19 wajib untuk endpoint HPP terpisah. List/get-id/dropdown umum tidak mengirim HPP bahkan untuk pemilik H19; HTML Programmer tidak memuat form HPP. Fixture Supervisor berwenang H19/H20 dan CS H19 disertakan allowlist child server, **matrix H01–H20/group sementara tidak diubah**.
+- Harga positif wajib > HPP; promo adalah potongan nominal (bukan harga akhir), periode lengkap/valid/berurutan, harga setelah promo wajib > HPP. Kenaikan HPP juga menolak konflik tarif tipe/khusus tersimpan. FK melindungi produk/finishing yang dirujuk transaksi; nonaktif tidak ditawarkan dropdown baru namun tetap terbaca via ID. Perubahan harga/HPP/status tidak mengubah snapshot nota lama.
+- Perbaikan kontrak ditemukan oleh uji finishing: `Model::__call` membuat `is_callable(getIdCustom)` bernilai true meski method belum ada, sehingga ditambahkan implementasi eksplisit pada model tipe dasar APP. Regresi get-id tipe konsumen dan tipe mesin ditambahkan; vendor tidak diubah.
+- Seeder menambahkan produk Cetak luas DEV Flexy 340 (contoh katalog/harga MDE), paket Qty DEV X-Banner, Jasa Desain, dan finishing anonim. Mapping rumus MDE 1 luas/2 qty → Portal 0 luas/1 qty; HPP/promo dan tarif contoh bukan nilai operasional resmi. Seeder dua kali tetap idempoten dan test di-rollback.
+- Pengujian aktual: **21 test/1.171 assertion PHPUnit dan 385 assertion HTTP lulus**, termasuk browser Edge CORE/P1-a/b/c. P1-c browser create/edit produk+finishing, pemuatan HPP terotorisasi, promo dan DataTables lulus. HTTP mencakup input invalid, batas unsigned/dimensi, unique/FK, promo/tanggal, H19 tanpa H20, HPP tidak bocor, nonaktif tetap terbaca, relasi transaksi dan snapshot tidak berubah.
+- File tambahan di root repository: `app/Models/{Produk,Finishing}Model.php`, `app/Controllers/Printing/{Produk,Finishing}.php`, `app/Views/printing/produk.php`, `public/js/printing/produk.js`, `tests/http/{master-product.php,product-browser.cjs}`; route/sidebar/seeder dan regresi yang sama diperbarui. Commit kelompok `feat(9c): implement product and finishing masters with HPP isolation`; P1-d berikutnya, 9D belum dimulai.

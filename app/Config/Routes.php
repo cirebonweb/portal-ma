@@ -44,6 +44,15 @@ $crb->auth()->routes($routes);
 $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter' => ['session', 'printingDevelopment']], static function ($routes) {
     $routes->get('konsumen', 'Konsumen::index');
     $routes->get('bahan-jenis', 'BahanJenis::index');
+    $routes->get('produk', 'Produk::index');
+    foreach (['produk' => 'Produk', 'finishing' => 'Finishing'] as $path => $controller) {
+        $routes->post($path . '/tabel', $controller . '::tabel');
+        $routes->post($path . '/get-id', $controller . '::getId');
+        $routes->post($path . '/simpan', $controller . '::simpan', ['filter' => 'printingAction:printing.h20']);
+        $routes->post($path . '/hapus', $controller . '::hapus', ['filter' => 'printingAction:printing.h20']);
+        $routes->get($path . '/dropdown', $controller . '::dropdown');
+    }
+    $routes->post('produk/hpp', 'Produk::hpp', ['filter' => 'printingAction:printing.h19']);
     foreach (['konsumen' => 'Konsumen', 'konsumen-tipe' => 'KonsumenTipe', 'mesin-tipe' => 'MesinTipe', 'bahan-jenis' => 'BahanJenis'] as $path => $controller) {
         foreach (['tabel', 'get-id' => 'getId', 'simpan', 'hapus'] as $key => $method) {
             $routes->post($path . '/' . (is_string($key) ? $key : $method), $controller . '::' . $method);

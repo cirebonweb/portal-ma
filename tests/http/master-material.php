@@ -19,6 +19,7 @@ try {
         $machineIds[] = $json['data']['id'];
     }
     check(post($actor, '/printing/mesin-tipe/simpan', ['nama' => $prefix . 'A'])['success'] === false, 'machine type unique');
+    check(post($actor, '/printing/mesin-tipe/get-id', ['id' => $machineIds[0]])['data']['nama'] === $prefix . 'A', 'machine type get-id');
     check(post($actor, '/printing/mesin-tipe/simpan', ['id' => $machineIds[1], 'nama' => $prefix . 'C'])['success'] === true, 'machine type update');
     $valid = ['kategori' => 0, 'kode' => $prefix, 'nama' => $prefix, 'gsm' => 340, 'rumus' => 0, 'mesin_tipe_id' => $machineIds];
     foreach ([['mesin_tipe_id' => []], ['mesin_tipe_id' => '1'], ['mesin_tipe_id' => ['1oops']], ['mesin_tipe_id' => [4294967295]], ['kategori' => 1], ['kategori' => 2], ['gsm' => -1], ['gsm' => 65536], ['rumus' => 2], ['kode' => str_repeat('x', 31)]] as $invalid) {

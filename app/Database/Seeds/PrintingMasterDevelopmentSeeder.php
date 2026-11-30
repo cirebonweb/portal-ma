@@ -41,6 +41,19 @@ class PrintingMasterDevelopmentSeeder extends Seeder
                 }
             }
         }
+        $bahan = $this->db->table('dp_bahan_jenis')->where('kode', 'DEV-FLX340')->get()->getRow()->id;
+        $material = $this->db->table('dp_bahan_jenis')->where('kode', 'DEV-RANGKA')->get()->getRow()->id;
+        // MDE rumus 1=luas/2=qty dipetakan menjadi 0=luas/1=qty. Nilai HPP/promo dummy.
+        foreach ([
+            ['nama' => 'DEV Flexy 340', 'kategori' => 0, 'bahan_jenis_id' => $bahan, 'lebar' => 1, 'panjang' => 1, 'rumus' => 0, 'hpp' => 12000, 'harga' => 28000, 'promo' => 1000, 'promo_awal' => '2026-11-01', 'promo_akhir' => '2026-12-31'],
+            ['nama' => 'DEV X-Banner Paket', 'kategori' => 0, 'bahan_jenis_id' => $bahan, 'material_jenis_id' => $material, 'lebar' => 0.6, 'panjang' => 1.6, 'rumus' => 1, 'hpp' => 40000, 'harga' => 78000],
+            ['nama' => 'DEV Jasa Desain', 'kategori' => 1, 'lebar' => 0, 'panjang' => 0, 'rumus' => 1, 'hpp' => 10000, 'harga' => 35000],
+        ] as $produk) {
+            if ($this->db->table('dp_produk')->where('nama', $produk['nama'])->countAllResults() === 0) $this->db->table('dp_produk')->insert($produk);
+        }
+        foreach (['DEV Tanpa Finishing', 'DEV Mata Itik'] as $nama) {
+            if ($this->db->table('dp_finishing')->where('nama', $nama)->countAllResults() === 0) $this->db->table('dp_finishing')->insert(['nama' => $nama]);
+        }
         $this->db->transComplete();
         if (! $this->db->transStatus()) throw new \RuntimeException('Seeder master gagal.');
     }

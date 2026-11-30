@@ -108,10 +108,10 @@ function login(string $email): string
 
 try {
     $accounts = [];
-    foreach (['superadmin', 'developer', 'user', 'cs', 'beta', 'desainer', 'operator', 'kepala_produksi', 'admin_keuangan', 'admin_printing', 'admin_advertising', 'supervisor_advertising'] as $group) {
+    foreach (['superadmin', 'developer', 'user', 'cs', 'beta', 'desainer', 'operator', 'kepala_produksi', 'admin_keuangan', 'admin_printing', 'admin_advertising', 'supervisor_advertising', 'supervisor'] as $group) {
         $accounts[$group] = fixture($group);
     }
-    $environment['PORTAL_HTTP_ACCOUNTS'] = (string) $accounts['developer'][0];
+    $environment['PORTAL_HTTP_ACCOUNTS'] = implode(',', [$accounts['developer'][0], $accounts['supervisor'][0], $accounts['cs'][0]]);
     $server = proc_open([PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', "127.0.0.1:$port", '-t', "$root/public",
         "$root/tests/http/router.php"],
         [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, $root, $environment);
@@ -175,7 +175,12 @@ try {
             $browserEnvironment['PORTAL_BROWSER_EMAIL'] = $accounts['developer'][1];
             $browser = proc_open(['node', "$root/tests/http/consumer-browser.cjs"], [STDIN, STDOUT, STDERR], $browserPipes, $root, $browserEnvironment);
             check(is_resource($browser) && proc_close($browser) === 0, 'browser P1-a/Select2/CSRF');
+            $browserEnvironment['PORTAL_BROWSER_EMAIL'] = $accounts['supervisor'][1];
+            $browser = proc_open(['node', "$root/tests/http/product-browser.cjs"], [STDIN, STDOUT, STDERR], $browserPipes, $root, $browserEnvironment);
+            check(is_resource($browser) && proc_close($browser) === 0, 'browser P1-c/H19/H20');
         } finally {
+            $pdo->prepare('DELETE FROM dp_produk WHERE nama=?')->execute([$name]);
+            $pdo->prepare('DELETE FROM dp_finishing WHERE nama=?')->execute([$name]);
             $pdo->prepare('DELETE FROM dp_bahan_jenis WHERE kode=?')->execute([$name]);
             $pdo->prepare('DELETE FROM mesin_tipe WHERE nama=?')->execute([$name]);
             $pdo->prepare('DELETE FROM konsumen WHERE nama=?')->execute([$name]);
@@ -189,6 +194,7 @@ try {
     }
     require __DIR__ . '/master-consumer.php';
     require __DIR__ . '/master-material.php';
+    require __DIR__ . '/master-product.php';
     foreach ($sessions as $group => $cookie) {
         [$status, $headers, $body] = request($cookie, '/');
         check($status === 200 && str_contains($headers, 'no-store') && str_contains($body, explode('@', $accounts[$group][1])[0]), "$group isolated private response");

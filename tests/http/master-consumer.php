@@ -22,6 +22,7 @@ try {
     $json = post($actor, '/printing/konsumen-tipe/simpan', ['nama' => $prefix]);
     check($json['success'] === true, 'type create');
     $type = $typeIds[] = $json['data']['id'];
+    check(post($actor, '/printing/konsumen-tipe/get-id', ['id' => $type])['data']['nama'] === $prefix, 'type get-id CORE Model magic contract');
     check(post($actor, '/printing/konsumen-tipe/simpan', ['nama' => $prefix])['success'] === false, 'type unique');
     check(post($actor, '/printing/konsumen-tipe/simpan', ['id' => $type, 'nama' => $prefix . 'x'])['success'] === true, 'type update');
     $valid = ['nama' => $prefix, 'konsumen_tipe_id' => $type, 'divisi' => 1, 'email' => 'fixture@example.test', 'whatsapp' => '+62 800000000'];
