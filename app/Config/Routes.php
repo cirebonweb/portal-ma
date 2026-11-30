@@ -43,7 +43,8 @@ $crb->auth()->routes($routes);
 // Gate sementara 9C tidak memberikan izin H dan selalu menolak production.
 $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter' => ['session', 'printingDevelopment']], static function ($routes) {
     $routes->get('konsumen', 'Konsumen::index');
-    foreach (['konsumen' => 'Konsumen', 'konsumen-tipe' => 'KonsumenTipe'] as $path => $controller) {
+    $routes->get('bahan-jenis', 'BahanJenis::index');
+    foreach (['konsumen' => 'Konsumen', 'konsumen-tipe' => 'KonsumenTipe', 'mesin-tipe' => 'MesinTipe', 'bahan-jenis' => 'BahanJenis'] as $path => $controller) {
         foreach (['tabel', 'get-id' => 'getId', 'simpan', 'hapus'] as $key => $method) {
             $routes->post($path . '/' . (is_string($key) ? $key : $method), $controller . '::' . $method);
         }

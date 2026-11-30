@@ -27,6 +27,20 @@ class PrintingMasterDevelopmentSeeder extends Seeder
                 $this->db->table('konsumen')->insert(['konsumen_tipe_id' => $id, 'nama' => $nama, 'perusahaan' => 'Usaha Contoh Development', 'kota' => 'Cirebon', 'email' => strtolower($tipe) . '@example.test', 'divisi' => 1]);
             }
         }
+        foreach (['Outdoor', 'Indoor'] as $nama) {
+            if ($this->db->table('mesin_tipe')->where('nama', $nama)->countAllResults() === 0) $this->db->table('mesin_tipe')->insert(['nama' => $nama]);
+        }
+        foreach ([['kategori' => 0, 'kode' => 'DEV-FLX340', 'nama' => 'DEV Flexy 340', 'gsm' => 340, 'rumus' => 0], ['kategori' => 1, 'kode' => 'DEV-RANGKA', 'nama' => 'DEV Rangka X-Banner', 'gsm' => 0, 'rumus' => 1]] as $bahan) {
+            if ($this->db->table('dp_bahan_jenis')->where('kode', $bahan['kode'])->countAllResults() === 0) {
+                $this->db->table('dp_bahan_jenis')->insert($bahan);
+                $id = $this->db->insertID();
+                if ($bahan['kategori'] === 0) {
+                    foreach ($this->db->table('mesin_tipe')->whereIn('nama', ['Outdoor', 'Indoor'])->get()->getResult() as $mesin) {
+                        $this->db->table('dp_bahan_jenis_mesin_tipe')->insert(['bahan_jenis_id' => $id, 'mesin_tipe_id' => $mesin->id]);
+                    }
+                }
+            }
+        }
         $this->db->transComplete();
         if (! $this->db->transStatus()) throw new \RuntimeException('Seeder master gagal.');
     }

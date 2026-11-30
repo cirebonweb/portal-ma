@@ -1,7 +1,7 @@
 # Rencana Tahap 9C — Master Minimum dan Ekosistem Nota Printing
 
 - Tanggal: 30 November 2026.
-- Status: **Paket 0 diterima; P1-a selesai diuji; P1-b–P1-d dalam antrian implementasi**.
+- Status: **Paket 0 diterima; P1-a/P1-b selesai diuji; P1-c/P1-d dalam antrian implementasi**.
 - Acuan remote: `3f9e664538a80d99ba0a35c7b6719028811f16b8`, disinkronkan fast-forward dari `origin/main` setelah memeriksa working tree.
 - 9A diterima dan ditutup; fondasi teknis 9B diterima. Tidak mengulang audit database/9B atau menetapkan matriks wewenang baru. Finalisasi jabatan dan H01–H20 menunggu meeting manajemen.
 - Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil implementasi aktual dipisahkan pada bagian 11; status lama di bagian rencana bukan status implementasi terbaru.
@@ -231,3 +231,12 @@ Keputusan terbaru pada [05](../05-keputusan-terkonfirmasi.md) mengarahkan multi-
 - Validasi aktual: **21 test/1.171 assertion PHPUnit lulus; 215 assertion HTTP lulus** termasuk regresi CORE/Paket 0 dan CRUD P1-a. Browser Edge: create tipe, Select2 tipe, create/edit konsumen, pencarian DataTables lulus. Uji HTTP mencakup valid/invalid/unique/FK, proteksi nota, scope direct ID, payload mass assignment, XSS escaping tabel, token CSRF kosong, verb GET mutasi, anonim dan akun nonallowlist.
 - File pada root `D:\Data Aplikasi\Codeigniter\portal-ma\`: `app/Models/{Konsumen,KonsumenTipe}Model.php`, `app/Controllers/Printing/{Konsumen,KonsumenTipe}.php`, `app/Views/printing/konsumen.php`, `public/js/printing/konsumen.js`, `app/Config/Routes.php`, `app/Views/layout/sidebar_menu.php`, `app/Database/Seeds/PrintingMasterDevelopmentSeeder.php`, `tests/http/{security.php,master-consumer.php,consumer-browser.cjs}`, `tests/integration/master-seeder.php`, laporan dan indeks.
 - Commit kelompok: `feat(9c): implement consumer masters with scoped CORE CRUD`. SHA/status push akan direkam setelah commit dibuat; P1-b/c/d belum selesai, 9D tidak dimulai.
+
+### P1-b — Tipe Mesin, Jenis Bahan, kompatibilitas
+
+- P1-a commit `4403340`, push berhasil. P1-b memakai CORE CRUD dengan halaman induk jenis bahan+tipe mesin; pilihan kompatibilitas berupa **checkbox multi-mesin** sesuai K-100, filter dan dropdown membaca pivot. Material kategori 1 menolak pasangan mesin; bahan produksi wajib minimal satu. Validasi ID mesin ketat, deduplikasi, unique kode, rentang GSM/rumus dan sinkronisasi penggantian pivot tersedia.
+- Simpan induk+pivot dalam satu transaksi, row lock induk untuk update; kegagalan CRUD/pivot rollback. Tipe mesin yang masih dipetakan dilindungi; jenis bahan yang dirujuk produk dilindungi dari hapus/perubahan kategori (lebih aman daripada membiarkan FK SET NULL mengosongkan produk). FK RESTRICT ke bahan fisik/riwayat tetap utuh. Tidak menambah schema/status/soft delete.
+- Seeder menambahkan Outdoor/Indoor dan bahan produksi DEV Flexy 340 + material DEV Rangka X-Banner; nama katalog dari MDE/referensi, kompatibilitas contoh dokumen sampel, bukan klaim pemetaan historis. Tetap idempoten dua kali dalam transaksi test rollback.
+- Pengujian **21 test/1.171 assertion PHPUnit, 278 assertion HTTP lulus**. Browser Edge lulus checkbox mesin (restore edit), create/update jenis bahan, switch material menghapus pivot; regresi P1-a/CORE tetap lulus. HTTP menguji input salah/unique/FK, sync dua mesin→satu dengan deduplikasi, filter/dropdown pivot, proteksi produk dan storage rollback parent/pivot akibat FK gagal. Uji storage ini bukan simulasi race endpoint/concurrency menyeluruh.
+- File tambahan pada root repository: `app/Models/{MesinTipe,BahanJenis}Model.php`, `app/Controllers/Printing/{MesinTipe,BahanJenis}.php`, `app/Views/printing/bahan_jenis.php`, `public/js/printing/bahan_jenis.js`, `tests/http/master-material.php`; route/sidebar, seeder/test/browser/laporan yang sama diperbarui. Tidak rebuild database atau mengubah allowlist lokal persisten; harness hanya memberi ID akun fixture sendiri ke child server dan membersihkan akun setelah selesai.
+- Commit kelompok: `feat(9c): add material types and atomic machine compatibility`; P1-c/d menyusul, 9D belum dimulai.

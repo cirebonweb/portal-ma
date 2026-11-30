@@ -14,7 +14,7 @@ $db->transBegin();
 try {
     $seeder = new \App\Database\Seeds\PrintingMasterDevelopmentSeeder($config, $db);
     $seeder->run();
-    $tables = ['konsumen_tipe', 'konsumen'];
+    $tables = ['konsumen_tipe', 'konsumen', 'mesin_tipe', 'dp_bahan_jenis', 'dp_bahan_jenis_mesin_tipe'];
     $before = [];
     foreach ($tables as $table) $before[$table] = $db->table($table)->countAllResults();
     $seeder->run();
