@@ -5,6 +5,9 @@ FOR EACH ROW
 BEGIN
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         SET NEW.bayar = CASE WHEN NEW.is_legacy = 1 THEN CAST(NEW.legacy_bayar AS SIGNED) ELSE 0 END;
+        IF NEW.bayar < 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Saldo pembayaran bersih tidak boleh negatif';
+        END IF;
         SET NEW.sisa = GREATEST(0, CAST(NEW.total AS SIGNED) - CAST(NEW.bayar AS SIGNED));
         SET NEW.kelebihan_bayar = GREATEST(0, CAST(NEW.bayar AS SIGNED) - CAST(NEW.total AS SIGNED));
     END IF;
@@ -32,6 +35,10 @@ BEGIN
 
         SET bayar_bersih = CASE WHEN NEW.is_legacy = 1 THEN CAST(NEW.legacy_bayar AS SIGNED) ELSE 0 END
             + pembayaran_delta - refund_delta;
+
+        IF bayar_bersih < 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Saldo pembayaran bersih tidak boleh negatif';
+        END IF;
 
         SET NEW.bayar = bayar_bersih;
         SET NEW.sisa = GREATEST(0, CAST(NEW.total AS SIGNED) - bayar_bersih);

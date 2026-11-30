@@ -139,4 +139,12 @@ proyek memakai `--all` dan merujuk tabel CORE (mis. `users`).
 Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konversi, pembayaran/koreksi, batal, pengambilan dan serah terima. Validasi HPP dan otorisasi di backend; trigger ringan/deterministik (K-07) untuk agregasi bila sesuai. Hindari formula ganda dan duplikasi pembayaran/pengambilan. Hak akses aksi H perlu dipetakan ke mekanisme CORE tanpa membuat sistem role baru; ikuti keputusan T8 dan verifikasi CORE aktual.
 
 
-Tahap 8 ditutup. Tahap 9A hanya fondasi vendor; 9B akses; 9C skema awal seluruh domain non-keuangan yang sudah dirancang. Lihat roadmap 00 dan kontrak kalkulasi 03. SQL CreatePrintingTriggers tracked Git, file eksplisit, Alter hanya sesudah baseline harus dipertahankan. Backend domain memegang formula dan transaksi; agregat refund dan pembayaran terpisah. Pemeriksaan produksi manual H12 selama CRUD produksi belum tersedia. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.
+Tahap 9A selesai: fondasi vendor, skema awal seluruh domain non-keuangan, trigger, seeder dan pengujian; 9B akses/navigasi; 9C CRUD shared/master Printing. Lihat roadmap 00 dan kontrak kalkulasi 03. SQL CreatePrintingTriggers tracked Git, file eksplisit, Alter hanya sesudah baseline harus dipertahankan. Backend domain memegang formula dan transaksi; agregat refund dan pembayaran terpisah. Pemeriksaan produksi manual H12 selama CRUD produksi belum tersedia. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.
+
+### Kontrak aktual trigger 9A
+
+- Saldo nonlegacy = pembayaran nonlegacy − refund; saldo legacy = anchor `legacy_bayar` + pembayaran nonlegacy − refund. Perubahan total menghitung sisa/kelebihan. Saldo bersih normal negatif ditolak SQLSTATE 45000, bukan clamp.
+- Importer menulis snapshot eksplisit dengan `@portal_ma_import_legacy=1`. Variabel koneksi tidak transactional; reset dalam `finally`, termasuk error/rollback, sebelum reuse koneksi.
+- Metadata laporan legacy/shift 0 tidak merekalkulasi nominal. Rekalkulasi disengaja hanya melalui `@portal_ma_reconcile_legacy=1` setelah rekonsiliasi header/detail/metode; reset dalam `finally`. Guard bukan permission pengguna atau input request.
+- Shift 0 hanya histori; detail operasional dan refund modern tidak boleh masuk laporan legacy. Pembayaran baru nota lama menggunakan laporan shift 1/2.
+- Pemasukan tetap bruto, refund diagregasikan terpisah per metode; pendapatan/metode net/setor otomatis tunai bersih memakai signed arithmetic. Harga/HPP/diskon/status, izin, lock, transaksi atomik serta validasi domain lengkap tetap tanggung jawab backend pada tahap CRUD.

@@ -2,7 +2,7 @@
 
 - **Tahap pekerjaan:** 9A — fondasi vendor, migration bisnis, trigger, seed, dan validasi awal.
 - **Tanggal pembaruan:** 30 November 2026.
-- **Status:** Koreksi review GPT Chat telah diimplementasikan dan diuji; menunggu evaluasi sebelum Tahap 9B.
+- **Status:** Baseline diterima pemilik; pemeriksaan penutupan terbatas lulus. Tahap 9A ditutup, dilanjutkan 9B.
 - **Commit implementasi:** `5ab09c5203d444b3b31fe7c9627d5757772344e7` — `feat(9a): tambah migration bisnis dan trigger printing`.
 - **Commit koreksi baseline:** `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` — `fix(9a): koreksi refund dan anchor legacy pada baseline`.
 
@@ -209,7 +209,7 @@ Importer MDE belum dibuat pada Tahap 9A. Kontrak yang harus dipatuhi importer ke
 4. Setelah import, transaksi baru harus memakai `dp_nota_bayar.is_legacy=0`; trigger menambahkan delta itu ke `legacy_bayar` tanpa mengubah anchor historis.
 5. Importer tidak boleh membuat refund modern dengan `laporan_id` untuk merevisi laporan CS yang sudah setor. Refund setelah setor memakai `laporan_id=NULL` sesuai keputusan bisnis.
 6. `legacy_bayar` adalah net historis pada cutover, bukan hasil penjumlahan ulang slot pembayaran MDE. Baris pembayaran historis yang turut diimpor diberi `is_legacy=1` agar tidak dihitung dua kali. Refund historis yang sudah tercermin dalam anchor tidak boleh diimpor sebagai delta refund modern tanpa rekonsiliasi terlebih dahulu.
-7. Guard berlaku pada koneksi khusus importer, bukan hak akses pengguna aplikasi. Selalu reset guard dalam `finally`, termasuk saat rollback/error dan sebelum koneksi dikembalikan ke pool. Selama import, snapshot header laporan dipertahankan; sebelum rekalkulasi laporan legacy di luar guard, selisih header-detail dan metode yang belum terpetakan wajib direkonsiliasi. Rekalkulasi di luar guard tidak menjamin snapshot header legacy tetap identik bila detail belum lengkap.
+7. Guard berlaku pada koneksi khusus importer, bukan hak akses pengguna aplikasi. Selalu reset guard dalam `finally`, termasuk saat rollback/error dan sebelum koneksi dikembalikan ke pool. Selama import, snapshot header laporan dipertahankan; sebelum rekalkulasi laporan legacy di luar guard, selisih header-detail dan metode yang belum terpetakan wajib direkonsiliasi. Setelah koreksi penutup, update biasa mempertahankan nominal header legacy. Rekalkulasi eksplisit wajib memakai @portal_ma_reconcile_legacy=1 setelah rekonsiliasi, lalu reset dalam finally.
 
 ### 12.3 Pembagian tanggung jawab backend dan trigger
 
@@ -293,4 +293,22 @@ MySQL XAMPP sempat tidak berjalan (koneksi 10061); pemeriksaan menghentikan oper
 
 ## 13. Status pekerjaan
 
-**Koreksi review selesai diuji; menunggu evaluasi GPT Chat.** Tahap 9B tidak dimulai sampai koreksi agregat refund, perlindungan legacy, kontrak backend-trigger, dan hasil fixture ini dinyatakan diterima.
+### Pemeriksaan penutup setelah persetujuan baseline
+
+| Pengujian | Expected | Actual |
+|---|---|---|
+| Bayar bersih normal negatif melalui refund, update/hapus pembayaran, atau anchor negatif di luar import | SQLSTATE 45000; statement gagal atomik, bukan clamp | Lulus. |
+| Snapshot signed negatif melalui import | Nilai eksplisit dipertahankan; kalkulasi normal berikutnya menolak sampai direkonsiliasi | Lulus. |
+| Metadata header laporan legacy shift 0 | Seluruh sembilan field nominal tidak berubah | Lulus. |
+| Insert shift 0 biasa dan perubahan identitas legacy | Ditolak | Lulus. |
+| Detail operasional/refund menuju legacy; update/delete detail legacy biasa | Ditolak | Lulus. |
+| Rekalkulasi terencana guard rekonsiliasi | Header dihitung dari detail hanya ketika guard eksplisit aktif | Lulus, pemasukan 111.111. |
+| Reset import guard dalam finally setelah commit dan setelah SQL gagal/rollback | Variabel sesi kembali 0 pada koneksi yang sama | Lulus. |
+| Fixture penutup transactional | 17 assertion per database; seluruh data fixture rollback | 34/34 lulus. |
+| Fixture koreksi refund/anchor terdampak | 51 assertion per database | 102/102 lulus kembali. |
+| HTTP pada portal_ma hasil rebuild: anonymous dashboard/vendor, login, dashboard/session, profil, user-list, logout, akses ulang | Redirect login/403 untuk anonim; 200 setelah login; logout mengakhiri session | 9/9 lulus. |
+
+Koreksi hanya pada dua aset trigger baseline yang sama; tetap 9 migration App dan 16 trigger, tanpa migration Alter. Definisi aset dipasang ulang langsung hanya pada `portal_ma_test` dan `portal_ma` setelah `SELECT DATABASE()` cocok. Fixture tidak membangun importer atau backend bisnis; guard rekonsiliasi bukan otorisasi. Percobaan HTTP pertama memakai server PHP tanpa rewrite sehingga URL bertingkat 404; retest menggunakan `system/rewrite.php` CI4 lulus. Kredensial seed tidak dimuat dalam laporan. Dokumen utama 00/02/03/04/05/06 dan status skema Billboard/Advertising diselaraskan tanpa mengubah keputusan bisnis.
+
+**Baseline dan koreksi diterima pemilik; pemeriksaan penutup lulus. Tahap 9A ditutup.** Tahap 9B boleh dimulai; tidak membuka audit database baru.
+Database referensi digital_printing diverifikasi sebelum/sesudah melalui dump data+struktur+trigger/routine tanpa timestamp; SHA256 identik B27FDC2EC7ACCAFB6090043710B2F37D6A7B4D5BDA6CC303AD7E9BC961A04216. Tidak ada perubahan database referensi.

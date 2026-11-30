@@ -174,9 +174,18 @@ Evaluasi Tahap 7 diterima dengan koreksi: adaptasi baseline digital-printing; ma
 | T8-11 | Status cetak minimum diperiksa manual H12 sebelum modul produksi tersedia; backend memvalidasi status, tidak menciptakan record cetak fiktif. Detail qty/status alokasi dan cetak ulang ditunda untuk audit produksi, relasi dasar tetap. |
 | T8-12 | Seluruh tabel non-keuangan yang sudah dirancang dibuat pada baseline awal, termasuk cetak, bahan sisa/limbah, stok, order bahan, Billboard dan Advertising sesuai skema masing-masing. Adaptasi migration digital-printing, prefix dan shared. CRUD modul lanjutan menunggu laporan Printing stabil. Tabel adm_* tidak dibuat sebelum audit aplikasi Excel VBA khusus Admin Keuangan. CORE vendor tidak diduplikasi. |
 | T8-13 | Legacy: shift 0, is_legacy untuk perlindungan nominal historis, bukti lama boleh NULL, HPP tidak diketahui NULL, nomor referensi laporan asli dipertahankan, qty pecahan tidak dibulatkan diam-diam. Nota legacy belum lunas tetap menerima pembayaran baru; jangan skip pembaruan saldo sah karena flag legacy. |
-| T8-14 | Tahap 8 ditutup; Tahap 9A hanya fondasi vendor. Roadmap di 00, skema di 03, status audit di 04, tanpa dokumen baru. |
+| T8-14 | Tahap 8 ditutup; cakupan 9A kemudian diperluas dengan persetujuan pemilik menjadi fondasi vendor, migration seluruh skema non-keuangan, trigger, seeder dan pengujian. Roadmap di 00, skema di 03, status audit di 04, tanpa dokumen baru. |
 
 ### Hubungan dengan keputusan K
+
+### Kebijakan teknis penutupan 9A — disetujui pemilik, 30 November 2026
+
+- Cakupan 9A diperluas dan diterima: fondasi vendor, sembilan migration App seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian; tanpa `adm_*`. 9B akses/navigasi, 9C CRUD shared/master Printing, 9D nota, 9E pembayaran, 9F laporan, 9G perubahan/refund, 9H pengambilan/Penawaran, 9I integrasi, 10 migrasi MDE/deployment.
+- `legacy_bayar` signed INT NOT NULL DEFAULT 0 merupakan anchor net historis, bukan total slot MDE yang dijumlahkan ulang. Tambahkan pembayaran baru nonlegacy sebagai delta dan kurangi refund modern yang sah; larang double count atau transaksi historis sintetis.
+- Kalkulasi normal menolak bayar bersih negatif, bukan menyimpan atau clamp ke nol. Snapshot import mengikuti kontrak legacy dengan guard koneksi `@portal_ma_import_legacy`; reset wajib dalam `finally`, termasuk rollback.
+- Header laporan legacy shift 0 dipertahankan pada update metadata. Rekalkulasi disengaja memerlukan rekonsiliasi dan guard `@portal_ma_reconcile_legacy=1`, direset dalam `finally`. Shift 0 tidak menerima transaksi operasional baru; validasi domain lengkap menyusul backend pembayaran/laporan.
+- Baseline development tetap Create bersih tanpa migration Alter tambahan selama database dapat dibangun ulang. Database referensi tidak boleh berubah. Keputusan bisnis A–H dan K yang kompatibel tetap berlaku; penutupan teknis bukan pembukaan audit bisnis baru.
+
 K-14/K-23 diperluas status item/SPB; K-16 sepanjang laporan diganti penguncian G; K-21 alur terbaru; K-28 dipertahankan, K-96 sepanjang mengizinkan input pengeluaran baru diganti G04; K-27/K-29 diperluas shift; K-12/K-22 tambah larangan batal produksi; K-24 pembayaran bebas tetap, larangan refund lama diganti E; K-39/K-40/K-95 promo item/diskon header; K-56 pembulatan dua tingkat; K-79/K-83 Jasa tanpa barang fisik. Ketentuan lama Penawaran di luar aplikasi, Draft nota, header-only pengambilan, satu laporan per tanggal, dan kewenangan berbeda digantikan A–H. Keputusan teknis produksi dan persediaan lain tetap berlaku.
 
 

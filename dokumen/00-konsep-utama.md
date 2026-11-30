@@ -1,6 +1,6 @@
 # Konsep Utama Portal MA
 
-> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit A–H, Tahap 7 dan Tahap 8B disetujui; berikutnya Tahap 9A fondasi vendor, lihat 04.
+> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Baseline 9A diterima dan pemeriksaan penutup lulus; berikutnya 9B hak akses dan navigasi. Hasil aktual pada laporan 09A.
 
 > **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
 > dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
@@ -290,15 +290,15 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 
 | Tahap | Cakupan |
 |---|---|
-| 9A | Fondasi CORE, Shield, Settings, konfigurasi dan smoke test vendor. |
+| 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
 | 9B | Group tunggal, CrbAkses, CrbMenu, filter dan policy aksi. |
-| 9C | Migration awal seluruh skema non-keuangan yang sudah dirancang: shared, master Printing, nota/penawaran/pembayaran/laporan/refund/pengambilan, persediaan, produksi, Billboard dan Advertising sesuai konsep. Seeder minimum; CRUD shared/master Printing dahulu. |
+| 9C | CRUD shared master dan master Printing; skema awal telah dibuat pada 9A. |
 | 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |
 | 9F | Laporan shift, setoran, filter dan lock. |
 | 9G | Edit/batal nota dan refund teknis. |
 | 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
-| 9I | Integrasi, trigger, pengujian, staging MDE 2026. |
+| 9I | Pengujian integrasi. |
 | 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.

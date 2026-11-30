@@ -3,6 +3,9 @@ CREATE TRIGGER trg_dp_laporan_before_insert
 BEFORE INSERT ON dp_laporan
 FOR EACH ROW
 BEGIN
+    IF NEW.shift = 0 AND (NEW.is_legacy <> 1 OR COALESCE(@portal_ma_import_legacy, 0) <> 1) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Laporan shift 0 hanya untuk import legacy';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         SET NEW.pemasukan = 0;
         SET NEW.pengeluaran = 0;
@@ -30,7 +33,25 @@ BEGIN
     DECLARE refund_transfer BIGINT DEFAULT 0;
     DECLARE refund_qris BIGINT DEFAULT 0;
 
-    IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
+    IF COALESCE(@portal_ma_import_legacy, 0) = 0
+        AND (NEW.shift <> OLD.shift OR NEW.is_legacy <> OLD.is_legacy)
+        AND (OLD.shift = 0 OR NEW.shift = 0 OR OLD.is_legacy = 1 OR NEW.is_legacy = 1) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Identitas laporan legacy tidak boleh diubah';
+    END IF;
+
+    IF COALESCE(@portal_ma_import_legacy, 0) = 0
+        AND (OLD.is_legacy = 1 OR OLD.shift = 0)
+        AND COALESCE(@portal_ma_reconcile_legacy, 0) <> 1 THEN
+        SET NEW.pemasukan = OLD.pemasukan;
+        SET NEW.pengeluaran = OLD.pengeluaran;
+        SET NEW.pendapatan = OLD.pendapatan;
+        SET NEW.tunai = OLD.tunai;
+        SET NEW.transfer = OLD.transfer;
+        SET NEW.qris = OLD.qris;
+        SET NEW.nominal_setor_otomatis = OLD.nominal_setor_otomatis;
+        SET NEW.nominal_setor_aktual = OLD.nominal_setor_aktual;
+        SET NEW.selisih_setor = OLD.selisih_setor;
+    ELSEIF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         SELECT
             COALESCE(SUM(CAST(i.pemasukan AS SIGNED)), 0),
             COALESCE(SUM(CAST(i.pengeluaran AS SIGNED)), 0),
@@ -69,6 +90,10 @@ CREATE TRIGGER trg_dp_laporan_isi_after_insert
 AFTER INSERT ON dp_laporan_isi
 FOR EACH ROW
 BEGIN
+    IF EXISTS (SELECT 1 FROM dp_laporan WHERE id = NEW.laporan_id AND (shift = 0 OR is_legacy = 1))
+        AND (NEW.is_legacy <> 1 OR (COALESCE(@portal_ma_import_legacy, 0) <> 1 AND COALESCE(@portal_ma_reconcile_legacy, 0) <> 1)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Laporan legacy tidak menerima transaksi operasional';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         UPDATE dp_laporan SET updated_at = updated_at WHERE id = NEW.laporan_id;
     END IF;
@@ -79,6 +104,10 @@ CREATE TRIGGER trg_dp_laporan_isi_after_update
 AFTER UPDATE ON dp_laporan_isi
 FOR EACH ROW
 BEGIN
+    IF EXISTS (SELECT 1 FROM dp_laporan WHERE id IN (OLD.laporan_id, NEW.laporan_id) AND (shift = 0 OR is_legacy = 1))
+        AND (NEW.is_legacy <> 1 OR (COALESCE(@portal_ma_import_legacy, 0) <> 1 AND COALESCE(@portal_ma_reconcile_legacy, 0) <> 1)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Koreksi detail legacy memerlukan rekonsiliasi';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         UPDATE dp_laporan SET updated_at = updated_at WHERE id = OLD.laporan_id;
         IF NEW.laporan_id <> OLD.laporan_id THEN
@@ -92,6 +121,10 @@ CREATE TRIGGER trg_dp_laporan_isi_after_delete
 AFTER DELETE ON dp_laporan_isi
 FOR EACH ROW
 BEGIN
+    IF EXISTS (SELECT 1 FROM dp_laporan WHERE id = OLD.laporan_id AND (shift = 0 OR is_legacy = 1))
+        AND COALESCE(@portal_ma_import_legacy, 0) <> 1 AND COALESCE(@portal_ma_reconcile_legacy, 0) <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Koreksi detail legacy memerlukan rekonsiliasi';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         UPDATE dp_laporan SET updated_at = updated_at WHERE id = OLD.laporan_id;
     END IF;
@@ -102,6 +135,9 @@ CREATE TRIGGER trg_dp_nota_refund_laporan_after_insert
 AFTER INSERT ON dp_nota_refund
 FOR EACH ROW
 BEGIN
+    IF EXISTS (SELECT 1 FROM dp_laporan WHERE id = NEW.laporan_id AND (shift = 0 OR is_legacy = 1)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Refund operasional tidak boleh menuju laporan legacy';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 AND NEW.laporan_id IS NOT NULL THEN
         UPDATE dp_laporan SET updated_at = updated_at WHERE id = NEW.laporan_id;
     END IF;
@@ -112,6 +148,9 @@ CREATE TRIGGER trg_dp_nota_refund_laporan_after_update
 AFTER UPDATE ON dp_nota_refund
 FOR EACH ROW
 BEGIN
+    IF EXISTS (SELECT 1 FROM dp_laporan WHERE id IN (OLD.laporan_id, NEW.laporan_id) AND (shift = 0 OR is_legacy = 1)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Refund operasional tidak boleh menuju laporan legacy';
+    END IF;
     IF COALESCE(@portal_ma_import_legacy, 0) = 0 THEN
         IF OLD.laporan_id IS NOT NULL THEN
             UPDATE dp_laporan SET updated_at = updated_at WHERE id = OLD.laporan_id;

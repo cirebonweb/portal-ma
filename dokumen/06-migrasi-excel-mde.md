@@ -1,5 +1,15 @@
 # Migrasi dari Excel VBA/Access
 
+## Kontrak importer setelah penutupan 9A
+
+Importer belum dibangun. Gunakan koneksi khusus dan transaksi atomik; verifikasi nama database target sebelum mutasi. Aktifkan `@portal_ma_import_legacy=1` hanya pada koneksi itu. Tulis snapshot eksplisit `is_legacy`, `legacy_bayar`, `bayar`, `sisa`, `kelebihan_bayar` dan nominal header laporan. `legacy_bayar` signed INT NOT NULL DEFAULT 0 adalah anchor net historis terverifikasi, bukan penjumlahan ulang slot pembayaran. Jangan membuat pembayaran/refund historis sintetis untuk menutup selisih; baris pembayaran historis yang valid diberi `is_legacy=1` sehingga tidak double count. Refund yang sudah tercermin dalam anchor tidak dimasukkan ulang sebagai delta modern.
+
+Variabel sesi MySQL tidak ikut rollback. Selalu reset `@portal_ma_import_legacy=0` dalam `finally`, baik setelah commit sukses maupun error/rollback, sebelum koneksi dipakai ulang/dikembalikan ke pool. Uji penutupan 9A membuktikan reset pada kedua jalur; ini bukan importer lengkap.
+
+Sesudah import, pembayaran baru `is_legacy=0` menambah anchor sebagai delta; refund modern sah menguranginya. Update total nota menghitung ulang sisa/kelebihan, bukan harga/HPP historis. Kalkulasi normal menolak saldo bersih negatif; snapshot signed legacy hanya dipertahankan melalui kontrak import, bukan clamp.
+
+Laporan historis tanpa shift memakai 0 dan tidak menerima detail operasional atau refund modern. Pembayaran baru nota lama masuk laporan shift 1/2. Header legacy tidak berubah ketika metadata diperbarui. Sebelum rekalkulasi terencana, cocokkan header-detail, metode, referensi dan selisih melalui staging/exception. Hanya setelah rekonsiliasi yang disengaja aktifkan `@portal_ma_reconcile_legacy=1` untuk rekalkulasi; reset ke 0 dalam `finally`. Guard bukan permission pengguna dan tidak boleh berasal dari payload request. Jangan memakai guard rekonsiliasi untuk menyamarkan transaksi operasional sebagai histori.
+
 Dokumen ini hanya mencatat konteks migrasi dan kebijakan pemindahan data.
 Struktur berkas lama yang telah diaudit tersedia di
 [`lampiran/penjelasan-mde.md`](./lampiran/penjelasan-mde.md). Struktur aplikasi
