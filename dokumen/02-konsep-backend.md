@@ -103,8 +103,7 @@ public array $modules = [
 
 Group default CORE: `superadmin`, `admin`, `user`, `developer`, `beta`. Group
 divisi (mis. `produksi`, `gudang`, `keuangan`, `marketing`) ditambah manual di
-`app/Config/AuthGroups.php`. Satu user satu group. Tidak ada permission
-CRUD/action; hak akses bersifat module-level.
+`app/Config/AuthGroups.php`. Satu user satu group. Mekanisme akses modul CORE tetap digunakan. T7-Q4 mengunci satu group per pengguna; untuk H01–H20, APP menegakkan validasi tingkat aksi pada backend apabila akses modul saja tidak cukup. Tidak membuat tabel atau menu role/permission baru. Nama group fisik dan mapping ditetapkan setelah memeriksa CORE.
 
 ## 7. Organisasi migration
 
@@ -138,3 +137,6 @@ proyek memakai `--all` dan merujuk tabel CORE (mis. `users`).
 ## Validasi backend Printing
 
 Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konversi, pembayaran/koreksi, batal, pengambilan dan serah terima. Validasi HPP dan otorisasi di backend; trigger ringan/deterministik (K-07) untuk agregasi bila sesuai. Hindari formula ganda dan duplikasi pembayaran/pengambilan. Hak akses aksi H perlu dipetakan ke mekanisme CORE tanpa membuat sistem role baru; detail teknis belum dikunci.
+
+
+Tahap 8 hanya merancang integrasi, kontrak aksi dan strategi versioning SQL. Pemasangan/publish CORE, perubahan route/filter serta implementasi migration/trigger menunggu Tahap 9. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.

@@ -1,6 +1,6 @@
 # Konsep Utama Portal MA
 
-> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit bisnis selesai, audit teknis berikutnya.
+> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit bisnis dan evaluasi audit source Tahap 7 disetujui; verifikasi runtime tertunda. Berikutnya Tahap 8 finalisasi rancangan, lihat 04.
 
 > **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
 > dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
@@ -247,7 +247,7 @@ Urutan pengerjaan Portal MA. Status ditandai `[x]` selesai, `[p]` proses,
 | 1 | Fondasi aplikasi | Pasang `cirebonweb/core`, `shield:setup`, `cirebonweb:publish --all`, `.env`, `CrbMenu`/`CrbAkses`, layout | `[ ]` |
 | 2 | Skema inti | Migration shared (`konsumen`, `supplier`, `mitra`, `mesin` + `divisi`) + `dp_` master (`dp_produk`, `dp_bahan`, `dp_harga_*`) | `[ ]` |
 | 3 | Skema transaksi printing | `dp_nota`/`dp_nota_isi`/`dp_nota_bayar`, `dp_cetak*`, `dp_bahan_sisa/limbah`, `dp_laporan*` + trigger `sql/trg_*.sql` | `[ ]` |
-| 4 | CRUD printing | Master → persediaan → nota/POS → produksi → laporan (pola `CrudTrait`) | `[ ]` |
+| 4 | CRUD printing | Master minimum → nota/POS → pembayaran → laporan → pengambilan/SPB → Penawaran; stok/produksi penuh lanjutan | `[ ]` |
 | 5 | Billboard | Migration `bb_*` + CRUD sewa/lokasi/tagihan | `[ ]` |
 | 6 | Admin keuangan | Migration `adm_*` + modul lintas divisi (kolom `divisi`) | `[ ]` |
 | 7 | Advertising | Migration `adv_*` + CRUD (katalog/bahan/order) | `[ ]` |
@@ -283,3 +283,5 @@ produk (dp_produk) → bahan (dp_bahan) → nota (dp_nota/isi/bayar) → laporan
 
 Pada roadmap §10, critical path = tahap 2–4 (bagian alur nota) lebih dulu; tahap
 5–7 menyusul setelah alur nota stabil.
+
+**Gerbang pengembangan nota:** Tahap 7 audit teknis source disetujui (runtime belum terverifikasi), Tahap 8 finalisasi rancangan tanpa perubahan kode, Tahap 9 implementasi/pengujian, Tahap 10 migrasi/deployment. Nomor tahap gerbang ini berbeda dari nomor roadmap modul pada §10. Status dan batas pekerjaan ada di 04; keputusan T7-Q1–Q4 di 05.

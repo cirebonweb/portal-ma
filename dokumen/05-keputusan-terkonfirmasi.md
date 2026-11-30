@@ -81,7 +81,7 @@ Nota sudah menerima pembayaran tidak boleh dibatalkan. Spesifikasi barang tercet
 Uang bayar = uang terima − kembalian. Bayar bersih = jumlah uang bayar − refund; sisa = max(0,total−bayar bersih); kelebihan = max(0,bayar bersih−total). Kembalian langsung bukan refund kedua. Contoh tagihan 200.000, terima 250.000, kembali 50.000, bayar 200.000; terima 150.000 berarti sisa 50.000.
 
 #### Konsep refund Admin Keuangan (disimpan sekarang, modul lanjutan)
-Refund hanya akibat perubahan pesanan belum diproduksi, maksimum kelebihan bayar. Pembayaran awal dipertahankan; jangan samakan dengan koreksi pembayaran salah. Catat nota, nominal, metode, tanggal, petugas, alasan opsional; cegah duplikasi. Sebelum setor mengurangi penerimaan bersih sesuai metode tanpa pelaporan manual ganda; setelah setor/hari berikutnya dicatat keuangan tanpa mengubah laporan shift lama. Modul refund keuangan belum tersedia; audit teknis menentukan pencatatan minimal saldo nota ketika uang dikembalikan. Struktur fisik refund belum diputuskan. E08 berbeda dari refund perubahan nota. Urutan penerimaan per nota dan status sesudah bayar dibentuk otomatis; refund tidak menambah urutan penerimaan. Urutan pencatatan merupakan rekomendasi teknis; koreksi tidak boleh diam-diam mengubah laporan terkunci.
+Refund hanya akibat perubahan pesanan belum diproduksi, maksimum kelebihan bayar. Pembayaran awal dipertahankan; jangan samakan dengan koreksi pembayaran salah. Catat nota, nominal, metode, tanggal, petugas, alasan opsional; cegah duplikasi. Sebelum setor mengurangi penerimaan bersih sesuai metode tanpa pelaporan manual ganda; setelah setor/hari berikutnya dicatat keuangan tanpa mengubah laporan shift lama. Modul refund keuangan belum tersedia; audit teknis menentukan pencatatan minimal saldo nota ketika uang dikembalikan. Struktur penyimpanan disetujui: tabel dp_nota_refund terpisah (T7-Q2); rincian kolom/FK pada Tahap 8. E08 berbeda dari refund perubahan nota. Urutan penerimaan per nota dan status sesudah bayar dibentuk otomatis; refund tidak menambah urutan penerimaan. Urutan pencatatan merupakan rekomendasi teknis; koreksi tidak boleh diam-diam mengubah laporan terkunci.
 
 ### F — Pengambilan / SPB
 | ID | Keputusan |
@@ -118,10 +118,10 @@ Status 0 Belum Diambil, 1 Sudah Diambil, 2 Diambil Sebagian. Ringkasan header me
 | 19002 | Budi | Transfer | Belum Lunas | 150000 | 0 | Bayar ke-1 |
 | 19002 | Budi | QRIS | Lunas | 350000 | 0 | Bayar ke-2 |
 
-Status snapshot setelah pembayaran, bukan status nota terkini. Tidak perlu kolom bayar_ke di dp_laporan_isi. Usulan nota_bayar_id nullable untuk legacy dan unik pada transaksi baru, verifikasi teknis. Tanggal setoran berbeda dari tanggal laporan; nontunai bukan kas fisik. Refund sebelum setor mengurangi penerimaan bersih sesuai metode tanpa hitung ganda. Header historis pemasukan/pengeluaran/pendapatan tetap kompatibel. Jangan mengarang metode/status/urutan/shift data lama; lihat 06.
+Status snapshot setelah pembayaran, bukan status nota terkini. Tidak perlu kolom bayar_ke di dp_laporan_isi. nota_bayar_id nullable dan UNIQUE jika terisi telah disetujui (T7-Q3); wajib untuk penerimaan baru melalui validasi backend. Data legacy yang tidak dapat dipetakan tetap NULL. Shift 0 khusus Legacy (T7-Q1). Tanggal setoran berbeda dari tanggal laporan; nontunai bukan kas fisik. Refund sebelum setor mengurangi penerimaan bersih sesuai metode tanpa hitung ganda. Header historis pemasukan/pengeluaran/pendapatan tetap kompatibel. Jangan mengarang metode/status/urutan/shift data lama; lihat 06.
 
 ### H — Hak akses
-CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan. Daftar ini adalah kewenangan fungsional, bukan nama group pasti. Admin aplikasi tidak otomatis memiliki hak transaksi. Backend menegakkan izin dan kondisi bisnis.
+CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan; satu group per pengguna (T7-Q4). Daftar ini adalah kewenangan fungsional, bukan nama group pasti. Admin aplikasi tidak otomatis memiliki hak transaksi. Backend menegakkan izin dan kondisi bisnis.
 
 | ID | Aktivitas | Pengguna berwenang |
 |---|---|---|
@@ -145,6 +145,17 @@ CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan. Daftar ini adalah kew
 | H18 | Membuka laporan terkunci | Admin Keuangan, Manajemen |
 | H19 | Melihat HPP/margin | Supervisor, Admin Keuangan, Manajemen, CS |
 | H20 | Master harga/batas diskon | Supervisor, Manajemen |
+
+### Keputusan teknis Tahap 7 — disetujui pengguna
+
+| ID | Keputusan |
+|---|---|
+| T7-Q1 | Shift 0 = Legacy untuk laporan historis tanpa shift; 1 dan 2 untuk operasional. Jangan mengarang shift lama. |
+| T7-Q2 | Refund disimpan di tabel dp_nota_refund terpisah. Pembayaran asli tetap utuh; modul Admin Keuangan penuh menyusul. |
+| T7-Q3 | dp_laporan_isi.nota_bayar_id nullable dan UNIQUE jika terisi, FK ke pembayaran; wajib untuk penerimaan baru melalui aturan aplikasi. Legacy yang tidak bisa dipetakan tetap NULL. |
+| T7-Q4 | Pertahankan satu group per pengguna, CORE dan matriks H01–H20. Nama group aktual dan validasi aksi dipetakan pada Tahap 8 tanpa sistem role baru. |
+
+Evaluasi Tahap 7 diterima dengan koreksi: adaptasi baseline digital-printing; master bahan minimum P1; SQL trigger harus versioned; tidak menambah omzet/piutang ke dp_laporan; Penawaran tidak memblokir nota langsung; pemasangan CORE dan perubahan route menunggu implementasi. Database lokal tidak boleh dihapus karena audit runtime belum berhasil. Lihat 04 untuk status audit dan 03 untuk rancangan skema. Persetujuan ini bukan izin menjalankan DDL.
 
 ### Hubungan dengan keputusan K
 K-14/K-23 diperluas status item/SPB; K-16 sepanjang laporan diganti penguncian G; K-21 alur terbaru; K-28 dipertahankan, K-96 sepanjang mengizinkan input pengeluaran baru diganti G04; K-27/K-29 diperluas shift; K-12/K-22 tambah larangan batal produksi; K-24 pembayaran bebas tetap, larangan refund lama diganti E; K-39/K-40/K-95 promo item/diskon header; K-56 pembulatan dua tingkat; K-79/K-83 Jasa tanpa barang fisik. Ketentuan lama Penawaran di luar aplikasi, Draft nota, header-only pengambilan, satu laporan per tanggal, dan kewenangan berbeda digantikan A–H. Keputusan teknis produksi dan persediaan lain tetap berlaku.

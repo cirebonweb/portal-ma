@@ -93,19 +93,23 @@ Trigger menjaga perilaku database (ringan & statis): `dp_nota`, `dp_nota_isi`,
 - Seluruh FK `ON DELETE RESTRICT` untuk data riwayat; `CASCADE` hanya untuk
   turunan murni (pivot, harga bertingkat).
 
-## 9. Gap kebutuhan pasca Audit A–H (usulan; belum DDL)
+## 9. Kebutuhan skema target pasca Audit A–H dan Tahap 7 (belum DDL)
 
 | Objek | Review teknis |
 |---|---|
 | Master | Pertahankan shared/master; periksa status aktif, rumus, ukuran, HPP. |
 | dp_nota | Referensi Penawaran opsional, kelebihan bayar, validasi diskon, alasan batal; tanpa Draft. |
 | dp_nota_isi | Tema, qty integer, promo, target, finishing custom, HPP snapshot, status barang/qty. |
-| dp_nota_bayar | Tanggal, shift, bukti, urutan/status bila perlu, refund minimal. |
+| dp_nota_bayar | Tanggal, shift, bukti, urutan/status bila perlu; refund terpisah (T7-Q2). |
+| dp_nota_refund | Tabel terpisah (T7-Q2); FK nota, tanggal, metode, nominal, petugas, alasan opsional, relasi laporan bila sebelum setor; detail fisik pada Tahap 8. |
 | dp_penawaran/isi | Usulan baru, konversi tervalidasi. |
 | dp_pengambilan/isi | Usulan riwayat bersama manual/SPB. |
-| dp_laporan | Tanggal+shift unik (mengganti tanggal saja), QRIS terpisah, serah terima, selisih, kunci. |
-| dp_laporan_isi | Metode dan status snapshot kolom terpisah, keterangan Bayar ke-n; pertahankan qty/satuan/harga/pemasukan/pengeluaran/keterangan; usulan nota_bayar_id nullable/unik transaksi baru. |
+| dp_laporan | Tanggal+shift unik; shift 0 Legacy, 1/2 operasional (T7-Q1), QRIS terpisah, serah terima, selisih, kunci. |
+| dp_laporan_isi | Metode dan status snapshot kolom terpisah, keterangan Bayar ke-n; pertahankan qty/satuan/harga/pemasukan/pengeluaran/keterangan; nota_bayar_id nullable dan UNIQUE jika terisi (T7-Q3); wajib secara aturan bisnis untuk penerimaan baru, bukan untuk pengeluaran legacy/refund. |
 | dp_laporan_log | Pembukaan ulang laporan. |
 | dp_cetak/isi dan stok | Pertahankan konsep, verifikasi relasi; implementasi lengkap lanjutan. |
 
-Nama dan tipe kolom fisik belum ditetapkan. Jangan menghapus kolom legacy atau menganggap perubahan sudah diterapkan. Audit migration dan trigger aktual lebih dahulu.
+Nama dan tipe kolom fisik belum ditetapkan. Jangan menghapus kolom legacy atau menganggap perubahan sudah diterapkan. Audit source tahap 7 telah selesai; lihat 04 untuk keterbatasan runtime dan gerbang berikutnya. Adaptasi migration baseline digital-printing; jangan menganggap skema sudah terpasang.
+
+
+Tahap 8 menetapkan data dictionary, FK/index, strategi alokasi nomor, agregasi/trigger yang versioned, urutan migration dan kontrak transaksi. Tabel refund terpisah tidak berarti modul Admin Keuangan penuh harus dibangun sekarang. Jangan menambah omzet/piutang pada dp_laporan (G12). Master bahan minimum merupakan bagian critical path; stok penuh lanjutan. Rancangan referensi refund ke laporan dan koreksi pembayaran dengan FK RESTRICT harus eksplisit agar tidak ada penghapusan atau pengurangan ganda.
