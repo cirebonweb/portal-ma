@@ -27,7 +27,7 @@ $routes->get('/', 'Home::index', ['filter' => 'crbAkses:home.dashboard']);
  *   ]);
  */
 $crb->profil()->routes($routes, ['filter' => 'crbAkses:profil']);
-$crb->userList()->routes($routes, ['filter' => 'crbAkses:vendor.user-list']);
+$crb->userList()->routes($routes, ['namespace' => 'App\\Controllers', 'filter' => 'crbAkses:vendor.user-list']);
 $crb->userLogin()->routes($routes, ['filter' => 'crbAkses:vendor.user-login']);
 $crb->statistik()->routes($routes, ['filter' => 'crbAkses:vendor.statistik']);
 $crb->settingUmum()->routes($routes, ['filter' => 'crbAkses:vendor.setting-umum']);

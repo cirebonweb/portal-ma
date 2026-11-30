@@ -291,7 +291,7 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | Tahap | Cakupan |
 |---|---|
 | 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
-| 9B | Group tunggal, CrbAkses, CrbMenu, filter dan policy aksi. |
+| 9B | Implementasi dan pengujian group tunggal, CrbAkses/CrbMenu, filter dan policy H selesai; menunggu evaluasi GPT Chat sebelum 9C. |
 | 9C | CRUD shared master dan master Printing; skema awal telah dibuat pada 9A. |
 | 9D | CRUD nota langsung, nomor, harga, promo, diskon, HPP. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |

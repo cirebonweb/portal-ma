@@ -39,6 +39,8 @@ class Filters extends BaseFilters
         'session'       => SessionAuth::class,
         'group'         => GroupFilter::class,
         'crbAkses'      => CrbAkses::class,
+        'singleGroup'   => \App\Filters\SingleGroup::class,
+        'printingAction' => \App\Filters\PrintingAction::class,
     ];
 
     /**
@@ -67,6 +69,7 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
+            'singleGroup' => ['except' => ['logout']],
             // 'csrf',
             // 'invalidchars',
         ],

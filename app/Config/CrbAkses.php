@@ -23,10 +23,17 @@ class CrbAkses extends BaseConfig
         'dropdown'                => 'session',
         'vendor.user-list'        => ['superadmin', 'developer'],
         'vendor.user-login'       => ['superadmin', 'admin', 'developer'],
-        'vendor.statistik'        => 'session',
-        'vendor.setting-umum'     => 'session',
-        'vendor.setting-cache'    => 'session',
+        'vendor.statistik'        => ['superadmin', 'admin', 'developer'],
+        'vendor.setting-umum'     => ['superadmin', 'developer'],
+        'vendor.setting-cache'    => ['superadmin', 'admin', 'developer'],
         'vendor.setting-optimasi' => ['superadmin', 'admin', 'developer'],
-        'vendor.log-email'        => 'session',
+        'vendor.log-email'        => ['superadmin', 'admin', 'developer'],
+        // Modul belum operasional. Daftar ini hanya pintu modul, bukan izin aksi.
+        'printing.nota'          => ['cs', 'supervisor', 'desainer', 'admin_keuangan'],
+        'printing.penawaran'     => ['admin_keuangan', 'manajemen', 'supervisor'],
+        'printing.pembayaran'    => ['cs', 'admin_keuangan', 'manajemen'],
+        'printing.laporan'       => ['cs', 'supervisor', 'admin_keuangan', 'manajemen'],
+        'printing.pengambilan'   => ['cs', 'operator', 'kepala_produksi', 'supervisor'],
+        'printing.harga'         => ['supervisor', 'manajemen'],
     ];
 }

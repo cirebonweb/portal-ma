@@ -141,6 +141,16 @@ Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konv
 
 Tahap 9A selesai: fondasi vendor, skema awal seluruh domain non-keuangan, trigger, seeder dan pengujian; 9B akses/navigasi; 9C CRUD shared/master Printing. Lihat roadmap 00 dan kontrak kalkulasi 03. SQL CreatePrintingTriggers tracked Git, file eksplisit, Alter hanya sesudah baseline harus dipertahankan. Backend domain memegang formula dan transaksi; agregat refund dan pembayaran terpisah. Pemeriksaan produksi manual H12 selama CRUD produksi belum tersedia. Jangan menggunakan hard delete CRUD generik untuk transaksi nota, pembayaran atau pengambilan tanpa validasi domain.
 
+### Implementasi akses 9B
+
+`AuthGroups` memuat tujuh group bisnis (`cs`, `supervisor`, `desainer`, `operator`, `kepala_produksi`, `admin_keuangan`, `manajemen`) dan lima group teknis CORE yang tetap dipertahankan. Permission Shield `printing.h01`–`printing.h20` mengikuti H secara eksak; group teknis tidak mendapat permission bisnis. Tidak ada tabel permission baru atau grant individual bisnis.
+
+`App\Libraries\PrintingAccess::allows($permission, $user)` menggunakan matriks konfigurasi dan `User::can()` Shield; menolak anonim, multi-group, group/permission tidak dikenal, wildcard dan grant individual yang melampaui group. Kondisi transaksi tetap diperiksa service domain. Alias `printingAction:printing.hNN` tersedia untuk route mutasi berikutnya bersama `crbAkses:<modul>`; belum ada route bisnis atau CRUD baru. Akses modul bukan izin aksi, dan H19 harus diperiksa terpisah sebelum query/serialisasi HPP/margin (termasuk endpoint AJAX/ekspor), bukan hanya menyembunyikan kolom UI.
+
+Filter global `singleGroup` menolak akun login tanpa tepat satu group terdaftar; logout dikecualikan agar akun invalid tetap dapat keluar. Route User List CORE memakai namespace APP dan subclass `App\Controllers\User\UserList`, bukan duplikasi CRUD. Payload multi-group/invalid ditolak, penetapan memakai `syncGroups()` Shield; aturan superadmin vs developer/admin milik CORE dipertahankan. UI dibatasi satu pilihan melalui asset APP. Tidak ada source/package CORE berubah.
+
+Menu Dashboard/Profil dan menu vendor CORE aktif sesuai `CrbAkses`; rencana bisnis berada di `CrbMenu::$menuBelumAktif`, tidak dikirim ke renderer/helper URL sehingga tidak menimbulkan tautan 404. Master umum, persediaan/produksi lengkap, Billboard/Advertising dan keuangan yang belum punya keputusan akses detail tetap nonaktif, bukan diberikan akses publik. Lihat laporan 09B untuk matriks dan hasil pengujian aktual.
+
 ### Kontrak aktual trigger 9A
 
 - Saldo nonlegacy = pembayaran nonlegacy − refund; saldo legacy = anchor `legacy_bayar` + pembayaran nonlegacy − refund. Perubahan total menghitung sisa/kelebihan. Saldo bersih normal negatif ditolak SQLSTATE 45000, bukan clamp.

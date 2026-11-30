@@ -1,5 +1,7 @@
 # Konsep Frontend: Menu dan URL
 
+> **Implementasi 9B (30 November 2026):** Dashboard/Profil serta menu administrasi CORE aktif menurut `CrbAkses`. Seluruh menu bisnis di bawah sudah disiapkan pada `CrbMenu::$menuBelumAktif`, tetapi belum dirender karena belum ada route/CRUD operasional. Tidak ada broken link bisnis atau menu role/permission baru. Label group memakai title AuthGroups; izin aksi H dan HPP tetap pemeriksaan backend terpisah. Rincian pada laporan 09B.
+
 > **Printing:** acuan aturan bisnis A–H ada di [05](./05-keputusan-terkonfirmasi.md). Contoh role dan URL di bawah adalah konsep; hak akses final mengikuti H.
 
 > **Status: konsep untuk dibekukan.** Dokumen ini menurunkan menu dan URL dari

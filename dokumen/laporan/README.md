@@ -8,6 +8,8 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 
 ## Ketentuan pembaruan
 
+Tahap 9B: [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) — implementasi dan pengujian terarah selesai 30 November 2026, menunggu evaluasi GPT Chat sebelum 9C. Hasil: 11 test/899 assertion policy, 117 assertion HTTP, 9 assertion smoke seed lulus. Batas suite bawaan dan transaksi yang belum tersedia dijelaskan pada laporan.
+
 - Gunakan satu laporan per subtahap dan perbarui laporan yang sama untuk revisi dalam subtahap tersebut.
 - Referensi commit pada laporan harus menunjuk implementasi yang benar-benar sudah dibuat.
 - Status **selesai diuji awal** berarti migration dan smoke test yang dicatat di laporan telah dijalankan; bukan jaminan seluruh fungsi bisnis Tahap berikutnya telah dibangun.

@@ -41,6 +41,13 @@ class AuthGroups extends ShieldAuthGroups
      * @see https://codeigniter4.github.io/shield/quick_start_guide/using_authorization/#change-available-groups for more info
      */
     public array $groups = [
+        'cs' => ['title' => 'Customer Service', 'description' => 'Operasional CS sesuai Audit H.'],
+        'supervisor' => ['title' => 'Supervisor', 'description' => 'Supervisi bisnis Printing sesuai Audit H.'],
+        'desainer' => ['title' => 'Desainer', 'description' => 'Pembuatan nota; bukan otomatis kewenangan CS.'],
+        'operator' => ['title' => 'Operator', 'description' => 'Operasional produksi dan pengambilan sesuai Audit H.'],
+        'kepala_produksi' => ['title' => 'Kepala Produksi', 'description' => 'Validasi produksi dan pengambilan sesuai Audit H.'],
+        'admin_keuangan' => ['title' => 'Admin Keuangan', 'description' => 'Kewenangan keuangan bisnis; bukan administrator sistem.'],
+        'manajemen' => ['title' => 'Manajemen', 'description' => 'Kewenangan manajemen bisnis sesuai Audit H.'],
         'superadmin' => [
             'title'       => 'Super Admin',
             'description' => 'Complete control of the site.',
@@ -72,6 +79,26 @@ class AuthGroups extends ShieldAuthGroups
      * If a permission is not listed here it cannot be used.
      */
     public array $permissions = [
+        'printing.h01' => 'H01 Membuat Penawaran',
+        'printing.h02' => 'H02 Validasi konversi Penawaran',
+        'printing.h03' => 'H03 Membuat nota',
+        'printing.h04' => 'H04 Mengubah nota',
+        'printing.h05' => 'H05 Membatalkan nota',
+        'printing.h06' => 'H06 Promo dan diskon normal',
+        'printing.h07' => 'H07 Validasi diskon khusus/100%',
+        'printing.h08' => 'H08 Menerima pembayaran',
+        'printing.h09' => 'H09 Koreksi/hapus pembayaran salah',
+        'printing.h10' => 'H10 Refund sebelum setor',
+        'printing.h11' => 'H11 Refund setelah setor',
+        'printing.h12' => 'H12 Validasi perubahan produksi',
+        'printing.h13' => 'H13 Pengambilan/SPB',
+        'printing.h14' => 'H14 Koreksi pengambilan',
+        'printing.h15' => 'H15 Menyerahkan laporan',
+        'printing.h16' => 'H16 Menerima/mengunci laporan',
+        'printing.h17' => 'H17 Mengetahui laporan',
+        'printing.h18' => 'H18 Membuka laporan terkunci',
+        'printing.h19' => 'H19 Melihat HPP/margin',
+        'printing.h20' => 'H20 Master harga/batas diskon',
         'admin.access'        => 'Can access the sites admin area',
         'admin.settings'      => 'Can access the main site settings',
         'users.manage-admins' => 'Can manage other admins',
@@ -90,6 +117,13 @@ class AuthGroups extends ShieldAuthGroups
      * This defines group-level permissions.
      */
     public array $matrix = [
+        'cs' => ['printing.h03', 'printing.h04', 'printing.h05', 'printing.h06', 'printing.h08', 'printing.h09', 'printing.h10', 'printing.h12', 'printing.h13', 'printing.h14', 'printing.h15', 'printing.h19'],
+        'supervisor' => ['printing.h02', 'printing.h03', 'printing.h04', 'printing.h05', 'printing.h06', 'printing.h07', 'printing.h12', 'printing.h13', 'printing.h14', 'printing.h15', 'printing.h17', 'printing.h19', 'printing.h20'],
+        'desainer' => ['printing.h03'],
+        'operator' => ['printing.h13'],
+        'kepala_produksi' => ['printing.h12', 'printing.h13', 'printing.h14'],
+        'admin_keuangan' => ['printing.h01', 'printing.h02', 'printing.h03', 'printing.h04', 'printing.h06', 'printing.h09', 'printing.h10', 'printing.h11', 'printing.h16', 'printing.h18', 'printing.h19'],
+        'manajemen' => ['printing.h01', 'printing.h02', 'printing.h06', 'printing.h07', 'printing.h08', 'printing.h11', 'printing.h16', 'printing.h17', 'printing.h18', 'printing.h19', 'printing.h20'],
         'superadmin' => [
             'admin.*',
             'users.*',
