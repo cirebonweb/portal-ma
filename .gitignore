@@ -124,6 +124,7 @@ _modules/*
 .github/
 .kilo/
 .vscode/
+.clinerules
 AGENTS.md
 AI_RULES.md
 
