@@ -4,6 +4,8 @@
 - Status: implementasi dan pengujian terarah selesai; menunggu evaluasi GPT Chat. **Tidak melanjutkan 9C.**
 - Prasyarat: baseline 9A diterima pemilik; penutupan terbatas selesai pada commit `f20263b` (push normal berhasil).
 - Cakupan: konfigurasi group/permission Shield, akses modul CORE, navigasi belum aktif, filter dan fondasi policy backend; bukan CRUD bisnis.
+- Commit implementasi: `1f3e13106d6c5b87245345248c4477953b3e5f3a` — `feat(9b): konfigurasi akses Shield dan navigasi CORE`.
+- Status push implementasi: berhasil normal ke `origin/main`; tanpa force push. Pembaruan referensi commit laporan disimpan pada commit dokumentasi berikutnya.
 
 ## 1. Source yang diperiksa
 

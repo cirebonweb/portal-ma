@@ -5,6 +5,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | Tahap | Laporan | Status | Tanggal pembaruan | Commit implementasi | Pekerjaan berikutnya |
 |---|---|---|---|---|---|
 | 9A | [Fondasi vendor dan migration](09A-fondasi-dan-migration.md) | Ditutup; baseline diterima dan pemeriksaan penutup lulus | 30 November 2026 | `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` | Lanjut 9B; 102 assertion regresi, 34 assertion penutup dan 9 pemeriksaan HTTP lulus. |
+| 9B | [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) | Implementasi diuji; menunggu evaluasi GPT Chat | 30 November 2026 | `1f3e13106d6c5b87245345248c4477953b3e5f3a` (push berhasil) | Evaluasi 9B; jangan mulai 9C. |
 
 ## Ketentuan pembaruan
 

@@ -5,6 +5,7 @@
 - **Status:** Baseline diterima pemilik; pemeriksaan penutupan terbatas lulus. Tahap 9A ditutup, dilanjutkan 9B.
 - **Commit implementasi:** `5ab09c5203d444b3b31fe7c9627d5757772344e7` — `feat(9a): tambah migration bisnis dan trigger printing`.
 - **Commit koreksi baseline:** `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` — `fix(9a): koreksi refund dan anchor legacy pada baseline`.
+- **Commit penutupan:** `f20263b` — `fix(9a): tutup proteksi saldo dan laporan legacy`; push normal berhasil ke origin/main.
 
 ## 1. Tujuan pekerjaan
 
