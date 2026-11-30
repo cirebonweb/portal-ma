@@ -1,5 +1,7 @@
 # Konsep Backend: Struktur MVC, Namespace, dan Integrasi CORE
 
+> **Printing:** aturan aktif A–H ada di [05](./05-keputusan-terkonfirmasi.md); mapping group/permission harus diaudit terhadap CORE aktual.
+
 > **Status: konsep untuk dibekukan.** Turunan dari
 > [Konsep Utama](./00-konsep-utama.md) dan [Konsep Frontend](./01-konsep-frontend.md).
 > Belum menjadi kode final. Tujuan dokumen ini mengunci struktur folder, namespace,
@@ -132,3 +134,7 @@ proyek memakai `--all` dan merujuk tabel CORE (mis. `users`).
 1. Skema database per divisi (migration + relasi + kolom `divisi`).
 2. Aturan lintas divisi (keuangan `adm_`, pelaporan, hak akses per divisi).
 3. Panduan implementasi CRUD per divisi mengikuti pola yang sudah ada.
+
+## Validasi backend Printing
+
+Tegakkan A–H pada backend, bukan hanya UI. Gunakan transaksi atomik untuk konversi, pembayaran/koreksi, batal, pengambilan dan serah terima. Validasi HPP dan otorisasi di backend; trigger ringan/deterministik (K-07) untuk agregasi bila sesuai. Hindari formula ganda dan duplikasi pembayaran/pengambilan. Hak akses aksi H perlu dipetakan ke mekanisme CORE tanpa membuat sistem role baru; detail teknis belum dikunci.

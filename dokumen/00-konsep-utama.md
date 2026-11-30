@@ -1,10 +1,11 @@
 # Konsep Utama Portal MA
 
+> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. Dokumen ini tetap acuan fondasi multi-divisi. Audit bisnis selesai, audit teknis berikutnya.
+
 > **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
 > dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
 > folder, dan klasifikasi tabel) **sebelum** menulis dokumen turunan atau
-> menyentuh kode. Bila ada dokumen lain yang bertentangan, dokumen ini yang
-> berlaku selama statusnya masih konsep.
+> menyentuh kode. Untuk aturan bisnis nota Printing, keputusan terbaru pada 05 yang berlaku.
 
 ## 1. Konteks proyek
 

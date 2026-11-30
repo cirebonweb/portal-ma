@@ -1,5 +1,7 @@
 # Konsep Frontend: Menu dan URL
 
+> **Printing:** acuan aturan bisnis A–H ada di [05](./05-keputusan-terkonfirmasi.md). Contoh role dan URL di bawah adalah konsep; hak akses final mengikuti H.
+
 > **Status: konsep untuk dibekukan.** Dokumen ini menurunkan menu dan URL dari
 > [Konsep Utama](./00-konsep-utama.md). Belum menjadi route final atau
 > permission. `{id}` berarti ID data yang sedang dibuka. Nama tabel mengikuti
@@ -31,13 +33,14 @@ CORE (vendor/*)
 
 Printing
   Transaksi & Laporan
+    Penawaran (opsional)
     Nota Penjualan
     Laporan Harian
     Riwayat Pembayaran
     Riwayat Laporan
   Produksi
     Data Cetak
-    Pengambilan Barang
+    Pengambilan Barang (manual/SPB, daftar belum diambil)
   Persediaan
     Jenis Bahan
     Bahan & Material
@@ -192,3 +195,7 @@ dan hak akses modul diatur di `app/Config/CrbAkses.php`.
 
 Ini bukan keputusan permission; satu akun dapat memegang beberapa tanggung
 jawab. Hak akses per divisi ditetapkan pada dokumen backend/skema.
+
+## Kebutuhan UI Printing terbaru
+
+Nota tanpa Draft; input dinamis dan harga readonly (A–C). Pengambilan manual/SPB dengan pilihan semua barang tersisa siap (F). Laporan per shift: Nota, Nama, Metode, Status snapshot, Pemasukan, Pengeluaran, Keterangan Bayar ke-n; filter metode/status, pengeluaran historis saja. Form penerimaan nominal otomatis, input aktual dan alasan hanya saat selisih (G). Route baru belum dikunci.

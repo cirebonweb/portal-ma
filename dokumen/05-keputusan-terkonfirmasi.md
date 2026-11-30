@@ -1,5 +1,159 @@
 # Log Keputusan Terkonfirmasi
 
+> Keputusan aktif terbaru: Audit A–H di bawah. Catatan K historis dipertahankan untuk konteks keputusan produksi/persediaan; jika bertentangan, A–H berlaku.
+
+## Keputusan aktif nota Printing — Audit A–H (28–30 November 2026)
+
+Bagian ini adalah sumber tunggal keputusan bisnis terbaru ekosistem nota. ID A–H merupakan identitas konfirmasi, bukan status implementasi. Ketentuan K sebelumnya berlaku sepanjang kompatibel; bagian historis di bawah tidak mengungguli keputusan ini. Tidak ada perubahan kode/migration/trigger dalam konsolidasi ini.
+
+### A — Alur nota
+| ID | Keputusan |
+|---|---|
+| A01, A07, A09, A12 | Penawaran opsional, terpisah dari nota, masa berlaku wajib, konversi tanpa input ulang dengan validasi H02; pertahankan harga disetujui, cegah konversi ganda. |
+| A02 | File dan persetujuan desain tidak dicatat. |
+| A03, A13 | Target selesai opsional per item. |
+| A04, A08, A10 | Draft nota ditiadakan (mengganti jawaban awal); nomor otomatis saat simpan, status awal Belum Bayar. Header tidak dihapus permanen. |
+| A05, A06 | Konsumen terdaftar wajib, tidak ada konsumen umum generik. |
+| A11 | Nota langsung tanpa Penawaran boleh. |
+
+Nomor varchar lima digit berlanjut antar tahun, nomor batal tidak digunakan kembali (K-08/K-37). Penawaran belum memengaruhi pembayaran, stok atau laporan. Draft pekerjaan cetak berbeda dan tidak dihapus.
+
+### B — Input item
+| ID | Keputusan |
+|---|---|
+| B01, B08 | Tema wajib; tema berbeda menjadi item terpisah. |
+| B02, B06 | Input dinamis mengikuti rumus produk; ukuran default terkunci. |
+| B03, B11 | Satu finishing per item; teks khusus jika custom. |
+| B04 | Qty integer positif; ukuran desimal diperbolehkan. |
+| B05, B12 | Tidak ada biaya tambahan item; desain/pemasangan dan jasa lain sebagai item Jasa terpisah. |
+| B07 | Tidak ada keterangan umum item baru; riwayat migrasi dipertahankan. |
+| B09 | Produk nonaktif tidak dapat dipilih baru, riwayat tetap tampil. |
+| B10 | Target boleh diubah sesuai hak akses/kondisi nota. |
+
+Kategori Cetak/Jasa; Internal/Mitra adalah jalur produksi, bukan kategori. Harga minimum toggle item rumus luas sesuai K-10/K-57/K-105; bukan kolom master.
+
+### C — Harga, promo, diskon
+| ID | Keputusan |
+|---|---|
+| C01 | Harga readonly dari master; terendah dari default, promo aktif, tipe/grup, khusus konsumen; snapshot transaksi. |
+| C02, C12 | Batas diskon persen melalui setting aplikasi. |
+| C03 | Harga promo/khusus boleh mendapat diskon nota. |
+| C04, C14 | Harga bersih tiap item wajib lebih besar dari HPP, termasuk alokasi diskon header; sama dengan HPP ditolak. |
+| C05 | H19 mengganti ketentuan visibilitas awal; CS juga boleh melihat HPP. |
+| C06, C07 | Pembulatan ke atas Rp500 pada item dan total nota setelah potongan masing-masing. |
+| C08, C10 | Tidak berlaku: biaya tambahan dan Draft ditiadakan. |
+| C09, C15 | Harga Penawaran disetujui dipertahankan; jika tidak memenuhi HPP terbaru, tolak konversi, revisi dan setujui ulang. |
+| C11, C13 | Nota gratis menggunakan diskon 100% tervalidasi H07, bukan harga nol; pengecualian aturan HPP. |
+
+Promo = potongan produk/item; diskon = potongan subtotal nota. Persen atau nominal, nilai pasangannya dihitung otomatis (bukan dua potongan). Harga berlaku → rumus produk/harga minimum → promo yang belum diperhitungkan → pembulatan item → subtotal → diskon header → pembulatan total → validasi. Jangan mengurangi promo dua kali. Diskon di luar batas memerlukan H07; pengecualian HPP hanya diskon 100% tervalidasi. Nilai diskon berbeda dari estimasi beban HPP. Snapshot HPP dan alokasi proporsional diskon dengan residu pembulatan adalah usulan teknis, bukan skema final. Harga historis tidak berubah akibat master.
+
+### D — Perubahan dan batal
+| ID | Keputusan |
+|---|---|
+| D01 | Edit sebelum lunas dan belum diproduksi. |
+| D02 | Edit boleh menyebabkan kelebihan bayar jika belum diproduksi; refund mengikuti E. |
+| D03 | Nota lunas tidak ditambah item; buat nota baru. |
+| D04 | Sudah layout belum dicetak boleh diubah dengan validasi H12 dan penyesuaian data produksi. |
+| D05, D06 | Item selesai produksi tidak dihapus; nota sudah diproduksi tidak dibatalkan. |
+| D07, D09 | Alasan batal wajib; header nomor/tanggal/konsumen tetap, rincian dihapus (K-12/K-22). |
+| D08 | Tidak berlaku karena Draft ditiadakan. |
+| D10 | Tidak perlu log khusus edit nota. |
+| D11 | Seluruh barang diambil: nota tidak boleh diedit. |
+| D12 | Nota batal tidak diaktifkan kembali. |
+
+Nota sudah menerima pembayaran tidak boleh dibatalkan. Spesifikasi barang tercetak tidak boleh diubah. Validasi relasi sebelum hapus item, jangan membalik stok otomatis. Status nota 0 Belum Bayar, 1 Belum Lunas, 2 Lunas, 3 Batal. Kelebihan bayar informasi saldo terpisah. Diskon 100% disetujui otomatis Lunas.
+
+### E — Pembayaran
+| ID | Keputusan |
+|---|---|
+| E01 | Campuran metode dicatat terpisah; DP/pelunasan/cicilan tanpa batas; Tunai/Transfer/QRIS. |
+| E02 | Bukti Transfer dan QRIS wajib. |
+| E03 | Tanggal transaksi sebenarnya (tanggal transfer); waktu input terpisah. |
+| E04 | Koreksi metode oleh petugas H09. |
+| E05 | Salah nominal: hapus pembayaran salah dan input ulang dengan validasi. |
+| E06 | Buka laporan terkunci sebelum koreksi. |
+| E07 | Satu transfer untuk beberapa nota: input masing-masing. |
+| E08 | Transfer langsung berlebih: catat sejumlah tagihan, selisih di luar aplikasi. |
+| E09–E11 | Alasan refund opsional; metode fleksibel; tidak perlu persetujuan tambahan dari petugas berwenang. |
+| E12 | Diskon 100% otomatis Lunas tanpa pembayaran Rp0. |
+| E13 | Refund akibat edit sebelum produksi: hari sama sebelum setor dan laporan terbuka oleh H10; setelah setor atau hari berikutnya H11. |
+
+Uang bayar = uang terima − kembalian. Bayar bersih = jumlah uang bayar − refund; sisa = max(0,total−bayar bersih); kelebihan = max(0,bayar bersih−total). Kembalian langsung bukan refund kedua. Contoh tagihan 200.000, terima 250.000, kembali 50.000, bayar 200.000; terima 150.000 berarti sisa 50.000.
+
+#### Konsep refund Admin Keuangan (disimpan sekarang, modul lanjutan)
+Refund hanya akibat perubahan pesanan belum diproduksi, maksimum kelebihan bayar. Pembayaran awal dipertahankan; jangan samakan dengan koreksi pembayaran salah. Catat nota, nominal, metode, tanggal, petugas, alasan opsional; cegah duplikasi. Sebelum setor mengurangi penerimaan bersih sesuai metode tanpa pelaporan manual ganda; setelah setor/hari berikutnya dicatat keuangan tanpa mengubah laporan shift lama. Modul refund keuangan belum tersedia; audit teknis menentukan pencatatan minimal saldo nota ketika uang dikembalikan. Struktur fisik refund belum diputuskan. E08 berbeda dari refund perubahan nota. Urutan penerimaan per nota dan status sesudah bayar dibentuk otomatis; refund tidak menambah urutan penerimaan. Urutan pencatatan merupakan rekomendasi teknis; koreksi tidak boleh diam-diam mengubah laporan terkunci.
+
+### F — Pengambilan / SPB
+| ID | Keputusan |
+|---|---|
+| F01, F08 | Boleh sebelum lunas, hanya barang selesai diproduksi. |
+| F02, F03 | Nama pengambil wajib, tanggal input manual. |
+| F04 | Koreksi H14. |
+| F05 | Nota seluruh Jasa otomatis Sudah Diambil; tidak ada barang fisik. |
+| F06, F07 | Status per item; keterangan sebagian tidak perlu. |
+| F09 | Menu khusus barang belum diambil (sudah selesai produksi). |
+| F10–F13 | SPB opsional terhubung ID nota; status otomatis dengan SPB, manual tanpa SPB. |
+| F14–F16 | Beberapa SPB per nota; qty pengambilan dicatat; manual/SPB boleh digabung tanpa hitung ganda. |
+| F17, F18 | Petugas fleksibel sesuai H13; tombol ambil semua barang tersisa yang siap, kedua mode. |
+
+Status 0 Belum Diambil, 1 Sudah Diambil, 2 Diambil Sebagian. Ringkasan header mengikuti item Cetak; Jasa tidak memengaruhi status fisik. Usulan riwayat pengambilan bersama dengan nomor SPB opsional dan qty manual juga tercatat agar mode campuran konsisten; simpan nama, tanggal, petugas tiap kejadian. SPB berbeda dari SPK 1:1 nota tanpa tabel tersendiri (K-44/K-45/K-89). Perlu mekanisme sah menandai selesai produksi sebelum modul cetak lengkap.
+
+### G — Laporan harian per shift
+| ID | Keputusan |
+|---|---|
+| G01 | Satu laporan per tanggal+shift; shift 1 setor sore hari sama, shift 2 pagi berikutnya. |
+| G02, G03 | Pembayaran otomatis masuk saat simpan; Tunai/Transfer/QRIS terpisah. |
+| G04 | Tidak input pengeluaran operasional baru; kolom historis tetap. |
+| G05, G06 | Nominal setor otomatis; jika berbeda isi aktual dan alasan wajib; nominal asli tidak berubah. |
+| G07, G08 | Kunci otomatis setelah serah terima; petugas menyerahkan, menerima, mengetahui. |
+| G09 | Buka kembali H18. |
+| G10, G11, G12 | Tanpa transaksi tidak perlu laporan; format baru; omzet/piutang terpisah. |
+| G13 | Tanggal transaksi sebenarnya, shift saat input; buka laporan tujuan jika terkunci. |
+| G14, G15 | Metode dan status pembayaran kolom terpisah pada dp_laporan_isi untuk filtering; keterangan otomatis Bayar ke-n. |
+| G16–G20 | Pertahankan qty, satuan, harga, pemasukan, pengeluaran dan keterangan historis MDE; pengeluaran operasional tidak diinput baru. |
+
+| Nota | Nama | Metode | Status | Pemasukan | Pengeluaran | Keterangan |
+|---|---|---|---|---:|---:|---|
+| 19001 | Ahmad | Tunai | Lunas | 200000 | 0 | Bayar ke-1 |
+| 19002 | Budi | Transfer | Belum Lunas | 150000 | 0 | Bayar ke-1 |
+| 19002 | Budi | QRIS | Lunas | 350000 | 0 | Bayar ke-2 |
+
+Status snapshot setelah pembayaran, bukan status nota terkini. Tidak perlu kolom bayar_ke di dp_laporan_isi. Usulan nota_bayar_id nullable untuk legacy dan unik pada transaksi baru, verifikasi teknis. Tanggal setoran berbeda dari tanggal laporan; nontunai bukan kas fisik. Refund sebelum setor mengurangi penerimaan bersih sesuai metode tanpa hitung ganda. Header historis pemasukan/pengeluaran/pendapatan tetap kompatibel. Jangan mengarang metode/status/urutan/shift data lama; lihat 06.
+
+### H — Hak akses
+CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan. Daftar ini adalah kewenangan fungsional, bukan nama group pasti. Admin aplikasi tidak otomatis memiliki hak transaksi. Backend menegakkan izin dan kondisi bisnis.
+
+| ID | Aktivitas | Pengguna berwenang |
+|---|---|---|
+| H01 | Membuat Penawaran | Admin Keuangan, Manajemen |
+| H02 | Validasi konversi Penawaran | Admin Keuangan, Manajemen, Supervisor |
+| H03 | Membuat nota | CS, Supervisor, Desainer, Admin Keuangan |
+| H04 | Mengubah nota | CS, Supervisor, Admin Keuangan |
+| H05 | Membatalkan nota | Supervisor, CS |
+| H06 | Promo dan diskon normal | CS, Supervisor, Manajemen, Admin Keuangan |
+| H07 | Validasi diskon khusus/100% | Supervisor, Manajemen |
+| H08 | Menerima pembayaran | CS, Manajemen |
+| H09 | Koreksi/hapus pembayaran salah | Admin Keuangan, CS |
+| H10 | Refund sebelum setor | CS, Admin Keuangan |
+| H11 | Refund setelah setor | Admin Keuangan, Manajemen |
+| H12 | Validasi perubahan produksi | Kepala Produksi, Supervisor, CS |
+| H13 | Pengambilan/SPB | CS, Operator, Kepala Produksi, Supervisor |
+| H14 | Koreksi pengambilan | Kepala Produksi, Supervisor, CS |
+| H15 | Menyerahkan laporan | CS, Supervisor |
+| H16 | Menerima/mengunci laporan | Admin Keuangan, Manajemen |
+| H17 | Mengetahui laporan | Supervisor, Manajemen |
+| H18 | Membuka laporan terkunci | Admin Keuangan, Manajemen |
+| H19 | Melihat HPP/margin | Supervisor, Admin Keuangan, Manajemen, CS |
+| H20 | Master harga/batas diskon | Supervisor, Manajemen |
+
+### Hubungan dengan keputusan K
+K-14/K-23 diperluas status item/SPB; K-16 sepanjang laporan diganti penguncian G; K-21 alur terbaru; K-28 dipertahankan, K-96 sepanjang mengizinkan input pengeluaran baru diganti G04; K-27/K-29 diperluas shift; K-12/K-22 tambah larangan batal produksi; K-24 pembayaran bebas tetap, larangan refund lama diganti E; K-39/K-40/K-95 promo item/diskon header; K-56 pembulatan dua tingkat; K-79/K-83 Jasa tanpa barang fisik. Ketentuan lama Penawaran di luar aplikasi, Draft nota, header-only pengambilan, satu laporan per tanggal, dan kewenangan berbeda digantikan A–H. Keputusan teknis produksi dan persediaan lain tetap berlaku.
+
+
+---
+
+## Catatan keputusan K sebelumnya (berlaku sepanjang kompatibel)
+
 > Dokumen ini mencatat aturan bisnis dan alasan keputusan. Struktur database
 > ditentukan oleh `app/Database/Migrations/`, sedangkan logika trigger berada
 > di `sql/trg_*.sql`. Dokumen konsep dan audit lama bukan spesifikasi aktif;
@@ -42,11 +196,11 @@
 | K-09 | Harga pada baris pesanan | Harga jual disimpan pada baris pesanan/nota (snapshot). | Perubahan harga master tidak mengubah nota lama, dan selisih harga masih dapat dilihat. |
 | K-10 | Harga minimum | `nota_isi.harga_min` (toggle 0/1) berlaku untuk produk perkalian luas: bila diaktifkan (nilai 1), `nota_isi.jumlah` dikunci (readonly) dengan nilai `nota_isi.harga`. Nilai minimal tidak lagi disimpan di master produk. | Mengakomodasi cetak dengan luas kecil secara transaksional. |
 | K-11 | Finishing custom | Finishing yang tidak ada di master ditulis pada keterangan baris pesanan. | Jarang diminta konsumen. |
-| K-12 | Nota batal | Istilah "Hapus Nota" diganti **Nota Batal**, dipakai untuk kesalahan input/duplikat. Membatalkan nota menghapus baris pesanannya; nota yang sudah memiliki pembayaran tidak dapat dibatalkan. | Menghindari ambiguitas kata "hapus" dan menjaga jejak pembayaran. |
+| K-12 (lihat A–H) | Nota batal | Istilah "Hapus Nota" diganti **Nota Batal**, dipakai untuk kesalahan input/duplikat. Membatalkan nota menghapus baris pesanannya; nota yang sudah memiliki pembayaran tidak dapat dibatalkan. | Menghindari ambiguitas kata "hapus" dan menjaga jejak pembayaran. |
 | K-13 | Kategori produk | Kolom `produk.kategori` (0 = Cetak, 1 = Jasa); katalog hanya **Cetak** dan **Jasa**; Internal atau Mitra adalah **jalur pengerjaan**, bukan kategori produk. Nama kolom selaras `bahan_jenis.kategori` tetapi makna berbeda: pada `bahan_jenis` bernilai 0 Bahan / 1 Material. Kategori 0 (Cetak) membedakan status `nota_isi` agar item masuk SPK/antrian produksi cetak. | Satu produk dapat dikerjakan Internal maupun oleh Mitra. |
-| K-14 | Status barang | Aplikasi mencatat status barang fisik: belum diambil atau sudah diambil konsumen. | Kebutuhan utama alur pengambilan setelah operator menyerahkan hasil bersama SPK ke CS. |
+| K-14 (lihat A–H) | Status barang | Aplikasi mencatat status barang fisik: belum diambil atau sudah diambil konsumen. | Kebutuhan utama alur pengambilan setelah operator menyerahkan hasil bersama SPK ke CS. |
 | K-15 | Kekurangan hasil mitra | Tidak dicatat aplikasi; diselesaikan manual di lapangan. | Bagian teknis Internal produksi, bukan prioritas data aplikasi. |
-| K-16 | Persiapan fitur kunci | Belum ada sistem kunci; cukup disiapkan kolom penanda (waktu dan pelaku kunci) sebagai persiapan. | Belum diaktifkan sampai aturan perubahan nota ditetapkan. |
+| K-16 (lihat A–H) | Persiapan fitur kunci | Belum ada sistem kunci; cukup disiapkan kolom penanda (waktu dan pelaku kunci) sebagai persiapan. | Belum diaktifkan sampai aturan perubahan nota ditetapkan. |
 | K-17 | Pengembalian dana | Tidak ada pengembalian dana pada alur yang dijelaskan. | Konsisten dengan dokumen alur. |
 | K-105 | Penghapusan kolom master | Kolom `produk.satuan` dan `produk.harga_min` dihapus dari master produk. | Keduanya tidak memiliki fungsi kalkulasi di master; `satuan` tidak relevan dalam struktur baru, `harga_min` sepenuhnya dikelola di tingkat `nota_isi` secara transaksional. |
 
@@ -57,7 +211,7 @@
 | K-18 | Prinsip praktis | Rancangan harus mempermudah CS dan operator: input seminimal mungkin, alur mengikuti kebiasaan lapangan, dan tidak menambah tabel untuk hal yang bukan prioritas. | Aplikasi menggantikan pencatatan manual, bukan menambah pekerjaan karyawan. |
 | K-19 | Asal aplikasi | Aplikasi ini adalah migrasi dari sistem VBA+MDE (aplikasi yang saat ini berjalan). | Aturan lama tertentu tetap dipertahankan; lihat [Migrasi Excel/.mde](./06-migrasi-excel-mde.md). |
 | K-20 | Fitur tambahan | Persediaan, produksi cetak, SPK, mitra produksi, dan pengambilan adalah fitur tambahan tanpa database lama sehingga skemanya bebas dirancang. | Aplikasi lama hanya mencakup nota penjualan dan laporan harian. |
-| K-21 | Alur CS | Sepuluh langkah alur CS pada ringkasan alur final disepakati. | Menjadi dasar perancangan alur nota dan produksi. |
+| K-21 (lihat A–H) | Alur CS | Sepuluh langkah alur CS pada ringkasan alur final disepakati. | Menjadi dasar perancangan alur nota dan produksi. |
 
 ## Tingkat kuantitas (revisi setelah klarifikasi alur CS)
 
@@ -83,14 +237,14 @@ diambil atau sudah diambil**.
 
 | Kode | Topik | Keputusan | Alasan/catatan |
 |---|---|---|---|
-| K-22 | Nota batal | Nota batal mempertahankan **nomor nota, tanggal, dan konsumen**; baris pesanannya dilepas. Header nota memerlukan kolom keterangan/alasan batal. | Aplikasi lama tidak punya kolom keterangan di header sehingga alasan ditulis di `nota_isi.Tema` (contoh nota `18390`, isi "nota error"), dipicu Excel VBA yang sering force close. |
-| K-23 | Status pengambilan | Tiga nilai: `0 Belum Diambil`, `1 Sudah Diambil`, `2 Diambil Sebagian`. | Sebelumnya hanya Belum/Sudah. |
-| K-24 | Jumlah pembayaran | Pembayaran **tanpa batas** (bisa jauh lebih dari dua kali); nota menampilkan total dibayar dan sisa. | Batas dua kali adalah kebijakan lama yang justru menjadi kendala. |
+| K-22 (lihat A–H) | Nota batal | Nota batal mempertahankan **nomor nota, tanggal, dan konsumen**; baris pesanannya dilepas. Header nota memerlukan kolom keterangan/alasan batal. | Aplikasi lama tidak punya kolom keterangan di header sehingga alasan ditulis di `nota_isi.Tema` (contoh nota `18390`, isi "nota error"), dipicu Excel VBA yang sering force close. |
+| K-23 (lihat A–H) | Status pengambilan | Tiga nilai: `0 Belum Diambil`, `1 Sudah Diambil`, `2 Diambil Sebagian`. | Sebelumnya hanya Belum/Sudah. |
+| K-24 (lihat A–H) | Jumlah pembayaran | Pembayaran **tanpa batas** (bisa jauh lebih dari dua kali); nota menampilkan total dibayar dan sisa. | Batas dua kali adalah kebijakan lama yang justru menjadi kendala. |
 | K-25 | Metode bayar | Untuk saat ini tiga nilai: `0 Tunai`, `1 Transfer`, `2 QRIS`, dibuat agar mudah ditambah. | QRIS sudah dipakai; metode lain menyusul. |
 | K-26 | Keterangan pembayaran | Boleh dinormalkan menjadi kolom tersendiri selama migrasi data lama tetap mudah. | Format lama mencampur metode, status, urutan bayar, dan catatan dalam satu teks. |
-| K-27 | Header laporan harian | Dihitung otomatis dengan **trigger MySQL** dari baris laporan (misalnya jumlah pemasukan/pengeluaran/tunai/transfer). | Menghindari selisih antara header dan baris. |
-| K-28 | Pengeluaran | Laporan harian yang baru hanya memuat **pendapatan penjualan**; pengeluaran berpindah ke area keuangan. Kolom pengeluaran tetap dipertahankan. | Menyesuaikan praktik baru, tetap kompatibel dengan data lama. |
-| K-29 | Petugas laporan | Diserahkan/diterima/diketahui memakai `users.id`. | Aplikasi baru langsung memakai login. |
+| K-27 (lihat A–H) | Header laporan harian | Dihitung otomatis dengan **trigger MySQL** dari baris laporan (misalnya jumlah pemasukan/pengeluaran/tunai/transfer). | Menghindari selisih antara header dan baris. |
+| K-28 (lihat A–H) | Pengeluaran | Laporan harian yang baru hanya memuat **pendapatan penjualan**; pengeluaran berpindah ke area keuangan. Kolom pengeluaran tetap dipertahankan. | Menyesuaikan praktik baru, tetap kompatibel dengan data lama. |
+| K-29 (lihat A–H) | Petugas laporan | Diserahkan/diterima/diketahui memakai `users.id`. | Aplikasi baru langsung memakai login. |
 
 ## Keputusan harga dan persediaan
 
@@ -115,8 +269,8 @@ diambil atau sudah diambil**.
 
 | Kode | Topik | Keputusan | Alasan/catatan |
 |---|---|---|---|
-| K-39 | Dua tipe pengurangan harga | (1) **Promo produk** = potongan pada item produk tertentu dengan tanggal awal dan akhir. (2) **Diskon nota** = potongan dari subtotal nota. | Pernah terjadi permintaan potongan pada produk tertentu sekaligus potongan pada subtotal. |
-| K-40 | Bentuk diskon | CS boleh memilih **persen atau nominal**, dan nilai satunya dihitung otomatis. | Diskon persen pada aplikasi lama menghasilkan angka berkoma (22.000 x 17% = 3.740) sehingga menyulitkan CS. |
+| K-39 (lihat A–H) | Dua tipe pengurangan harga | (1) **Promo produk** = potongan pada item produk tertentu dengan tanggal awal dan akhir. (2) **Diskon nota** = potongan dari subtotal nota. | Pernah terjadi permintaan potongan pada produk tertentu sekaligus potongan pada subtotal. |
+| K-40 (lihat A–H) | Bentuk diskon | CS boleh memilih **persen atau nominal**, dan nilai satunya dihitung otomatis. | Diskon persen pada aplikasi lama menghasilkan angka berkoma (22.000 x 17% = 3.740) sehingga menyulitkan CS. |
 | K-41 | Diambil sebagian | Cukup **status dan keterangan**, tanpa mencatat jumlah yang diambil per transaksi. | Menjaga input tetap praktis. |
 | K-42 | Petugas dan peran | Rosa = desainer, Salis = CS, Yopi = admin keuangan, Bowo = kepala produksi. Rosa dan Salis bergiliran shift sehingga keduanya berperan ganda CS/desainer. | Selaras dengan praktik: yang menyerahkan barang adalah CS/desainer, yang menerima keuangan, yang mengetahui kepala produksi. |
 | K-43 | Cara kerja konsep | Konsep dimatangkan **sebelum** kode atau migrasi ditulis; tidak ada perubahan kolom di tengah implementasi. | Perubahan satu kolom berdampak pada CRUD yang sudah saling terikat. |
@@ -185,7 +339,7 @@ empat nilai pada `cetak_isi` — `0 Antrian`, `1 Proses`, `2 Selesai`,
 | K-53 | Tabel `mitra` | Diperlukan tabel **`mitra`** (kurang lebih serupa `konsumen` dan `supplier`) sebagai master Mitra produksi. | Menggantikan kategori Eksternal pada produk. |
 | K-54 | Pemisahan cetak sendiri dan mitra tetap wajib | Meski jalurnya fleksibel, aplikasi tetap harus membedakan cetak sendiri dan cetak mitra karena berpengaruh pada `bahan_stok`, `bahan_sisa`, dan `bahan_limbah`. | Pekerjaan mitra tidak otomatis memotong stok internal. |
 | K-55 | Tidak semua mesin menghasilkan sisa/limbah | Mesin yang bahannya pasti habis (contoh Copy Colour A3+, press mug, sablon kaos) **tidak** memakai istilah sisa dan limbah; pemakaiannya langsung mengurangi `bahan_stok`. | Sifatnya kompleks: beberapa mesin dengan kriteria bahan berbeda dalam satu lingkup digital printing (`K-71`). |
-| K-56 | Pembulatan nilai | Dibulatkan **ke atas pada kelipatan 500**. | Mengikuti praktik VBA. Contoh data perlu diperiksa saat migrasi (67.500 dan 79.200 pada data 2023 tercatat 68.000 dan 80.000). |
+| K-56 (lihat A–H) | Pembulatan nilai | Dibulatkan **ke atas pada kelipatan 500**. | Mengikuti praktik VBA. Contoh data perlu diperiksa saat migrasi (67.500 dan 79.200 pada data 2023 tercatat 68.000 dan 80.000). |
 | K-57 | Harga minimum | Melekat pada **baris pesanan** (`nota_isi`) sebagai pilihan (toggle), dan hanya berlaku untuk rumus perkalian luas. | Penjelasan terakhir ada pada `dokumen_lama/03-alur-aplikasi.md` bagian 1.2. |
 | K-58 | CS memilih produk, bukan bahan | CS memilih **produk** dari master produk dan tidak perlu mengetahui detail ukuran bahan; admin keuangan dan operator **wajib** memakai detail bahan (`bahan`/`bahan_stok`) pada `bahan_order` dan `cetak`. | Volume/roll fisik ditangani operator; selaras dengan pemisahan front-office/back-office dokumen lama. |
 | K-59 | Nama bahan pada item nota | Pada VBA, `nota_isi.Bahan` dapat berupa teks yang tidak ada pada master bahan (contoh `Flexy 280 + sterofoam`). | Perlu penanganan khusus saat migrasi: simpan sebagai keterangan/teks disertai produk yang dipilih. |
@@ -213,11 +367,11 @@ empat nilai pada `cetak_isi` — `0 Antrian`, `1 Proses`, `2 Selesai`,
 |---|---|---|---|
 | K-77 | Relasi item (SPK) dan file cetak | Item dari SPK (bersumber dari `nota_isi`) **dapat masuk ke lebih dari satu file cetak** dengan kuantitas berbeda (many-to-many melalui tabel alokasi `cetak_isi`). Istilah "SPK" dipakai untuk mewakili item `nota_isi` yang sudah masuk ranah produksi. | Contoh: 10 spanduk Ahmad dibagi 6 pcs ke Cetak-001 dan 4 pcs ke Cetak-002 (ke Mitra). |
 | K-78 | Model status produksi (Opsi C) | **Tabel cetak adalah sumber kebenaran**; `nota_isi` menyimpan **status ringkas** (Antrian/Proses/Selesai) yang diperbarui otomatis via trigger MySQL dari tabel cetak. Status ringkas di `nota_isi` berguna untuk filter/tampilan daftar nota. | Perlu trigger yang meringkas status semua alokasi `cetak_isi` menjadi satu nilai ringkas di `nota_isi`. |
-| K-79 | Tiga jalur item nota | Setiap baris `nota_isi` masuk salah satu dari tiga jalur: **(1) Cetak Internal** — operator + mesin, ada bahan, sisa/limbah; **(2) Cetak Mitra** — dikerjakan Mitra, tidak memotong stok internal otomatis; **(3) Jasa** — tidak ada produksi fisik, tidak ada serah-terima barang. | Jalur Cetak Internal dan Cetak Mitra dicatat di tabel `cetak` yang sama menggunakan kolom jalur; Jasa tidak masuk tabel `cetak`. |
+| K-79 (lihat A–H) | Tiga jalur item nota | Setiap baris `nota_isi` masuk salah satu dari tiga jalur: **(1) Cetak Internal** — operator + mesin, ada bahan, sisa/limbah; **(2) Cetak Mitra** — dikerjakan Mitra, tidak memotong stok internal otomatis; **(3) Jasa** — tidak ada produksi fisik, tidak ada serah-terima barang. | Jalur Cetak Internal dan Cetak Mitra dicatat di tabel `cetak` yang sama menggunakan kolom jalur; Jasa tidak masuk tabel `cetak`. |
 | K-80 | Siapa menentukan jalur Mitra | Jalur Mitra **fleksibel**: bisa CS saat membuat nota, operator, atau kepala produksi — siapa saja yang pertama kali menangani. Perpindahan Internal → Mitra karena kondisi teknis juga valid. | Selaras dengan `K-52`: jalur dicatat pada pekerjaan, bukan pada produk. |
 | K-81 | Biaya Mitra dan bahan Mitra | Biaya Mitra sudah termasuk dalam **HPP produk**; tidak ada kolom biaya mitra terpisah di tabel pekerjaan untuk saat ini. Mitra selalu **menggunakan bahan milik Mitra sendiri**; tidak ada pengiriman bahan internal ke Mitra pada alur dasar. | Menyederhanakan alur; jika kelak ada pengiriman bahan, ditambahkan tabel pengiriman bahan terpisah. |
 | K-82 | Status default per jalur | Status default saat pekerjaan/alokasi dibuat: **Cetak Internal** → `1 Antrian`; **Cetak Mitra** → `3 Proses`; **Jasa** → `4 Selesai` (langsung selesai saat nota dibuat, atau bisa diubah CS jika butuh waktu). | Jasa desain biasanya selesai sebelum/saat nota; jasa pemasangan dapat membutuhkan waktu. |
-| K-83 | Status Jasa di nota_isi | Jasa memiliki **status per item `nota_isi`** yang dapat diubah CS (default `4 Selesai`). Status ini **tidak diturunkan dari tabel cetak** karena Jasa tidak masuk tabel `cetak`. | Memberi CS fleksibilitas untuk menandai jasa yang masih dalam proses. |
+| K-83 (lihat A–H) | Status Jasa di nota_isi | Jasa memiliki **status per item `nota_isi`** yang dapat diubah CS (default `4 Selesai`). Status ini **tidak diturunkan dari tabel cetak** karena Jasa tidak masuk tabel `cetak`. | Memberi CS fleksibilitas untuk menandai jasa yang masih dalam proses. |
 | K-84 | Satu menu frontend produksi | Seluruh jalur (Cetak Internal, Cetak Mitra, Jasa) ditampilkan dalam **satu menu Data Produksi** dengan filter/tab jalur; tidak ada menu terpisah per jalur. | Prinsip `K-18`: input dan navigasi seminimal mungkin. |
 | K-85 | Lokasi file cetak | Tabel `cetak` menyimpan **kolom `lokasi`** berisi path atau link file desain gabungan (contoh: path folder jaringan lokal atau link Google Drive). Operator yang mengisinya. | Mengikuti kebiasaan operator; path/link bersifat referensial dan tidak divalidasi aplikasi. |
 | K-86 | Kuantitas hasil di cetak_isi | Kolom `cetak_isi` cukup menyimpan **status per alokasi** (`0 Antrian`, `1 Proses`, `2 Selesai`, `3 Gagal`); detail kuantitas hasil dan keterangan gagal **tidak dicatat** di aplikasi untuk saat ini. Skema disiapkan agar kolom `qty_selesai`, `qty_gagal`, dan `keterangan_gagal` dapat ditambahkan kelak tanpa perombakan total. | Prinsip simpel dulu; cetak ulang karena mesin error ditangani lapangan. |
@@ -244,13 +398,13 @@ empat nilai pada `cetak_isi` — `0 Antrian`, `1 Proses`, `2 Selesai`,
 | Kode | Topik | Keputusan | Alasan/catatan |
 |---|---|---|---|
 | K-94 | Input nama produk pada nota | CS **wajib memilih Produk dari tabel master** untuk setiap baris `nota_isi`. Bila konsumen meminta tambahan custom/finishing yang tidak ada di master, teks tersebut diinput ke kolom tambahan (misal `keterangan_item`) pada `nota_isi`. | Mencegah kerusakan relasi ke tabel master akibat input nama teks bebas dari kebiasaan lama (K-59). |
-| K-95 | Penyimpanan nilai diskon | Diskon disimpan dalam **dua kolom terpisah**: `diskon_persen` (misal 15) dan `diskon_nominal` (misal 15000). Jika CS mengisi persen, nominal otomatis terhitung dan tersimpan, begitu juga sebaliknya. Berlaku untuk diskon di header nota maupun di `nota_isi`. | Menyimpan histori transaksi dengan presisi penuh sesuai permintaan; mempermudah perhitungan di laporan. |
+| K-95 (lihat A–H) | Penyimpanan nilai diskon | Diskon disimpan dalam **dua kolom terpisah**: `diskon_persen` (misal 15) dan `diskon_nominal` (misal 15000). Jika CS mengisi persen, nominal otomatis terhitung dan tersimpan, begitu juga sebaliknya. Berlaku untuk diskon di header nota maupun di `nota_isi`. | Menyimpan histori transaksi dengan presisi penuh sesuai permintaan; mempermudah perhitungan di laporan. |
 
 ## Keputusan keuangan, peran, dan konvensi skema (sesi 2026-09-30)
 
 | Kode | Topik | Keputusan | Alasan/catatan |
 |---|---|---|---|
-| K-96 | Modul admin keuangan | Modul pengeluaran khusus/admin keuangan **ditunda sebagai fitur tambahan**. Saat ini tetap menggunakan tabel dan kolom yang sudah ada (`pengeluaran` pada `laporan_isi`). | Fokus pada migrasi dari VBA/MDE agar tidak buntu karena fitur baru yang belum urgen. |
+| K-96 (lihat A–H) | Modul admin keuangan | Modul pengeluaran khusus/admin keuangan **ditunda sebagai fitur tambahan**. Saat ini tetap menggunakan tabel dan kolom yang sudah ada (`pengeluaran` pada `laporan_isi`). | Fokus pada migrasi dari VBA/MDE agar tidak buntu karena fitur baru yang belum urgen. |
 | K-97 | Sistem Role (Otorisasi) | Menggunakan tabel `role` dan `user_role` (many-to-many), mengikuti konvensi nama tabel singular pada `K-98`. **Satu user dapat memiliki lebih dari satu peran sekaligus** (contoh: user Rosa dicentang sebagai CS dan juga Desainer). **Mekanisme pelaksanaannya ditetapkan pada `K-99`: menggunakan CodeIgniter Shield; sifat many-to-many dan peran ganda tetap berlaku.** | Mengakomodasi praktik lapangan di mana staf memiliki peran ganda atau shift bergilir. |
 | K-98 | Konvensi Skema (Timestamps & Delete) | Disederhanakan menjadi **Hard Delete** (tanpa kolom `deleted_at`), namun tetap wajib menggunakan `created_at` dan `updated_at`. Penamaan tabel menggunakan bentuk tunggal (singular) bahasa Indonesia (contoh: `user`, `nota`, `bahan`). | Menghindari kompleksitas query akibat soft delete jika belum terlalu dibutuhkan, namun tetap menjaga jejak waktu (timestamp). |
 | K-99 | Autentikasi & role memakai CodeIgniter Shield | Login, akun, dan otorisasi memakai **CodeIgniter Shield** (`codeigniter4/shield` ^1.4, sudah terpasang pada `composer.json`). Role memakai fitur *group* Shield: daftar role didefinisikan di `app/Config/AuthGroups.php`, relasi user↔role many-to-many lewat tabel `auth_groups_users` (memenuhi `K-97`: satu user dapat memiliki lebih dari satu role), dan matriks role-aksi didefinisikan sebagai *permission* pada `$permissions`/`$matrix` lalu diberlakukan lewat filter Shield (`session`, `group`, `permission`). Nama role mengikuti peran pada `K-42` (CS, desainer, kepala produksi, admin keuangan, operator, dst.) dan ditetapkan saat implementasi. Tabel bawaan Shield (`users`, `identities`, `logins`, `auth_groups_users`, `auth_permissions_users`, dll.) **dikecualikan dari konvensi penamaan singular `K-98`** dan memakai skema bawaan Shield apa adanya (termasuk kolom `deleted_at` pada `users`). | Tidak membangun sistem login dan otorisasi dari nol: Shield sudah menyediakan login, sesi, hashing password, dan kontrol per role yang matang; proyek cukup menyesuaikan group/permission sesuai alur bisnis. |

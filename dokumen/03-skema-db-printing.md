@@ -1,10 +1,10 @@
 # Skema Database: Printing (`dp_*`)
 
-> **Status: skema aktif.** Basis: migration `digital-printing`
+> **Status: baseline terdokumentasi, belum skema target pasca Audit A–H.** Basis: migration `digital-printing`
 > `000001`–`000006` + `000010` (trigger). Pada Portal MA, tabel printing memakai
 > prefix `dp_`; tabel bersama (konsumen, supplier, mitra, mesin) tanpa prefix +
 > kolom `divisi`; tabel bawaan CORE (`users`, `user_profil`, `log_email`) tidak
-> dibuat ulang. Acuan keputusan: `05-keputusan-terkonfirmasi.md` (arsip).
+> dibuat ulang. Acuan keputusan: [05-keputusan-terkonfirmasi.md](./05-keputusan-terkonfirmasi.md) (aturan bisnis aktif).
 
 ## 1. Tabel bersama (referensi printing)
 
@@ -92,3 +92,20 @@ Trigger menjaga perilaku database (ringan & statis): `dp_nota`, `dp_nota_isi`,
   bukan migration proyek.
 - Seluruh FK `ON DELETE RESTRICT` untuk data riwayat; `CASCADE` hanya untuk
   turunan murni (pivot, harga bertingkat).
+
+## 9. Gap kebutuhan pasca Audit A–H (usulan; belum DDL)
+
+| Objek | Review teknis |
+|---|---|
+| Master | Pertahankan shared/master; periksa status aktif, rumus, ukuran, HPP. |
+| dp_nota | Referensi Penawaran opsional, kelebihan bayar, validasi diskon, alasan batal; tanpa Draft. |
+| dp_nota_isi | Tema, qty integer, promo, target, finishing custom, HPP snapshot, status barang/qty. |
+| dp_nota_bayar | Tanggal, shift, bukti, urutan/status bila perlu, refund minimal. |
+| dp_penawaran/isi | Usulan baru, konversi tervalidasi. |
+| dp_pengambilan/isi | Usulan riwayat bersama manual/SPB. |
+| dp_laporan | Tanggal+shift unik (mengganti tanggal saja), QRIS terpisah, serah terima, selisih, kunci. |
+| dp_laporan_isi | Metode dan status snapshot kolom terpisah, keterangan Bayar ke-n; pertahankan qty/satuan/harga/pemasukan/pengeluaran/keterangan; usulan nota_bayar_id nullable/unik transaksi baru. |
+| dp_laporan_log | Pembukaan ulang laporan. |
+| dp_cetak/isi dan stok | Pertahankan konsep, verifikasi relasi; implementasi lengkap lanjutan. |
+
+Nama dan tipe kolom fisik belum ditetapkan. Jangan menghapus kolom legacy atau menganggap perubahan sudah diterapkan. Audit migration dan trigger aktual lebih dahulu.
