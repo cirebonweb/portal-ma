@@ -2,8 +2,9 @@
 
 - **Tahap pekerjaan:** 9A — fondasi vendor, migration bisnis, trigger, seed, dan validasi awal.
 - **Tanggal pembaruan:** 30 November 2026.
-- **Status:** Selesai diuji awal; siap direview sebelum Tahap 9B.
+- **Status:** Koreksi review GPT Chat telah diimplementasikan dan diuji; menunggu evaluasi sebelum Tahap 9B.
 - **Commit implementasi:** `5ab09c5203d444b3b31fe7c9627d5757772344e7` — `feat(9a): tambah migration bisnis dan trigger printing`.
+- **Commit koreksi baseline:** `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` — `fix(9a): koreksi refund dan anchor legacy pada baseline`.
 
 ## 1. Tujuan pekerjaan
 
@@ -27,7 +28,7 @@ Migration Digital Printing dan trigger SQL lama digunakan sebagai referensi impl
 
 ### 3.1 Migration
 
-Ditambahkan sembilan migration App:
+Baseline Tahap 9A memuat sembilan migration App; koreksi development diterapkan langsung pada migration utama:
 
 1. `2026-11-30-140001_CreateSharedMaster.php`
 2. `2026-11-30-140002_CreatePrintingMaster.php`
@@ -70,7 +71,7 @@ Dua aset SQL ditambahkan dan dijalankan oleh migration trigger:
 - `sql/trg_dp_nota_saldo.sql`
 - `sql/trg_dp_laporan_agregat.sql`
 
-Jumlah trigger terpasang: **14**.
+Jumlah trigger terpasang: **16**.
 
 Ruang lingkup trigger:
 
@@ -89,7 +90,6 @@ Trigger stok dan produksi sengaja belum dibuat. Perhitungan tersebut menunggu at
 
 | Jenis | File |
 |---|---|
-| Konfigurasi Git | `.gitignore` |
 | Migration | `app/Database/Migrations/2026-11-30-140001_CreateSharedMaster.php` sampai `2026-11-30-140009_CreatePrintingTriggers.php` |
 | Trigger SQL | `sql/trg_dp_nota_saldo.sql` |
 | Trigger SQL | `sql/trg_dp_laporan_agregat.sql` |
@@ -108,12 +108,12 @@ Setelah migration Tahap 9A:
 | Total tabel termasuk vendor dan `migrations` | 56 |
 | Foreign key | 87 |
 | Index | 215 |
-| Trigger | 14 |
+| Trigger | 16 |
 | Tabel `adm_*` | 0 |
 
 ### Database pengujian `portal_ma_test`
 
-Database uji dibuat ulang dari nol untuk pengujian migration. Kondisi akhir setelah fresh re-migrate dan seed user: 9 migration App tercatat, 44 tabel aplikasi, 14 trigger, serta 2 user seed.
+Database uji development dibuat ulang dari nol; baseline menggunakan 9 migration App, 44 tabel aplikasi, dan 16 trigger. Hasil pengujian ulang baseline utama dicatat pada bagian 12.
 
 ## 6. Perubahan CORE
 
@@ -131,19 +131,18 @@ CORE digunakan sebagaimana tersedia:
 | Pengujian | Metode | Hasil aktual |
 |---|---|---|
 | Lint migration | `php -l` pada 9 migration | Semua lolos tanpa syntax error. |
-| Fresh migration | `php spark migrate --all` pada `portal_ma_test` kosong | Lulus; seluruh migration vendor dan 9 migration App berjalan. |
+| Fresh migration | `php spark migrate --all` pada database kosong | Lulus pada `portal_ma_test` dan `portal_ma`; 9 migration App. |
 | Idempotensi migration | Menjalankan `php spark migrate --all` kembali | Lulus; tidak ada migration tambahan. |
 | Rollback | Rollback batch hasil fresh install | Lulus; semua migration dibalik dan hanya tabel `migrations` tersisa. |
-| Fresh re-migrate | Migration ulang setelah rollback | Lulus; 9 migration App dan 14 trigger kembali terpasang. |
-| Metadata database | Query `information_schema` | 44 tabel aplikasi, 87 FK, 215 index, 14 trigger, 0 `adm_*`. |
+| Fresh re-migrate | Migration ulang setelah rollback | Lulus pada `portal_ma_test`; 9 migration App dan 16 trigger. |
+| Metadata database | Query `information_schema` | 44 tabel aplikasi, 87 FK, 215 index, 16 trigger, 0 `adm_*`. |
 | SettingsSeeder | Hanya ketika `settings` database uji kosong | Lulus; 30 setting dibuat. |
 | UserSeeder | Sekali pada `users` database uji kosong | Lulus; 2 user, 2 identity email, 2 group row, 2 profil. |
 | Hash Shield | `password_verify` terhadap `auth_identities.secret2` | Lulus untuk user admin seed. |
 | Login | GET `/login`, POST kredensial seed | GET 200; POST 303 ke base URL. |
 | Session/dashboard | GET `/` memakai cookie login | Lulus; HTTP 200 dan Dashboard termuat. |
 | Logout | GET `/logout` memakai cookie login | Lulus; HTTP 302 ke login. |
-| Fixture trigger nota | Nota 1.000, bayar 600, refund 100 | `bayar=500`, `sisa=500`, `kelebihan_bayar=0`. |
-| Fixture trigger laporan | Pemasukan 300, refund 100, setor aktual 250 | `pendapatan=200`, `nominal_setor_otomatis=300`, `selisih_setor=-50`. |
+| Fixture refund bisnis | Total awal 300.000, DP 250.000, edit total 200.000, refund 50.000 | Menggantikan fixture awal yang tidak valid secara bisnis; expected/actual bagian 12. |
 
 ## 8. Kendala dan penyelesaian
 
@@ -183,8 +182,115 @@ Server smoke test berjalan di port 8091 sementara base URL aplikasi mengarah ke 
 
 | Commit | Keterangan |
 |---|---|
-| `5ab09c5203d444b3b31fe7c9627d5757772344e7` | Implementasi 9 migration, 44 tabel aplikasi, dua aset trigger, serta pembaruan `.gitignore`. |
+| `5ab09c5203d444b3b31fe7c9627d5757772344e7` | Implementasi awal 9 migration, 44 tabel aplikasi, dua aset trigger, serta pembaruan `.gitignore`. |
+| `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` | Koreksi trigger refund dan anchor legacy langsung pada baseline development; tanpa migration Alter/refresh tambahan. |
 
-## 12. Status pekerjaan
+## 12. Koreksi review GPT Chat — 30 November 2026
 
-**Selesai diuji awal.** Baseline database dan trigger Tahap 9A telah dibangun, diuji fresh-install/rollback, diverifikasi metadata constraint, dismoke-test dengan seed CORE dan autentikasi session, lalu siap untuk review sebelum Tahap 9B.
+### 12.1 Perubahan aktual
+
+Review menemukan dua kekurangan trigger awal: refund laporan belum mengurangi saldo metode pembayaran/net setor, dan nominal snapshot legacy belum dilindungi dari rekalkulasi penuh. Koreksi yang diterapkan:
+
+- `dp_nota.legacy_bayar` ditambahkan sebagai anchor **net pembayaran historis** untuk nota `is_legacy=1`.
+- Trigger saldo nota hanya menjumlahkan pembayaran baru `dp_nota_bayar.is_legacy=0`, lalu menambahkannya ke `legacy_bayar` untuk nota legacy. Refund tetap dihitung sebagai delta terpisah.
+- Trigger `BEFORE UPDATE dp_nota` menghitung ulang `bayar`, `sisa`, dan `kelebihan_bayar`; perubahan `total` nota karena edit sah langsung memutakhirkan saldo tanpa menunggu transaksi pembayaran/refund berikutnya.
+- Agregat laporan menggunakan subquery pembayaran/laporan dan refund yang terpisah, sehingga tidak ada fan-out. `pemasukan` tetap bruto; `pendapatan` dikurangi refund; `tunai`, `transfer`, dan `qris` dikurangi refund berdasarkan `metode_refund` aktual.
+- `nominal_setor_otomatis` mengikuti tunai bersih dan `selisih_setor` memakai signed arithmetic.
+- Refund `laporan_id=NULL` tidak menyentuh laporan setoran sebelumnya. Update refund menyegarkan laporan lama dan baru bila `laporan_id` berubah.
+- Sesuai arahan pengguna, koreksi berada langsung pada migration utama `140003` (anchor signed `NOT NULL DEFAULT 0`) dan aset trigger yang dipasang `140009`. Migration tambahan `140010`–`140012` dibatalkan. Database development di-rollback/drop lalu dibuat ulang; tidak ada jalur upgrade `ALTER TABLE` pada koreksi ini. Migration Alter baru dipersiapkan jika database berisi data yang harus dipertahankan, misalnya hasil import MDE.
+
+### 12.2 Kontrak teknis importer legacy
+
+Importer MDE belum dibuat pada Tahap 9A. Kontrak yang harus dipatuhi importer kelak:
+
+1. Jalankan setiap batch import dalam transaksi database dan set `@portal_ma_import_legacy = 1` pada koneksi import.
+2. Importer menulis snapshot historis `dp_nota.bayar`, `sisa`, `kelebihan_bayar`, `legacy_bayar`, dan `is_legacy=1` secara eksplisit; tidak membuat pembayaran historis sintetis untuk menutup saldo.
+3. Reset `@portal_ma_import_legacy = 0` sebelum commit/akhir koneksi.
+4. Setelah import, transaksi baru harus memakai `dp_nota_bayar.is_legacy=0`; trigger menambahkan delta itu ke `legacy_bayar` tanpa mengubah anchor historis.
+5. Importer tidak boleh membuat refund modern dengan `laporan_id` untuk merevisi laporan CS yang sudah setor. Refund setelah setor memakai `laporan_id=NULL` sesuai keputusan bisnis.
+6. `legacy_bayar` adalah net historis pada cutover, bukan hasil penjumlahan ulang slot pembayaran MDE. Baris pembayaran historis yang turut diimpor diberi `is_legacy=1` agar tidak dihitung dua kali. Refund historis yang sudah tercermin dalam anchor tidak boleh diimpor sebagai delta refund modern tanpa rekonsiliasi terlebih dahulu.
+7. Guard berlaku pada koneksi khusus importer, bukan hak akses pengguna aplikasi. Selalu reset guard dalam `finally`, termasuk saat rollback/error dan sebelum koneksi dikembalikan ke pool. Selama import, snapshot header laporan dipertahankan; sebelum rekalkulasi laporan legacy di luar guard, selisih header-detail dan metode yang belum terpetakan wajib direkonsiliasi. Rekalkulasi di luar guard tidak menjamin snapshot header legacy tetap identik bila detail belum lengkap.
+
+### 12.3 Pembagian tanggung jawab backend dan trigger
+
+| Komponen | Tanggung jawab |
+|---|---|
+| Backend | Harga, HPP, diskon, status nota, edit sah, otorisasi, lock laporan, dan validasi transaksi bisnis. |
+| Trigger saldo nota | Rekonsiliasi saldo pembayaran/refund delta dan dampak perubahan total nota. |
+| Trigger laporan | Agregat bruto pembayaran/laporan, refund per metode, pendapatan, tunai bersih, setor otomatis, dan selisih setor. |
+| Importer MDE mendatang | Menulis snapshot legacy dan mengaktifkan guard session; bukan menebak ulang transaksi historis. |
+
+### 12.4 Fixture pengujian koreksi
+
+| Fixture | Expected result | Actual result |
+|---|---|---|
+| Pembayaran insert 250.000 pada total 300.000 | bayar 250.000, sisa 50.000 | Sesuai. |
+| Update pembayaran 240.000 | bayar 240.000, sisa 60.000 | Sesuai. |
+| Edit total 300.000 → 200.000 | bayar 250.000, sisa 0, kelebihan 50.000 | Sesuai. |
+| Refund sebelum setor 50.000 | bayar 200.000, sisa 0, kelebihan 0 | Sesuai. |
+| Laporan sebelum setor: bruto tunai 300.000, refund tunai 50.000 | pendapatan/tunai/setor otomatis 250.000 | Sesuai. |
+| Refund setelah setor dengan `laporan_id=NULL` | laporan lama tidak berubah | Sesuai; saldo laporan tetap 250.000. |
+| Tunai bruto 300.000, refund tunai 100.000, setor aktual 250.000 | tunai/setor otomatis 200.000, selisih +50.000 | Sesuai. |
+| Setor aktual 200.000 dan 150.000 | selisih 0 dan -50.000 | Sesuai. |
+| Refund beda metode: bruto transfer 120.000 + QRIS 80.000; refund QRIS 20.000 + transfer 30.000 | transfer 90.000, QRIS 60.000, pendapatan 150.000 | Sesuai. |
+| Update refund pindah laporan | laporan lama pulih, laporan baru menerima dampak | Sesuai: lama transfer 90.000/QRIS 80.000; baru QRIS -20.000. |
+| Delete refund | laporan tujuan kembali ke nilai sebelum refund | Sesuai. |
+| Delete pembayaran | bayar 0, sisa kembali ke total | Sesuai: 0/100.000. |
+| Import snapshot legacy 250.000 pada total 300.000 | snapshot tetap 250.000/50.000 | Sesuai sebelum dan sesudah rekonsiliasi. |
+| Pembayaran baru 25.000 pada nota legacy | bayar 275.000, anchor 250.000, sisa 25.000 | Sesuai. |
+| Update baris bayar dari legacy ke aktif | saldo menangkap delta aktif | Sesuai: 0/100.000 → 50.000/50.000. |
+| Insert/update/delete refund lintas laporan | laporan lama/baru direkalkulasi | Sesuai: 40.000 → lama 50.000, baru 30.000 → baru 50.000. |
+
+### 12.5 Struktur baseline yang dicatat
+
+- `dp_cetak` belum memiliki relasi mitra atau jalur produksi.
+- `dp_pengambilan_isi` menggunakan primary key komposit dan tidak memiliki timestamp.
+- Dimensi `lebar`/`panjang` memakai `DECIMAL(5,2)`.
+
+Ketiga hal tersebut dicatat sebagai perbedaan baseline terhadap data dictionary; tidak diubah dalam koreksi ini karena belum ada kebutuhan material yang disetujui dan audit produksi tidak diperluas.
+
+### 12.6 Pengujian ulang baseline development sembilan migration
+
+Arahan pengguna diterapkan dengan membatalkan migration tambahan `140010`–`140012`, bukan menjalankan Alter pada database development. Kolom `legacy_bayar` didefinisikan langsung dalam `140003`; pemasangan 16 trigger tetap dilakukan oleh `140009`.
+
+Fixture ulang memakai assertion angka expected/actual dan transaksi yang di-rollback sehingga tidak meninggalkan data pengujian. Skenario refund valid dijalankan untuk metode 0 Tunai, 1 Transfer, 2 QRIS, masing-masing sebelum dan setelah setor:
+
+| Pemeriksaan | Expected result | Actual result |
+|---|---|---|
+| DP setiap metode, total awal 300.000 | bayar 250.000; sisa 50.000; kelebihan 0 | 250.000 / 50.000 / 0, ketiga metode dan kedua kondisi setor. |
+| Update DP menjadi 240.000 | bayar 240.000; sisa 60.000 | 240.000 / 60.000. |
+| DP dipulihkan 250.000 lalu total diedit sah 200.000 | bayar 250.000; sisa 0; kelebihan 50.000 | 250.000 / 0 / 50.000. |
+| Refund aktual 50.000 setiap metode | bayar 200.000; sisa 0; kelebihan 0 | 200.000 / 0 / 0. |
+| Sebelum setor, bruto 250.000 | pendapatan dan metode net 200.000; setor otomatis tunai saja | 200.000; setor otomatis Tunai 200.000, Transfer/QRIS 0. |
+| Setelah setor, laporan dikunci, refund `laporan_id=NULL` | laporan lama tetap bruto/net 250.000 | 250.000; tidak mengubah laporan lama pada ketiga metode. |
+| Delete refund, uji mekanisme DB | bayar kembali 250.000; kelebihan 50.000 | 250.000 / 50.000; izin koreksi tetap tanggung jawab backend. |
+| Bruto tunai 300.000, refund 100.000 | net/setor otomatis 200.000 | 200.000. |
+| Aktual setor 250.000 / 200.000 / 150.000 | selisih +50.000 / 0 / -50.000 | +50.000 / 0 / -50.000. |
+| Pembayaran tunai, metode refund diubah ke QRIS | tunai 300.000; QRIS -100.000; pendapatan 200.000 | 300.000 / -100.000 / 200.000. |
+| Update refund ke laporan baru, nominal 50.000 | laporan lama pulih pendapatan 300.000/QRIS 0; baru -50.000/-50.000 | Sesuai kedua laporan. |
+| Delete refund laporan baru | pendapatan/QRIS 0/0 | 0/0. |
+| UPDATE/DELETE isi laporan | pemasukan 200.000 lalu 0 | 200.000 lalu 0. |
+| DELETE pembayaran 300.000 setelah total 200.000 | bayar 0; sisa 200.000 | 0 / 200.000. |
+| Import header legacy dengan detail belum identik, guard aktif | pemasukan 123.456; pengeluaran 456; pendapatan 123.000; tunai 120.000 tidak ditimpa | 123.456 / 456 / 123.000 / 120.000. |
+| Rekonsiliasi nota legacy + baris bayar historis | anchor/bayar 250.000; sisa 50.000; tidak ganda | 250.000 / 250.000 / 50.000. |
+| INSERT/UPDATE/DELETE pembayaran baru legacy | bayar/sisa 275.000/25.000 → 300.000/0 → 250.000/50.000 | Sesuai; anchor tetap 250.000. |
+
+Hasil aktual pengujian ulang baseline utama:
+
+| Pemeriksaan | Expected result | Actual result |
+|---|---|---|
+| Fresh install kedua database development | 9 migration App; 44 tabel aplikasi (56 total); 16 trigger; 0 `adm_*` | Sesuai pada `portal_ma_test` dan `portal_ma`. |
+| Rollback penuh `portal_ma_test` | hanya `migrations`; 0 trigger | 1 tabel tersisa; 0 trigger. |
+| Re-migrate dan rerun | 9 migration; 16 trigger; rerun tidak menambah migration | Sesuai. |
+| Definisi trigger lintas database | nama, event, timing, dan body sama | Seluruh 16 trigger identik; query pembanding tidak mengembalikan perbedaan. |
+| `legacy_bayar` pada fresh schema | signed INT, NOT NULL, default 0 | `int(11)`, Null NO, default 0 pada kedua database. |
+| Fixture dengan assertion numerik | seluruh expected sama dengan actual | 51/51 lulus per database; 102/102 total. |
+| Kebersihan setelah fixture | data uji tidak tersimpan | Transaksi fixture di-rollback; jumlah `dp_nota` 0 pada kedua database. |
+| Seed ulang database kosong | 30 settings dan 2 akun | 30 settings dan 2 akun pada masing-masing database. |
+| Konfigurasi setelah pengujian | `.env` dipulihkan ke `portal_ma` | Dipulihkan byte-for-byte; target kembali `portal_ma`. |
+
+MySQL XAMPP sempat tidak berjalan (koneksi 10061); pemeriksaan menghentikan operasi sebelum DROP. Server lokal kemudian dijalankan dengan konfigurasi XAMPP yang tersedia, target diverifikasi, dan rebuild berhasil. Perintah inspeksi `spark db:table --show` mengembalikan exit code 1 walaupun menampilkan tabel; validasi target menggunakan `SELECT DATABASE()` dan exit code seluruh migration/seed diperiksa secara ketat. Source CORE dan database MDE tidak diubah. Smoke test autentikasi pada bagian 7 merupakan hasil tahap awal, bukan pengujian HTTP ulang pada rebuild terakhir.
+
+## 13. Status pekerjaan
+
+**Koreksi review selesai diuji; menunggu evaluasi GPT Chat.** Tahap 9B tidak dimulai sampai koreksi agregat refund, perlindungan legacy, kontrak backend-trigger, dan hasil fixture ini dinyatakan diterima.

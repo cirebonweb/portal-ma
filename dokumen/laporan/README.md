@@ -4,7 +4,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 
 | Tahap | Laporan | Status | Tanggal pembaruan | Commit implementasi | Pekerjaan berikutnya |
 |---|---|---|---|---|---|
-| 9A | [Fondasi vendor dan migration](09A-fondasi-dan-migration.md) | Selesai diuji awal | 30 November 2026 | `5ab09c5203d444b3b31fe7c9627d5757772344e7` | Review hasil Tahap 9A sebelum memulai Tahap 9B hak akses dan navigasi. |
+| 9A | [Fondasi vendor dan migration](09A-fondasi-dan-migration.md) | Koreksi baseline 9 migration diuji; menunggu evaluasi | 30 November 2026 | `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` | Evaluasi koreksi refund/legacy; rebuild kedua database dan 102 assertion lulus. Tahap 9B belum dimulai. |
 
 ## Ketentuan pembaruan
 
