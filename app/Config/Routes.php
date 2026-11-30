@@ -39,3 +39,14 @@ $crb->dropdown()->routes($routes, ['filter' => 'crbAkses:dropdown']);
 // Auth: login & magic link ditangani core, sisanya Shield.
 service('auth')->routes($routes, ['except' => ['magic-link', 'register']]);
 $crb->auth()->routes($routes);
+
+// Gate sementara 9C tidak memberikan izin H dan selalu menolak production.
+$routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter' => ['session', 'printingDevelopment']], static function ($routes) {
+    $routes->get('konsumen', 'Konsumen::index');
+    foreach (['konsumen' => 'Konsumen', 'konsumen-tipe' => 'KonsumenTipe'] as $path => $controller) {
+        foreach (['tabel', 'get-id' => 'getId', 'simpan', 'hapus'] as $key => $method) {
+            $routes->post($path . '/' . (is_string($key) ? $key : $method), $controller . '::' . $method);
+        }
+        $routes->get($path . '/dropdown', $controller . '::dropdown');
+    }
+});

@@ -1,7 +1,7 @@
 # Rencana Tahap 9C — Master Minimum dan Ekosistem Nota Printing
 
 - Tanggal: 30 November 2026.
-- Status: **rencana diterima; Paket 0 diimplementasikan dan diuji; P1-a–P1-d belum diimplementasikan**.
+- Status: **Paket 0 diterima; P1-a selesai diuji; P1-b–P1-d dalam antrian implementasi**.
 - Acuan remote: `3f9e664538a80d99ba0a35c7b6719028811f16b8`, disinkronkan fast-forward dari `origin/main` setelah memeriksa working tree.
 - 9A diterima dan ditutup; fondasi teknis 9B diterima. Tidak mengulang audit database/9B atau menetapkan matriks wewenang baru. Finalisasi jabatan dan H01–H20 menunggu meeting manajemen.
 - Bagian 1–10 mencatat rencana dan bukti sesi perencanaan (historis). Hasil implementasi aktual dipisahkan pada bagian 11; status lama di bagian rencana bukan status implementasi terbaru.
@@ -218,3 +218,16 @@ Commit paket pengaman: `5106013c5dae0d58c5bba23e386008558c52dd1c` — `feat: sec
 ## 12. Catatan revisi konsep hak akses (30 November 2026)
 
 Keputusan terbaru pada [05](../05-keputusan-terkonfirmasi.md) mengarahkan multi-group dan penyederhanaan wewenang per group; pembahasan materi meeting ditunda hingga konsep matang. Rencana/hasil Paket 0 di atas tetap merekam baseline single-group yang benar-benar diimplementasikan dan diuji. Revisi dokumentasi ini tidak mengubah gate akun uji, source, hasil uji, pilihan group, matriks H atau prioritas pekerjaan master/nota. Evaluasi perubahan SingleGroup, User List/Select2, PrintingAccess, PrintingDevelopmentAccess dan test terkait diperlukan sebelum implementasi multi-group disetujui. Jangan mengaktifkan permission atau akses production baru berdasarkan diskusi ini.
+
+## 13. Hasil implementasi master minimum
+
+### P1-a — Tipe Konsumen dan Konsumen
+
+- Sinkronisasi read-only remote lalu fast-forward commit dokumentasi `8207d839c5efa37715504c6cd0d3cf50232cfe94`; konsep multi-group tidak diimplementasikan dalam pekerjaan master.
+- CRUD memakai **CrudTrait dan TabelLibrari CORE**, dua controller/model khusus domain, satu halaman induk konsumen+tipe. Select2 tipe konsumen, filter tipe, DataTables server-side, form create/edit/delete serta dropdown tersedia di `printing/konsumen` dan `printing/konsumen-tipe`. Seluruh route melewati session + gate Paket 0; navigasi development hanya tampil untuk akun allowlist. Tidak menyalin framework CRUD referensi atau mengubah vendor.
+- Tipe wajib, tidak hardcode ID; unique nama/validasi panjang sesuai migration, FK tipe, email/kontak, allowlist field (bukan user_id dari klien). Scope konsumen Umum/Printing diterapkan pada list/dropdown/get-id/update/delete; Advertising ditolak termasuk direct ID. FK RESTRICT melindungi konsumen yang sudah dipakai nota dan tipe yang sudah dipakai konsumen. Tidak menambah status/soft delete/kolom/tabel; snapshot transaksi tidak disentuh.
+- MDE `db_umum.mde` dibaca **langsung Mode=Read** melalui ACE: agregat kategori Retail/Corporate dan tiga sampel katalog tanpa identitas pelanggan; SHA256 sebelum/sesudah sama. Seeder development reusable memakai kategori tersebut dan identitas anonim `DEV Sampel Retail/Corporate`, domain `example.test`, tanpa nomor telepon/alamat pelanggan asli. Tidak ada raw export pribadi baru yang di-commit. Ini bukan migrasi historis. Sampel katalog dan tarif menyusul P1-c/d.
+- Seeder menolak selain environment development/testing dan nama target `portal_ma`/`portal_ma_test`; tidak mengubah akun/allowlist. Pengujian seed dua kali pada `portal_ma_test` memastikan idempoten, di-rollback setelah pengujian. Tidak rebuild/drop database pada paket ini.
+- Validasi aktual: **21 test/1.171 assertion PHPUnit lulus; 215 assertion HTTP lulus** termasuk regresi CORE/Paket 0 dan CRUD P1-a. Browser Edge: create tipe, Select2 tipe, create/edit konsumen, pencarian DataTables lulus. Uji HTTP mencakup valid/invalid/unique/FK, proteksi nota, scope direct ID, payload mass assignment, XSS escaping tabel, token CSRF kosong, verb GET mutasi, anonim dan akun nonallowlist.
+- File pada root `D:\Data Aplikasi\Codeigniter\portal-ma\`: `app/Models/{Konsumen,KonsumenTipe}Model.php`, `app/Controllers/Printing/{Konsumen,KonsumenTipe}.php`, `app/Views/printing/konsumen.php`, `public/js/printing/konsumen.js`, `app/Config/Routes.php`, `app/Views/layout/sidebar_menu.php`, `app/Database/Seeds/PrintingMasterDevelopmentSeeder.php`, `tests/http/{security.php,master-consumer.php,consumer-browser.cjs}`, `tests/integration/master-seeder.php`, laporan dan indeks.
+- Commit kelompok: `feat(9c): implement consumer masters with scoped CORE CRUD`. SHA/status push akan direkam setelah commit dibuat; P1-b/c/d belum selesai, 9D tidak dimulai.

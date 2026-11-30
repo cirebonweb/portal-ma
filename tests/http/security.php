@@ -172,7 +172,12 @@ try {
         try {
             $browser = proc_open(['node', "$root/tests/http/core-browser.cjs"], [STDIN, STDOUT, STDERR], $browserPipes, $root, $browserEnvironment);
             check(is_resource($browser) && proc_close($browser) === 0, 'browser CORE/Select2/CSRF');
+            $browserEnvironment['PORTAL_BROWSER_EMAIL'] = $accounts['developer'][1];
+            $browser = proc_open(['node', "$root/tests/http/consumer-browser.cjs"], [STDIN, STDOUT, STDERR], $browserPipes, $root, $browserEnvironment);
+            check(is_resource($browser) && proc_close($browser) === 0, 'browser P1-a/Select2/CSRF');
         } finally {
+            $pdo->prepare('DELETE FROM konsumen WHERE nama=?')->execute([$name]);
+            $pdo->prepare('DELETE FROM konsumen_tipe WHERE nama=?')->execute([$name]);
             $created = $pdo->prepare('SELECT id FROM users WHERE username=?');
             $created->execute([$name]);
             $newId = $created->fetchColumn();
@@ -180,6 +185,7 @@ try {
             if (is_file($browserResult)) { unlink($browserResult); }
         }
     }
+    require __DIR__ . '/master-consumer.php';
     foreach ($sessions as $group => $cookie) {
         [$status, $headers, $body] = request($cookie, '/');
         check($status === 200 && str_contains($headers, 'no-store') && str_contains($body, explode('@', $accounts[$group][1])[0]), "$group isolated private response");

@@ -1,0 +1,43 @@
+const {chromium} = require(process.env.PORTAL_BROWSER_MODULE);
+(async () => {
+    const browser = await chromium.launch({executablePath: process.env.PORTAL_BROWSER_EXECUTABLE, headless: true});
+    try {
+        const page = await browser.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'login');
+        await page.locator('[name=email]').fill(process.env.PORTAL_BROWSER_EMAIL);
+        await page.locator('[name=password]').fill(process.env.PORTAL_BROWSER_PASSWORD);
+        await Promise.all([page.waitForURL(process.env.PORTAL_HTTP_BASE), page.locator('button[type=submit]').click()]);
+        await page.goto(process.env.PORTAL_HTTP_BASE + 'printing/konsumen');
+        await page.locator('#addTipe').click();
+        const name = process.env.PORTAL_BROWSER_NEW_NAME;
+        await page.locator('#formTipe [name=nama]').fill(name);
+        const created = page.waitForResponse(r => r.url().endsWith('/konsumen-tipe/simpan'));
+        await page.locator('#formTipe [type=submit]').click();
+        const tipe = await (await created).json();
+        if (!tipe.success) throw new Error(JSON.stringify(tipe));
+        await page.locator('#modalTipe').waitFor({state: 'hidden'});
+        await page.locator('#addKonsumen').click();
+        await page.locator('#modalKonsumen.show').waitFor();
+        await page.locator('#modalKonsumen .select2-selection').click();
+        await page.locator('.select2-search__field').fill(name);
+        await page.locator('.select2-results__option').filter({hasText: name}).click();
+        await page.locator('#formKonsumen [name=nama]').fill(name);
+        const saved = page.waitForResponse(r => r.url().endsWith('/konsumen/simpan'));
+        await page.locator('#formKonsumen [type=submit]').click();
+        const konsumen = await (await saved).json();
+        if (!konsumen.success) throw new Error(JSON.stringify(konsumen));
+        await page.locator('#modalKonsumen').waitFor({state: 'hidden'});
+        await page.locator('#tabelKonsumen_filter input').fill(name);
+        await page.locator('#tabelKonsumen tbody tr').filter({hasText: name}).waitFor();
+        await page.locator('#tabelKonsumen [data-edit="' + konsumen.data.id + '"]').click();
+        await page.locator('#modalKonsumen.show').waitFor();
+        await page.locator('#formKonsumen [name=perusahaan]').fill('Perusahaan Fixture Browser');
+        const updated = page.waitForResponse(r => r.url().endsWith('/konsumen/simpan'));
+        await page.locator('#formKonsumen [type=submit]').click();
+        if (!(await (await updated).json()).success) throw new Error('Update failed');
+        if (errors.length) throw new Error(errors.join('\n'));
+        console.log('SUCCESS P1-a browser: integrated type/customer, Select2, DataTables, create/edit CSRF');
+    } finally { await browser.close(); }
+})().catch(error => {console.error(error); process.exitCode = 1;});

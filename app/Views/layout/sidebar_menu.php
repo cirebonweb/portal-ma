@@ -57,3 +57,8 @@ $renderMenu = static function (array $items) use (&$renderMenu, $menuPath, $curr
 };
 
 $renderMenu($menus);
+?>
+<?php if ((new \App\Libraries\PrintingDevelopmentAccess())->allows(auth()->user())): ?>
+<li class="nav-header">MASTER PRINTING — DEVELOPMENT</li>
+<li class="nav-item"><a class="nav-link" href="<?= site_url('printing/konsumen') ?>"><i class="nav-icon bi bi-people"></i><p>Konsumen &amp; Tipe</p></a></li>
+<?php endif ?>
