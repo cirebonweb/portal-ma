@@ -9,7 +9,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9C | [Master minimum dan ekosistem nota](09C-master-data.md) | **Ditutup; Paket 0 dan P1-a–P1-d diterima teknis** | 30 November 2026 | Baseline disetujui `cecd8e8`; P1-a `4403340`, P1-b `c3694ff`, P1-c `88bf1f2`, P1-d `7756ba0` — push berhasil | Lanjut 9D sesuai persetujuan pemilik; hasil 9C 21 test/1.171 assertion + 495 HTTP. |
 | 9D | [Nota penjualan](09D-nota-penjualan.md) | **Ditutup teknis; R9D-01–03 lulus** | 2 Desember 2026 (WIB) | Kalkulasi `111242a`, integrasi/UI `cdd4b74`, penutup `486c2a8` — push berhasil | 29 test/2.041 assertion, 606 HTTP termasuk Edge, 21 integrasi nota, 17 regresi master dan suite migration. |
 | 9E | [Pembayaran](09E-pembayaran.md) | **Diterima GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Penerimaan inti `d29c022`, penutup `c32ff9d` | Snapshot nama, presisi BIGINT dan perlindungan bukti ditutup; kesiapan produksi tetap di 9I. |
-| 9F | [Laporan Harian Digital Printing](09F-laporan-harian.md) | **Selesai diuji; siap evaluasi GPT Chat** | 2 Desember 2026 (WIB) | `ea37660` | 34 tes PHPUnit, 18 verifikasi integrasi laporan, 657 verifikasi HTTP termasuk Edge. 9G belum dimulai. |
+| 9F | [Laporan Harian Digital Printing](09F-laporan-harian.md) | **Ditutup; R9F-01/02 lulus** | 2 Desember 2026 (WIB) | Inti `ea37660`; penerimaan `1ae5880` | 34 tes PHPUnit, 18 verifikasi integrasi laporan, 666 verifikasi HTTP termasuk Edge. |
 
 ## Ketentuan pembaruan
 

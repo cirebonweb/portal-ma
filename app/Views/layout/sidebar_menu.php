@@ -59,6 +59,10 @@ $renderMenu = static function (array $items) use (&$renderMenu, $menuPath, $curr
 $renderMenu($menus);
 ?>
 <?php if ((new \App\Libraries\PrintingDevelopmentAccess())->allows(auth()->user())): ?>
+<?php if (aksesModul('printing.laporan')): ?>
+<li class="nav-item"><a class="nav-link" href="<?= site_url('printing/laporan') ?>"><i class="nav-icon bi bi-calendar-check"></i><p>Laporan Harian</p></a></li>
+<li class="nav-item"><a class="nav-link" href="<?= site_url('printing/log-laporan') ?>"><i class="nav-icon bi bi-clock-history"></i><p>Riwayat Laporan</p></a></li>
+<?php endif ?>
 <?php if (aksesModul('printing.pembayaran')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/pembayaran') ?>"><i class="nav-icon bi bi-cash"></i><p>Riwayat Pembayaran</p></a></li><?php endif ?>
 <li class="nav-header">MASTER PRINTING — DEVELOPMENT</li>
 <?php if (aksesModul('printing.nota')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/nota') ?>"><i class="nav-icon bi bi-receipt"></i><p>Nota Penjualan</p></a></li><?php endif ?>

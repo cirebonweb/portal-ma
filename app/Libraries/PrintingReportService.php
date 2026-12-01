@@ -4,6 +4,7 @@ namespace App\Libraries;
 
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Shield\Entities\User;
+use App\Models\PrintingReportModel;
 
 final class PrintingReportService
 {
@@ -45,6 +46,10 @@ final class PrintingReportService
             if ($result === false) throw new \RuntimeException('Pembacaan laporan gagal.');
             $report = $result->getRowArray();
             if (!$report || !self::eligible($report, $action)) throw new \DomainException('Aksi tidak tersedia pada status atau jenis laporan ini. Muat ulang laporan.');
+            $revision = $data['revision'] ?? null;
+            if (!is_string($revision) || !hash_equals((new PrintingReportModel($this->db))->currentRevision($report), $revision)) {
+                throw new \DomainException('Isi atau siklus laporan berubah. Muat ulang laporan sebelum melanjutkan.');
+            }
             if ($action === 'terima' && (str_starts_with((string) $report['nominal_setor_otomatis'], '-') || $report['nominal_setor_aktual'] === null)) {
                 throw new \DomainException('Setoran belum valid; lakukan rekonsiliasi kas.');
             }

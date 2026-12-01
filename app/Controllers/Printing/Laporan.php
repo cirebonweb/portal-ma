@@ -55,16 +55,43 @@ class Laporan extends BaseController
 
     public function detail(int $id): string
     {
-        $report = $this->model->headers()->where('l.id', $id)->get()->getRowArray();
-        if (!$report) throw PageNotFoundException::forPageNotFound();
+        $filters = [];
+        foreach (['metode_bayar', 'status_bayar'] as $field) {
+            $value = $this->request->getGet($field);
+            try { $filters[$field] = $value === null || $value === '' ? null : PrintingNotaCalculator::integer($value, 2, $field); }
+            catch (\DomainException) { throw PageNotFoundException::forPageNotFound(); }
+        }
+        // A concurrent payment or handoff must not mix different committed revisions on one page.
+        if (!$this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ') || !$this->db->transBegin()) {
+            throw new \RuntimeException('Snapshot laporan tidak tersedia.');
+        }
+        $committed = false;
+        try {
+            $report = $this->model->headers()->where('l.id', $id)->get()->getRowArray();
+            if (!$report) throw PageNotFoundException::forPageNotFound();
+            $details = $this->model->details($id);
+            $gross = $this->model->gross($id);
+            $refunds = $this->model->refunds($id);
+            $logs = $this->model->logs($id)->orderBy('g.id', 'desc')->get()->getResultArray();
+            $revision = $this->model->revision($report, $details, $refunds, $logs[0]['id'] ?? null);
+            if (!$this->db->transStatus() || !$this->db->transCommit()) throw new \RuntimeException('Snapshot laporan tidak tersedia.');
+            $committed = true;
+        } finally {
+            if (!$committed) $this->db->transRollback();
+        }
+        $details = array_filter($details, static function ($row) use ($filters) {
+            foreach ($filters as $field => $value) {
+                if ($value !== null && ($row[$field] === null || (int) $row[$field] !== $value)) return false;
+            }
+            return true;
+        });
         $access = new PrintingAccess();
         $actions = [];
         foreach (Report::PERMISSIONS as $action => $permission) {
             if (Report::eligible($report, $action) && $access->allows('printing.' . $permission, auth()->user())) $actions[] = $action;
         }
         return view('printing/laporan/detail', ['pageTitle' => 'Detail Laporan Harian', 'report' => $report, 'actions' => $actions,
-            'details' => $this->model->details($id), 'gross' => $this->model->gross($id), 'refunds' => $this->model->refunds($id),
-            'logs' => $this->model->logs($id)->orderBy('g.id', 'desc')->get()->getResultArray()]);
+            'details' => $details, 'gross' => $gross, 'refunds' => $refunds, 'logs' => $logs, 'revision' => $revision, 'filters' => $filters]);
     }
 
     public function mutasi(int $id, string $action)

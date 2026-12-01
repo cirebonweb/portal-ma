@@ -1,6 +1,8 @@
 # 9F — Laporan Harian Digital Printing
 
-**Status:** selesai diimplementasikan dan diuji pada 2 Desember 2026 (WIB); siap evaluasi GPT Chat. Implementasi `ea37660bc4203d49389989dd31b003220c3168d7`, penutupan 9E `c32ff9d`. Tidak memulai 9G.
+**Status:** ditutup setelah implementasi inti diterima GPT Chat pada `1ae5880` dan koreksi R9F-01/02 lulus pada 2 Desember 2026 (WIB). Implementasi inti `ea37660`, penutupan 9E `c32ff9d`.
+
+R9F-01 mengaktifkan kedua menu pada gate development dan modul. Filter metode/status snapshot mengubah tampilan detail saja. R9F-02 memeriksa hash snapshot konsisten meliputi header, detail tanpa filter, refund dan ID log terakhir setelah lock header. Halaman lama ditolak setelah penerimaan baru, perubahan rincian bernilai sama, atau serah ulang dengan header identik. Verifikasi penutup: 34 tes/2.091 assertion, 18 pemeriksaan MariaDB, dan 666 pemeriksaan HTTP termasuk klik menu dan filter di Edge.
 
 ## Alur dan cakupan
 

@@ -36,6 +36,7 @@ $labels = ['serah' => 'Serahkan', 'terima' => 'Terima dan kunci', 'tahu' => 'Cat
 <?php if ($action === 'serah' && $negative) continue; ?>
 <form class="report-action mb-3" method="post" action="<?= site_url('printing/laporan/' . $action . '/' . $report['id']) ?>">
 <?= csrf_field() ?>
+<input type="hidden" name="revision" value="<?= esc($revision, 'attr') ?>">
 <?php if ($action === 'serah'): ?><label for="depositActual">Setoran aktual</label><input id="depositActual" class="form-control" name="nominal_setor_aktual" inputmode="numeric" pattern="[0-9]{1,19}" maxlength="19" value="<?= esc((string) $report['nominal_setor_otomatis'], 'attr') ?>" required><?php endif ?>
 <?php if (in_array($action, ['serah','buka'], true)): ?><label for="alasan-<?= $action ?>"><?= $action === 'buka' ? 'Alasan buka kembali' : 'Alasan bila berbeda' ?></label><textarea id="alasan-<?= $action ?>" class="form-control" name="alasan" maxlength="255" <?= $action === 'buka' ? 'required' : '' ?>></textarea><?php endif ?>
 <button type="submit" class="btn btn-primary mt-2"><?= $labels[$action] ?></button>
@@ -43,6 +44,14 @@ $labels = ['serah' => 'Serahkan', 'terima' => 'Terima dan kunci', 'tahu' => 'Cat
 <?php endforeach ?>
 </div></div>
 <div class="card"><div class="card-body table-responsive"><h3>Rincian penerimaan dan pengeluaran</h3>
+<form id="reportDetailFilter" method="get" action="<?= site_url('printing/laporan/detail/' . $report['id']) ?>" class="form-inline mb-3">
+<?php foreach (['metode_bayar' => ['Metode', PrintingPaymentService::METHODS], 'status_bayar' => ['Status saat bayar', array_slice(Nota::STATUS_NOTA, 0, 3)]] as $field => [$label, $options]): ?>
+<label class="mr-2" for="<?= $field ?>"><?= $label ?></label><select class="form-control mr-3" id="<?= $field ?>" name="<?= $field ?>"><option value="">Semua</option>
+<?php foreach ($options as $code => $text): ?><option value="<?= $code ?>" <?= $filters[$field] === $code ? 'selected' : '' ?>><?= esc($text) ?></option><?php endforeach ?>
+</select>
+<?php endforeach ?>
+<button type="submit" class="btn btn-secondary">Filter rincian</button>
+</form>
 <table class="table"><thead><tr><th>Referensi</th><th>Nama</th><th>Qty / satuan</th><th>Harga</th><th>Metode</th><th>Status saat bayar</th><th>Pemasukan</th><th>Pengeluaran</th><th>Keterangan</th></tr></thead><tbody>
 <?php foreach ($details as $row): ?>
 <?php $fallback = !$legacy && !$row['is_legacy'] && ($row['nama'] === null || $row['nama'] === '') && $row['nama_master'] !== null; ?>

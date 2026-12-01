@@ -295,7 +295,7 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9C | Ditutup: Paket 0 dan master minimum P1-a–P1-d diterima teknis oleh pemilik/GPT Chat pada baseline `cecd8e8`. |
 | 9D | Ditutup teknis setelah R9D-01–03; pembuatan, daftar/detail nota resmi, allocator, snapshot, kalkulasi, preview wajib dan validasi H07. |
 | 9E | Ditutup setelah penerimaan GPT Chat: pembayaran atomik, bukti privat, snapshot nama konsumen dan perlindungan bukti saat hasil commit tidak pasti. |
-| 9F | Laporan harian, filter, setoran dan H15–H18 selesai diuji; siap evaluasi GPT Chat. |
+| 9F | Ditutup setelah evaluasi GPT Chat; menu, filter rincian dan proteksi revisi H15–H18 lulus uji. |
 | 9G | Edit/batal nota dan refund teknis; belum dimulai. |
 | 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
 | 9I | Setelah inti ekosistem nota 9D–9H stabil: integrasi, print-out nota, statistik/dashboard bisnis dan fitur pelengkap sesuai bukti kebutuhan; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
