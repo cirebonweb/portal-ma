@@ -293,7 +293,7 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9A | Selesai: fondasi CORE/Shield/Settings, 9 migration seluruh skema non-keuangan, 44 tabel aplikasi, 16 trigger, seeder dan pengujian. |
 | 9B | Fondasi CrbAkses/CrbMenu, filter dan policy H diterima teknis pada baseline single-group; arah multi-group menggantikan batas lama secara konsep, implementasi menunggu revisi. Finalisasi wewenang menunggu diskusi dan meeting. |
 | 9C | Ditutup: Paket 0 dan master minimum P1-a–P1-d diterima teknis oleh pemilik/GPT Chat pada baseline `cecd8e8`. |
-| 9D | Pembuatan, daftar/detail nota resmi; allocator, snapshot harga/promo/diskon/HPP, kalkulasi dan validasi H07. Tidak mencakup edit/batal, pembayaran, print-out atau statistik. |
+| 9D | Ditutup teknis setelah R9D-01–03; pembuatan, daftar/detail nota resmi, allocator, snapshot, kalkulasi, preview wajib dan validasi H07. |
 | 9E | Pembayaran, DP, cicilan, kembalian. |
 | 9F | Laporan shift, setoran, filter dan lock. |
 | 9G | Edit/batal nota dan refund teknis. |

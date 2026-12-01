@@ -31,6 +31,19 @@ try {
     check($calc['success'] && $calc['data']['total'] === 92500, 'nota server physical calculation');
     $tampered = $payload; $tampered['total'] = 1; $tampered['items'][0]['harga'] = 1; $tampered['items'][0]['hpp_satuan'] = 0; $tampered['user_buat'] = $accounts['developer'][0];
     $token = notaToken($cs);
+    $normalPost = ['submit_token' => $token, 'payload' => json_encode($tampered)];
+    check(!post($cs, '/printing/nota/simpan', $normalPost)['success'], 'nota normal requires preview');
+    check(post($cs, '/printing/nota/kalkulasi', $normalPost)['success'], 'nota normal preview bound to token');
+    $pdo->exec("UPDATE dp_produk SET hpp=12001 WHERE id={$notaProducts[0]}");
+    $stale = post($cs, '/printing/nota/simpan', $normalPost);
+    check(!$stale['success'] && str_contains(json_encode($stale), 'preview ulang'), 'nota normal rejects stale HPP');
+    $pdo->exec("UPDATE dp_produk SET hpp=12000 WHERE id={$notaProducts[0]}");
+    check(post($cs, '/printing/nota/kalkulasi', $normalPost)['success'], 'nota normal renewed preview');
+    $tiny = array_replace($payload, ['diskon_mode' => 'nominal', 'diskon' => '1']);
+    $tinyPreview = post($cs, '/printing/nota/kalkulasi', ['payload' => json_encode($tiny)]);
+    check($tinyPreview['success'] && $tinyPreview['data']['diskon_nominal'] === 1 && $tinyPreview['data']['diskon_persen'] === '0.00', 'nota nominal Rp1 rounds to 0.00 percent');
+    $deniedTiny = post($sessions['desainer'], '/printing/nota/kalkulasi', ['payload' => json_encode($tiny)]);
+    check(!$deniedTiny['success'] && str_contains(json_encode($deniedTiny), 'H06'), 'nota Rp1 still requires H06');
     $save = post($cs, '/printing/nota/simpan', ['submit_token' => $token, 'payload' => json_encode($tampered)]);
     check($save['success'], 'nota officially created'); $id = $save['data']['id']; $notaIds[] = $id;
     $header = $pdo->query("SELECT * FROM dp_nota WHERE id=$id")->fetch(PDO::FETCH_ASSOC);
@@ -75,7 +88,10 @@ try {
     $free = $payload; $free['diskon'] = '100'; $free['konfirmasi_h07'] = '1'; $free['diskon_validasi_user_id'] = $accounts['supervisor'][0];
     check(!post($cs, '/printing/nota/simpan', ['submit_token' => notaToken($cs), 'payload' => json_encode($free)])['success'], 'nota forged approval denied');
     $missingApproval = $free; $missingApproval['konfirmasi_h07'] = '0';
-    check(!post($supervisor, '/printing/nota/simpan', ['submit_token' => notaToken($supervisor), 'payload' => json_encode($missingApproval)])['success'], 'nota H07 explicit confirmation required');
+    $approvalPost = ['submit_token' => notaToken($supervisor), 'payload' => json_encode($missingApproval)];
+    check(post($supervisor, '/printing/nota/kalkulasi', $approvalPost)['success'], 'nota H07 preview before confirmation');
+    $deniedApproval = post($supervisor, '/printing/nota/simpan', $approvalPost);
+    check(!$deniedApproval['success'] && str_contains(json_encode($deniedApproval), 'H07'), 'nota H07 explicit confirmation required');
     $freeToken = notaToken($supervisor);
     check(!post($supervisor, '/printing/nota/simpan', ['submit_token' => $freeToken, 'payload' => json_encode($free)])['success'], 'nota H07 cannot skip server preview');
     check(post($supervisor, '/printing/nota/kalkulasi', ['submit_token' => $freeToken, 'payload' => json_encode($free)])['success'], 'nota approval preview');
@@ -91,7 +107,9 @@ try {
     check((int) $pdo->query("SELECT COUNT(*) FROM dp_nota_bayar WHERE nota_id=$freeId")->fetchColumn() === 0, 'nota free no zero payment');
     foreach ([0, 1] as $index) {
         $single = $payload; $single['items'] = [$payload['items'][$index]];
-        $savedSingle = post($cs, '/printing/nota/simpan', ['submit_token' => notaToken($cs), 'payload' => json_encode($single)]);
+        $singlePost = ['submit_token' => notaToken($cs), 'payload' => json_encode($single)];
+        check(post($cs, '/printing/nota/kalkulasi', $singlePost)['success'], 'nota single category preview');
+        $savedSingle = post($cs, '/printing/nota/simpan', $singlePost);
         check($savedSingle['success'], 'nota single category created'); $singleId = $savedSingle['data']['id']; $notaIds[] = $singleId;
         check((int) $pdo->query("SELECT status_barang FROM dp_nota WHERE id=$singleId")->fetchColumn() === $index, 'nota Cetak/Jasa header physical status');
     }

@@ -55,7 +55,7 @@ class PrintingNotaService
         $mode = $payload['diskon_mode'] ?? '';
         if (!is_string($mode)) throw new \DomainException('Mode diskon tidak valid.');
         $result = (new PrintingNotaCalculator())->calculate($lines, $mode, $payload['diskon'] ?? null, service('settings')->get('Printing.diskonMaksPersen'));
-        if ((PrintingNotaCalculator::decimal($result['diskon_persen'], 10000, 'Diskon persen') > 0 || array_sum(array_column($result['items'], 'promo_nominal')) > 0) && !$this->access->allows('printing.h06', $actor)) throw new \DomainException('Promo/diskon memerlukan H06.');
+        if (($result['diskon_nominal'] > 0 || max(array_column($result['items'], 'promo_nominal')) > 0) && !$this->access->allows('printing.h06', $actor)) throw new \DomainException('Promo/diskon memerlukan H06.');
         foreach ($result['items'] as $key => &$item) $item += $metadata[$key];
         unset($item);
         return $result + ['konsumen_id' => $consumer, 'tgl_nota' => $date];
@@ -68,10 +68,10 @@ class PrintingNotaService
         $committed = false;
         try {
             $result = $this->calculate($payload, $actor, true);
+            if ($previewHash === null || !hash_equals($previewHash, self::fingerprint($result))) throw new \DomainException('Rincian, harga atau hasil kalkulasi berubah atau belum diperiksa. Lakukan preview ulang.');
             $validator = null; $validatedAt = null;
             if ($result['needs_approval']) {
                 if (!$this->access->allows('printing.h07', $actor) || ($payload['konfirmasi_h07'] ?? null) !== '1') throw new \DomainException('Diskon khusus/100% harus dikonfirmasi saat simpan oleh pengguna sesi berwenang H07.');
-                if ($previewHash === null || !hash_equals($previewHash, self::fingerprint($result))) throw new \DomainException('Rincian/harga telah berubah atau belum diperiksa. Periksa kalkulasi dan konfirmasi ulang H07.');
                 $validator = $actor->id; $validatedAt = date('Y-m-d H:i:s');
             }
             $number = $this->allocateNumber();

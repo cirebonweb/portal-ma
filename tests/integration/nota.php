@@ -25,7 +25,7 @@ if ($worker === 'worker') {
     $service = new class($db) extends \App\Libraries\PrintingNotaService {
         protected function allocateNumber(): string { $number = parent::allocateNumber(); usleep(300000); return $number; }
     };
-    $result = $service->create($payload, $actor);
+    $result = $service->create($payload, $actor, $service::fingerprint($service->calculate($payload, $actor)));
     file_put_contents($argv[4], json_encode($result));
     exit(0);
 }
@@ -61,7 +61,8 @@ try {
         private int $written = 0;
         protected function insertItem(array $item): void { if (++$this->written === 2) $item['produk_id'] = 4294967295; parent::insertItem($item); }
     };
-    try { $fault->create($payload, $actor); throw new LogicException('Fault accepted'); }
+    $fingerprint = $service::fingerprint($r);
+    try { $fault->create($payload, $actor, $fingerprint); throw new LogicException('Fault accepted'); }
     catch (\CodeIgniter\Database\Exceptions\DatabaseException|RuntimeException $e) { $assert(true, 'injected second item FK failed'); }
     $db->resetTransStatus();
     $assert($beforeCount === $db->table('dp_nota')->countAllResults(), 'failed save header rolled back');
@@ -69,7 +70,7 @@ try {
     $assert($beforeAllocator === $db->table('dp_nomor_urut')->where('kode', 'nota')->get()->getRowArray(), 'failed save allocator rolled back');
     // Simulasi driver menolak commit: hasil sukses tidak boleh dikembalikan dan allocator rollback.
     $failedCommitDb = new NotaCommitFailureConnection($connection);
-    try { (new \App\Libraries\PrintingNotaService($failedCommitDb))->create($payload, $actor); throw new LogicException('Commit failure accepted'); }
+    try { (new \App\Libraries\PrintingNotaService($failedCommitDb))->create($payload, $actor, $fingerprint); throw new LogicException('Commit failure accepted'); }
     catch (RuntimeException $e) { $assert(str_contains($e->getMessage(), 'Commit'), 'driver commit failure rejected'); }
     $failedCommitDb->close();
     $assert($beforeCount === $db->table('dp_nota')->countAllResults() && $beforeAllocator === $db->table('dp_nomor_urut')->where('kode', 'nota')->get()->getRowArray(), 'commit failure rolled back header and allocator');
