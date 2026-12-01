@@ -58,6 +58,7 @@ Vagrantfile
 !/writable/session/index.html
 
 /writable/uploads/*
+/writable/printing-payment-proof/
 !/writable/uploads/index.html
 
 /writable/debugbar/*
