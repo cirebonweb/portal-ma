@@ -46,17 +46,20 @@ class PrintingPaymentService
         $data = self::input($input);
         if (($data['metode_bayar'] !== 0) !== ($proof !== null)) throw new \DomainException('Bukti pembayaran tidak sesuai metode.');
         if (!$this->db->transBegin()) throw new \RuntimeException('Transaksi tidak dapat dimulai.');
-        $committed = false; $key = null;
+        $committed = false; $commitAttempted = false; $key = null;
         try {
             $notaId = $data['nota_id'];
             // Contract for future corrections/refunds: nota -> laporan (tanggal,shift) -> children.
-            $nota = $this->sql('SELECT id,total,sisa,status_nota FROM dp_nota WHERE id=? FOR UPDATE', [$notaId])->getRowArray();
+            $nota = $this->sql('SELECT id,total,sisa,status_nota,konsumen_id FROM dp_nota WHERE id=? FOR UPDATE', [$notaId])->getRowArray();
             if (!$nota || !self::payable($nota)) throw new \DomainException('Nota tidak menerima pembayaran.');
             $amount = self::amount($data['metode_bayar'], $data['uang_terima'], (int) $nota['sisa']);
             $now = date('Y-m-d H:i:s');
             $this->sql('INSERT INTO dp_laporan(tanggal,shift,user_buat,user_ubah,created_at,updated_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id', [$data['tgl_bayar'], $data['shift'], $actor->id, $actor->id, $now, $now]);
             $report = $this->sql('SELECT id,status,is_legacy FROM dp_laporan WHERE tanggal=? AND shift=? FOR UPDATE', [$data['tgl_bayar'], $data['shift']])->getRowArray();
             if (!$report || (int) $report['status'] !== 0 || (int) $report['is_legacy'] !== 0) throw new \DomainException('Laporan tujuan tidak terbuka atau merupakan laporan legacy.');
+            // Establish the consistent read only after owning the report lock; its aggregate trigger also reads this snapshot.
+            $name = $this->sql('SELECT nama FROM konsumen WHERE id=?', [$nota['konsumen_id']])->getRow()->nama ?? null;
+            if ($name === null) throw new \RuntimeException('Nama konsumen tidak tersedia untuk snapshot.');
             $last = $this->sql('SELECT urutan FROM dp_nota_bayar WHERE nota_id=? AND urutan IS NOT NULL ORDER BY urutan DESC LIMIT 1 FOR UPDATE', [$notaId])->getRow();
             if ((int) ($last->urutan ?? 0) >= self::MAX_UINT) throw new \DomainException('Kapasitas urutan pembayaran habis.');
             $order = (int) ($last->urutan ?? 0) + 1;
@@ -69,15 +72,24 @@ class PrintingPaymentService
             $status = (int) $saldo['sisa'] === 0 ? 2 : ((string) $saldo['bayar'] === '0' ? 0 : 1);
             $this->sql('UPDATE dp_nota SET status_nota=?,user_ubah=?,updated_at=? WHERE id=?', [$status, $actor->id, $now, $notaId]);
             $this->insert('dp_laporan_isi', ['laporan_id' => $report['id'], 'nota_id' => $notaId, 'nota_bayar_id' => $id,
-                'metode_bayar' => $data['metode_bayar'], 'status_bayar' => $status, 'pemasukan' => $amount['uang_bayar'],
+                'nama' => $name, 'metode_bayar' => $data['metode_bayar'], 'status_bayar' => $status, 'pemasukan' => $amount['uang_bayar'],
                 'keterangan' => 'Bayar ke-' . $order, 'user_buat' => $actor->id, 'user_ubah' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
-            if (!$this->db->transStatus() || !$this->db->transCommit()) throw new \RuntimeException('Commit pembayaran gagal.');
+            if (!$this->db->transStatus()) throw new \RuntimeException('Transaksi pembayaran gagal sebelum commit.');
+            $commitAttempted = true;
+            if (!$this->db->transCommit()) throw new \RuntimeException('Hasil commit pembayaran tidak dapat dipastikan.');
             $committed = true;
+            $saldo['bayar'] = (string) $saldo['bayar'];
             return ['id' => $id, 'nota_id' => $notaId, 'urutan' => $order, 'status_nota' => $status] + $saldo + $amount;
         } finally {
             if (!$committed) {
-                try { $this->db->transRollback(); }
-                finally { if ($key !== null) $this->proof->remove($key); }
+                $rolledBack = false;
+                try { $rolledBack = $this->db->transRollback(); }
+                finally {
+                    if ($key !== null) {
+                        if (!$commitAttempted && $rolledBack) $this->proof->remove($key);
+                        else log_message('error', 'Rekonsiliasi pembayaran diperlukan; bukti privat dipertahankan: {key}', ['key' => $key]);
+                    }
+                }
             }
         }
     }

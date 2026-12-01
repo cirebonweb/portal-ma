@@ -62,6 +62,7 @@ try {
     $check(count($report) === 2 && (int) $report[0]['pemasukan'] === 100 && (int) $report[0]['tunai'] === 25 && (int) $report[0]['transfer'] === 75 && (int) $report[1]['qris'] === 100, 'one report each shift and by-method aggregate');
     $rows = $db->table('dp_laporan_isi')->where('nota_id',$id)->orderBy('nota_bayar_id')->get()->getResultArray();
     $check(array_map('intval', array_column($rows,'status_bayar')) === [1,1,2] && $rows[2]['keterangan'] === 'Bayar ke-3', 'historical status snapshots');
+    $check(array_column($rows, 'nama') === [$prefix, $prefix, $prefix] && $c['bayar'] === '200', 'payment name snapshots and decimal balance');
     $row = $db->table('dp_nota_bayar')->where('id',$b['id'])->get()->getRow();
     $check($row->tgl_bayar === $day && !str_starts_with($row->created_at,$day) && (int) $row->user_id === $userId && $storage->path($row->bukti_bayar) !== null, 'timestamp, actor, private evidence');
     $cash = $service->receive($input($note(),250), $u, null);
@@ -93,9 +94,9 @@ try {
     $params = array_replace(config('Database')->default, ['hostname'=>getenv('PORTAL_TEST_DB_HOST') ?: '127.0.0.1','username'=>getenv('PORTAL_TEST_DB_USER') ?: 'root','password'=>getenv('PORTAL_TEST_DB_PASSWORD') ?: '','database'=>'portal_ma_test','DBPrefix'=>'','strictOn'=>true]);
     $commitDb = new PaymentCommitFailureConnection($params); PrintingMigrationTarget::verify($commitDb,'portal_ma_test');
     $before = count(glob($folder . '/*'));
-    $reject(fn () => (new PrintingPaymentService($commitDb,$storage))->receive($input($available,10,1,1,$dates[4]),$u,$proof), 'Commit pembayaran gagal');
+    $reject(fn () => (new PrintingPaymentService($commitDb,$storage))->receive($input($available,10,1,1,$dates[4]),$u,$proof), 'Hasil commit pembayaran tidak dapat dipastikan');
     $commitDb->close();
-    $check(count(glob($folder . '/*')) === $before && !$db->table('dp_laporan')->where('tanggal',$dates[4])->countAllResults() && !$db->table('dp_nota_bayar')->where('nota_id',$available)->countAllResults(), 'all failures roll back payment and new report');
+    $check(count(glob($folder . '/*')) === $before + 1 && !$db->table('dp_laporan')->where('tanggal',$dates[4])->countAllResults() && !$db->table('dp_nota_bayar')->where('nota_id',$available)->countAllResults(), 'ambiguous commit preserves proof even when database rolled back');
     $race = static function (array $inputs) use ($check,$userId): array {
         $children = []; $outputs = [];
         try {
