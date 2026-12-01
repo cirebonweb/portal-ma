@@ -7,7 +7,8 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9A | [Fondasi vendor dan migration](09A-fondasi-dan-migration.md) | Ditutup; baseline diterima dan pemeriksaan penutup lulus | 30 November 2026 | `1da5e2c7e6d5580af7880124e8d9c5f9b6bb354d` | Lanjut 9B; 102 assertion regresi, 34 assertion penutup dan 9 pemeriksaan HTTP lulus. |
 | 9B | [Hak akses CORE dan navigasi](09B-hak-akses-dan-navigasi.md) | Fondasi teknis diterima; arah konsep akses direvisi, source belum berubah | 30 November 2026 | `1f3e13106d6c5b87245345248c4477953b3e5f3a` (push berhasil) | Master minimum dan nota diprioritaskan; diskusi konsep multi-group sebelum materi meeting. |
 | 9C | [Master minimum dan ekosistem nota](09C-master-data.md) | **Ditutup; Paket 0 dan P1-a–P1-d diterima teknis** | 30 November 2026 | Baseline disetujui `cecd8e8`; P1-a `4403340`, P1-b `c3694ff`, P1-c `88bf1f2`, P1-d `7756ba0` — push berhasil | Lanjut 9D sesuai persetujuan pemilik; hasil 9C 21 test/1.171 assertion + 495 HTTP. |
-| 9D | [Nota penjualan](09D-nota-penjualan.md) | **Ditutup teknis; R9D-01–03 lulus** | 2 Desember 2026 (WIB) | Kalkulasi `111242a`, integrasi/UI `cdd4b74`; koreksi penutup pada commit terpisah | 29 test/2.041 assertion, 606 HTTP termasuk Edge, 21 integrasi nota, 17 regresi master dan suite migration. Lanjut 9E. |
+| 9D | [Nota penjualan](09D-nota-penjualan.md) | **Ditutup teknis; R9D-01–03 lulus** | 2 Desember 2026 (WIB) | Kalkulasi `111242a`, integrasi/UI `cdd4b74`, penutup `486c2a8` — push berhasil | 29 test/2.041 assertion, 606 HTTP termasuk Edge, 21 integrasi nota, 17 regresi master dan suite migration. |
+| 9E | [Pembayaran](09E-pembayaran.md) | **Selesai diuji; menunggu evaluasi GPT Chat** | 2 Desember 2026 (WIB) | Service `92a9bad`, UI/HTTP `b529c8a` — push berhasil | 32 tes/2.047 assertion, 30 integrasi pembayaran dan 639 HTTP termasuk Edge. 9F belum dimulai. |
 
 ## Ketentuan pembaruan
 
