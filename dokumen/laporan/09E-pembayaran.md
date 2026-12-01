@@ -1,6 +1,6 @@
 # 09E — Pembayaran Digital Printing
 
-Status per 2 Desember 2026 (WIB): implementasi dan pengujian development selesai, siap evaluasi GPT Chat. **9F belum dimulai.** Acuan: E01–E13, G01–G20, T8 dan kontrak skema Printing. Pola NotaBayar Digital Printing dipakai sebagai referensi read-only.
+Status per 2 Desember 2026 (WIB): **diterima GPT Chat dan ditutup** (`c32ff9d`). Acuan: E01–E13, G01–G20, T8 dan kontrak skema Printing. Pola NotaBayar Digital Printing dipakai sebagai referensi read-only. Kelanjutan laporan harian dicatat di [9F](09F-laporan-harian.md).
 
 ## Implementasi aktual
 
