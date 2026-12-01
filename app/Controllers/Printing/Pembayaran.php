@@ -7,6 +7,7 @@ use App\Libraries\PrintingNotaCalculator;
 use App\Libraries\PrintingNotaService;
 use App\Libraries\PrintingPaymentProof;
 use App\Libraries\PrintingPaymentService;
+use App\Libraries\PrintingPaymentCorrection;
 use App\Models\PrintingPaymentModel;
 use Cirebonweb\Libraries\TabelLibrari;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -44,6 +45,7 @@ class Pembayaran extends BaseController
         $total = (clone $builder)->countAllResults();
         if ($term !== '') $builder->groupStart()->like('n.no_nota', $term)->orLike('k.nama', $term)->orLike('u.username', $term)->groupEnd();
         $canPay = (new \App\Libraries\PrintingAccess())->allows('printing.h08', auth()->user());
+        $canCorrect = (new \App\Libraries\PrintingAccess())->allows('printing.h09', auth()->user());
         $table = new TabelLibrari($builder, $this->request);
         $table->setOrderable(['n.no_nota','k.nama','b.tgl_bayar','b.shift','b.urutan','b.metode_bayar','b.uang_terima','b.uang_kembali','b.uang_bayar','l.status_bayar','u.username','b.created_at']);
         $table->setDefaultOrder(['b.tgl_bayar'=>'desc','b.id'=>'desc']);
@@ -51,7 +53,8 @@ class Pembayaran extends BaseController
             $canPay ? '<a href="' . site_url('printing/pembayaran/nota/' . $r->nota_id) . '">' . esc($r->no_nota) . '</a>' : esc($r->no_nota),
             esc($r->konsumen), esc($r->tgl_bayar), $r->shift ?: 'Legacy', $r->urutan ?? '—', PrintingPaymentService::METHODS[$r->metode_bayar] ?? '—',
             $r->uang_terima, $r->uang_kembali, $r->uang_bayar, Nota::STATUS_NOTA[$r->status_bayar] ?? '—', esc($r->petugas ?? '—'), esc($r->created_at ?? '—'),
-            $r->has_proof && !$r->is_legacy ? '<a href="' . site_url('printing/pembayaran/bukti/' . $r->id) . '">Unduh</a>' : '—',
+            ($r->has_proof && !$r->is_legacy ? '<a href="' . site_url('printing/pembayaran/bukti/' . $r->id) . '">Unduh</a>' : '—')
+                . ($canCorrect && !$r->is_legacy ? ' · <a href="' . site_url('printing/pembayaran/koreksi/' . $r->id) . '">Koreksi</a>' : ''),
         ]);
         $result = $table->getResult(); $result['recordsTotal'] = $total;
         return $this->response->setJSON($result);
@@ -107,7 +110,51 @@ class Pembayaran extends BaseController
     public function bukti(int $id)
     {
         $row = $this->db->table('dp_nota_bayar')->select('bukti_bayar')->where(['id' => $id, 'is_legacy' => 0])->get()->getRow();
-        $path = isset($row->bukti_bayar) ? (new PrintingPaymentProof())->path($row->bukti_bayar) : null;
+        return $this->download($row->bukti_bayar ?? null, $id);
+    }
+
+    public function koreksi(int $id): string
+    {
+        $payment = $this->db->table('dp_nota_bayar')->where(['id' => $id, 'is_legacy' => 0])->get()->getRowArray();
+        $entry = $this->db->table('dp_laporan_isi')->where(['nota_bayar_id' => $id, 'is_legacy' => 0])->get()->getRowArray();
+        if (!$payment || !$entry) throw PageNotFoundException::forPageNotFound();
+        return view('printing/pembayaran/koreksi', ['pageTitle' => 'Koreksi Pembayaran', 'payment' => $payment, 'entry' => $entry,
+            'revision' => (new PrintingPaymentCorrection($this->db))->currentRevision($payment)]);
+    }
+
+    public function simpanKoreksi(int $id)
+    {
+        if (($response = $this->ajax()) !== null) return $response;
+        $actor = auth()->user();
+        if ($actor === null) return $this->json(false, 'Sesi tidak tersedia.', null, 403);
+        $storage = new PrintingPaymentProof();
+        try {
+            $action = $this->request->getPost('aksi');
+            if (!is_string($action)) throw new \DomainException('Aksi tidak valid.');
+            $nota = PrintingNotaCalculator::integer($this->request->getPost('nota_id'), 4294967295, 'Nota', 1);
+            $report = PrintingNotaCalculator::integer($this->request->getPost('laporan_id'), 4294967295, 'Laporan', 1);
+            $method = $action === 'metode' ? PrintingNotaCalculator::integer($this->request->getPost('metode_bayar'), 2, 'Metode') : null;
+            $proof = $storage->inspect($this->request->getFile('bukti_bayar'), $method ?? 0);
+            (new PrintingPaymentCorrection($this->db, $storage))->correct($nota, $id, $report, $action, $this->request->getPost('revision'),
+                $this->request->getPost('alasan'), $method, $proof, $actor);
+            return $this->json(true, 'Koreksi disimpan.', ['url' => site_url('printing/pembayaran')]);
+        } catch (\DomainException $e) { return $this->json(false, $e->getMessage(), null, 422); }
+        catch (\RuntimeException $e) {
+            log_message('error', 'Koreksi pembayaran {id}: {error}', ['id' => $id, 'error' => $e->getMessage()]);
+            return $this->json(false, 'Hasil simpan tidak dikonfirmasi. Periksa riwayat sebelum mencoba kembali.', null, 500);
+        }
+    }
+
+    public function buktiArsip(int $id)
+    {
+        $row = $this->db->table('dp_laporan_log')->select('aksi,catatan')->where('id', $id)->get()->getRow();
+        if (!$row || !preg_match('/\Abayar_(?:metode|hapus):[0-9]+\z/', $row->aksi)) throw PageNotFoundException::forPageNotFound();
+        return $this->download(json_decode($row->catatan, true, 8, JSON_THROW_ON_ERROR)['bukti'] ?? null, $id);
+    }
+
+    private function download(?string $key, int $id)
+    {
+        $path = $key === null ? null : (new PrintingPaymentProof())->path($key);
         if ($path === null) throw PageNotFoundException::forPageNotFound('Bukti tidak ditemukan.');
         return $this->response->download($path, null, true)->setFileName('bukti-' . $id . '.' . pathinfo($path, PATHINFO_EXTENSION))
             ->setHeader('X-Content-Type-Options', 'nosniff')->setHeader('Cache-Control', 'private, no-store, max-age=0');

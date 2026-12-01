@@ -63,6 +63,83 @@ try {
     $rows = $db->table('dp_laporan_isi')->where('nota_id',$id)->orderBy('nota_bayar_id')->get()->getResultArray();
     $check(array_map('intval', array_column($rows,'status_bayar')) === [1,1,2] && $rows[2]['keterangan'] === 'Bayar ke-3', 'historical status snapshots');
     $check(array_column($rows, 'nama') === [$prefix, $prefix, $prefix] && $c['bayar'] === '200', 'payment name snapshots and decimal balance');
+    $correct = new \App\Libraries\PrintingPaymentCorrection($db, $storage);
+    $correctionNota = $note();
+    $wrong = $service->receive($input($correctionNota, 50, 1), $u, $proof);
+    $wrongRow = $db->table('dp_nota_bayar')->where('id', $wrong['id'])->get()->getRowArray();
+    $wrongReport = (int) $db->table('dp_laporan_isi')->where('nota_bayar_id', $wrong['id'])->get()->getRow()->laporan_id;
+    // Keep this fixture out of the existing report aggregate assertions.
+    $revision = $correct->currentRevision($wrongRow);
+    $reject(fn () => $correct->correct($correctionNota, $wrong['id'], $wrongReport, 'metode', $revision, 'uji', 2, null, $u), 'Unggah bukti');
+    $correct->correct($correctionNota, $wrong['id'], $wrongReport, 'metode', $revision, 'Tunai sebenarnya', 0, null, $u);
+    $changed = $db->table('dp_nota_bayar')->where('id', $wrong['id'])->get()->getRowArray();
+    $check((int) $changed['metode_bayar'] === 0 && (string) $changed['uang_bayar'] === '50' && $storage->path($wrongRow['bukti_bayar']) !== null, 'method correction preserves nominal and original proof');
+    $reject(fn () => $correct->correct($correctionNota, $wrong['id'], $wrongReport, 'hapus', $revision, 'uji', null, null, $u), 'Pembayaran berubah');
+    $correct->correct($correctionNota, $wrong['id'], $wrongReport, 'hapus', $correct->currentRevision($changed), 'Pembayaran salah', null, null, $u);
+    $check(\App\Libraries\PrintingPaymentCorrection::archivedOrder($db, $correctionNota) === 1 && !$db->table('dp_nota_bayar')->where('id', $wrong['id'])->countAllResults(), 'delete archives sequence and removes payment');
+    $replacement = $service->receive($input($correctionNota, 50, 0, 2), $u, null);
+    $check($replacement['urutan'] === 2, 'deleted last sequence not reused even on another shift');
+    $replacementRow = $db->table('dp_nota_bayar')->where('id', $replacement['id'])->get()->getRowArray();
+    $replacementReport = (int) $db->table('dp_laporan_isi')->where('nota_bayar_id', $replacement['id'])->get()->getRow()->laporan_id;
+    $db->table('dp_nota_refund')->insert(['nota_id' => $correctionNota, 'tgl_refund' => $day, 'metode_refund' => 0, 'nominal' => 1, 'status_setor' => 1, 'user_id' => $userId]);
+    $reject(fn () => $correct->correct($correctionNota, $replacement['id'], $replacementReport, 'hapus', $correct->currentRevision($replacementRow), 'uji', null, null, $u), 'Nota memiliki refund');
+    $correct->correct($correctionNota, $replacement['id'], $replacementReport, 'metode', $correct->currentRevision($replacementRow), 'Transfer aktual', 1, $proof, $u);
+    $check((int) $db->table('dp_nota_bayar')->where('id', $replacement['id'])->get()->getRow()->metode_bayar === 1
+        && (int) $db->table('dp_nota_refund')->where('nota_id', $correctionNota)->get()->getRow()->nominal === 1, 'method correction after refund leaves refund untouched');
+    $db->table('dp_nota_refund')->where('nota_id', $correctionNota)->delete();
+    $db->table('dp_laporan_isi')->where('nota_bayar_id', $replacement['id'])->delete();
+    $db->table('dp_nota_bayar')->where('id', $replacement['id'])->delete();
+    $productName = $prefix . ' jasa';
+    $db->table('dp_produk')->insert(['nama' => $productName, 'kategori' => 1, 'rumus' => 1, 'harga' => 500, 'hpp' => 100]);
+    $productId = (int) $db->insertID();
+    $refundNota = $note(['subtotal' => 1000, 'total' => 1000]);
+    $db->table('dp_nota_isi')->insert(['nota_id' => $refundNota, 'urutan_item' => 1, 'kode' => $prefix . '.01', 'produk_id' => $productId,
+        'tema' => 'Jasa refund', 'qty' => 2, 'kategori_snapshot' => 1, 'rumus_snapshot' => 1, 'hpp_satuan' => 100, 'hpp_total' => 200,
+        'harga' => 500, 'jumlah' => 1000, 'jumlah_bersih' => 1000, 'status_cetak' => 4, 'status_barang' => 1]);
+    $refundItem = (int) $db->insertID();
+    $receipt = $service->receive($input($refundNota, 750, 0, 1, $dates[8]), $u, null);
+    $receiptReport = (int) $db->table('dp_laporan_isi')->where('nota_bayar_id', $receipt['id'])->get()->getRow()->laporan_id;
+    $changes = new \App\Libraries\PrintingNotaChanges($db);
+    $finance = new User(['id' => $userId]); $finance->setGroupsCache(['admin_keuangan']); $finance->setPermissionsCache([]);
+    $edit = ['revision' => $changes->page($refundNota)['revision'], 'items' => [['id' => $refundItem, 'qty' => '1']],
+        'refund' => ['aktual' => '1', 'nominal' => '250', 'metode' => '1', 'laporan_id' => (string) $receiptReport]];
+    $preview = static fn (array $data, User $who) => \App\Libraries\PrintingNotaService::fingerprint($changes->preview($refundNota, $data, $who));
+    $reportBefore = $db->table('dp_laporan')->where('id', $receiptReport)->get()->getRowArray();
+    $reject(fn () => $changes->save($refundNota, $edit, $u, $preview($edit, $u)), 'seluruhnya melalui H11');
+    $check((int) $db->table('dp_nota')->where('id', $refundNota)->get()->getRow()->total === 1000, 'rejected refund leaves original nota unchanged');
+    $edit['refund']['laporan_id'] = '0';
+    $hash = $preview($edit, $finance);
+    $changes->save($refundNota, $edit, $finance, $hash);
+    $refund = $db->table('dp_nota_refund')->where('nota_id', $refundNota)->get()->getRowArray();
+    $refundBalance = $db->table('dp_nota')->where('id', $refundNota)->get()->getRowArray();
+    $check($refund['laporan_id'] === null && (int) $refund['status_setor'] === 1 && (int) $refund['metode_refund'] === 1
+        && (int) $refundBalance['bayar'] === 500 && (int) $refundBalance['kelebihan_bayar'] === 0
+        && $reportBefore === $db->table('dp_laporan')->where('id', $receiptReport)->get()->getRowArray(), 'H11 leaves old report unchanged and trigger settles excess once');
+    $reject(fn () => $changes->save($refundNota, $edit, $finance, $hash), 'Nota berubah');
+    $today = date('Y-m-d');
+    if ($db->table('dp_laporan')->where('tanggal', $today)->countAllResults()) throw new RuntimeException('Tanggal fixture H10 tidak kosong pada portal_ma_test.');
+    $dates[] = $today;
+    $db->table('dp_nota_isi')->insert(array_replace($db->table('dp_nota_isi')->where('id', $refundItem)->get()->getRowArray(), [
+        'id' => null, 'nota_id' => $note(['subtotal' => 1000, 'total' => 1000]), 'kode' => $prefix . '.02', 'qty' => 2, 'jumlah' => 1000, 'jumlah_bersih' => 1000, 'hpp_total' => 200]));
+    $sameDayItem = (int) $db->insertID();
+    $sameDayNota = end($notaIds);
+    $firstShift = $service->receive($input($sameDayNota, 300, 0, 1, $today), $u, null);
+    $secondShift = $service->receive($input($sameDayNota, 450, 0, 2, $today), $u, null);
+    $firstReport = (int) $db->table('dp_laporan_isi')->where('nota_bayar_id', $firstShift['id'])->get()->getRow()->laporan_id;
+    $secondReport = (int) $db->table('dp_laporan_isi')->where('nota_bayar_id', $secondShift['id'])->get()->getRow()->laporan_id;
+    $sameEdit = ['revision' => $changes->page($sameDayNota)['revision'], 'items' => [['id' => $sameDayItem, 'qty' => '1']],
+        'refund' => ['aktual' => '1', 'nominal' => '250', 'metode' => '0', 'laporan_id' => (string) $secondReport]];
+    $sameHash = \App\Libraries\PrintingNotaService::fingerprint($changes->preview($sameDayNota, $sameEdit, $u));
+    // A historical H16 with an open header models the accepted-and-reopened cycle.
+    $db->table('dp_laporan_log')->insert(['laporan_id' => $firstReport, 'user_id' => $userId, 'aksi' => 'terima', 'status_sebelum' => 1, 'status_sesudah' => 2]);
+    $historicalH16 = (int) $db->insertID();
+    $reject(fn () => $changes->save($sameDayNota, $sameEdit, $u, $sameHash), 'seluruhnya melalui H11');
+    $db->table('dp_laporan_log')->where('id', $historicalH16)->delete();
+    $changes->save($sameDayNota, $sameEdit, $u, $sameHash);
+    $sameRefund = $db->table('dp_nota_refund')->where('nota_id', $sameDayNota)->get()->getRowArray();
+    $check((int) $sameRefund['laporan_id'] === $secondReport && (int) $sameRefund['status_setor'] === 0
+        && (int) $db->table('dp_laporan')->where('id', $secondReport)->get()->getRow()->tunai === 200
+        && (int) $db->table('dp_laporan')->where('id', $firstReport)->get()->getRow()->tunai === 300, 'H10 changes only the explicitly chosen related shift');
     $row = $db->table('dp_nota_bayar')->where('id',$b['id'])->get()->getRow();
     $check($row->tgl_bayar === $day && !str_starts_with($row->created_at,$day) && (int) $row->user_id === $userId && $storage->path($row->bukti_bayar) !== null, 'timestamp, actor, private evidence');
     $cash = $service->receive($input($note(),250), $u, null);
@@ -115,10 +192,13 @@ try {
     echo "SUCCESS: $count payment assertions\n";
 } finally {
     if ($notaIds) {
+        $db->table('dp_nota_refund')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_laporan_isi')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_nota_bayar')->whereIn('nota_id',$notaIds)->delete();
+        $db->table('dp_nota_isi')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_nota')->whereIn('id',$notaIds)->delete();
     }
+    if (isset($productId)) $db->table('dp_produk')->where('id', $productId)->delete();
     $db->table('dp_laporan')->whereIn('tanggal',$dates)->delete();
     $db->table('konsumen')->where('id',$consumer)->delete(); $db->table('konsumen_tipe')->where('id',$type)->delete(); $db->table('users')->where('id',$userId)->delete();
     foreach (glob($folder . '/*') ?: [] as $file) unlink($file);

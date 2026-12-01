@@ -61,8 +61,9 @@ class PrintingPaymentService
             $name = $this->sql('SELECT nama FROM konsumen WHERE id=?', [$nota['konsumen_id']])->getRow()->nama ?? null;
             if ($name === null) throw new \RuntimeException('Nama konsumen tidak tersedia untuk snapshot.');
             $last = $this->sql('SELECT urutan FROM dp_nota_bayar WHERE nota_id=? AND urutan IS NOT NULL ORDER BY urutan DESC LIMIT 1 FOR UPDATE', [$notaId])->getRow();
-            if ((int) ($last->urutan ?? 0) >= self::MAX_UINT) throw new \DomainException('Kapasitas urutan pembayaran habis.');
-            $order = (int) ($last->urutan ?? 0) + 1;
+            $previousOrder = max((int) ($last->urutan ?? 0), PrintingPaymentCorrection::archivedOrder($this->db, $notaId));
+            if ($previousOrder >= self::MAX_UINT) throw new \DomainException('Kapasitas urutan pembayaran habis.');
+            $order = $previousOrder + 1;
             if ($proof !== null) $key = $this->proof->save($proof);
             $payment = array_replace($data, array_diff_key($amount, ['selisih_transfer_di_luar' => true]));
             $payment += ['urutan' => $order, 'bukti_bayar' => $key, 'user_id' => $actor->id, 'created_at' => $now, 'updated_at' => $now];

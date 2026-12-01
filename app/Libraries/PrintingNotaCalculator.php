@@ -48,6 +48,12 @@ final class PrintingNotaCalculator
         $items = [];
         $subtotal = 0;
         foreach ($lines as $line) {
+            if (isset($line['historical'])) {
+                $item = $line['historical'];
+                $subtotal = self::money($subtotal + (int) $item['jumlah']);
+                $items[] = $item;
+                continue;
+            }
             $p = $line['product']; $input = $line['input']; $price = $line['price'];
             $qty = self::integer($input['qty'] ?? null, 9999999, 'Qty', 1);
             $rumus = self::integer($p['rumus'], 1, 'Rumus');
@@ -82,6 +88,7 @@ final class PrintingNotaCalculator
                 'hpp_satuan' => $hpp, 'hpp_total' => $hppTotal, 'harga' => $unit, 'harga_min' => $minimum,
                 'promo_nominal' => $promo, 'jumlah' => $amount, 'sumber_harga' => $price['sumber']];
         }
+        if ($subtotal === 0) throw new \DomainException('Subtotal harus positif.');
         $limit = self::decimal($normalLimit, 10000, 'Batas diskon setting');
         if ($discountMode === 'persen') {
             $percent = self::decimal($discount, 10000, 'Diskon persen');
@@ -119,7 +126,9 @@ final class PrintingNotaCalculator
         if ($residue !== 0) throw new \LogicException('Residu alokasi tidak habis.');
         foreach ($items as &$item) {
             $item['jumlah_bersih'] = $item['jumlah'] - $item['alokasi_diskon'];
-            if (!$free && $item['jumlah_bersih'] <= $item['hpp_total']) throw new \DomainException('Jumlah bersih setiap item wajib lebih besar dari HPP.');
+            if ($item['hpp_total'] === null && $item['jumlah_bersih'] !== (int) ($item['historical_net'] ?? -1)) throw new \DomainException('HPP historis tidak diketahui; perubahan margin item ditahan.');
+            if (!$free && $item['hpp_total'] !== null && $item['jumlah_bersih'] <= $item['hpp_total']) throw new \DomainException('Jumlah bersih setiap item wajib lebih besar dari HPP.');
+            unset($item['historical_net']);
         }
         unset($item);
         return ['subtotal' => $subtotal, 'diskon_persen' => self::format($percent), 'diskon_nominal' => $nominal, 'diskon_efektif' => $effective,

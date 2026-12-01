@@ -49,6 +49,11 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->post('simpan', 'Nota::simpan', ['filter' => 'printingAction:printing.h03']);
         $routes->post('tabel', 'Nota::tabel');
         $routes->get('detail/(:num)', 'Nota::detail/$1');
+        $routes->get('ubah/(:num)', 'NotaPerubahan::form/$1', ['filter' => 'printingAction:printing.h04']);
+        $routes->post('ubah/(:num)/preview', 'NotaPerubahan::preview/$1', ['filter' => 'printingAction:printing.h04']);
+        $routes->post('ubah/(:num)', 'NotaPerubahan::save/$1', ['filter' => 'printingAction:printing.h04']);
+        $routes->get('batal/(:num)', 'NotaPerubahan::cancelForm/$1', ['filter' => 'printingAction:printing.h05']);
+        $routes->post('batal/(:num)', 'NotaPerubahan::cancel/$1', ['filter' => 'printingAction:printing.h05']);
     });
     $routes->group('pembayaran', ['filter' => 'crbAkses:printing.pembayaran'], static function ($routes) {
         $routes->get('', 'Pembayaran::index');
@@ -57,6 +62,9 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('cari', 'Pembayaran::lookup', ['filter' => 'printingAction:printing.h08']);
         $routes->get('nota/(:num)', 'Pembayaran::form/$1', ['filter' => 'printingAction:printing.h08']);
         $routes->post('simpan', 'Pembayaran::simpan', ['filter' => 'printingAction:printing.h08']);
+        $routes->get('koreksi/(:num)', 'Pembayaran::koreksi/$1', ['filter' => 'printingAction:printing.h09']);
+        $routes->post('koreksi/(:num)', 'Pembayaran::simpanKoreksi/$1', ['filter' => 'printingAction:printing.h09']);
+        $routes->get('bukti-arsip/(:num)', 'Pembayaran::buktiArsip/$1', ['filter' => 'printingAction:printing.h09']);
     });
     $routes->group('laporan', ['filter' => 'crbAkses:printing.laporan'], static function ($routes) {
         $routes->get('', 'Laporan::index');

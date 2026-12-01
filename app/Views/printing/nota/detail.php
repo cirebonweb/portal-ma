@@ -8,6 +8,9 @@
 </tbody></table></div>
 <dl class="row"><?php foreach (['subtotal' => 'Subtotal', 'diskon_persen' => 'Diskon persen', 'diskon_nominal' => 'Diskon diminta', 'diskon_efektif' => 'Diskon efektif', 'total' => 'Total', 'bayar' => 'Bayar bersih', 'sisa' => 'Sisa', 'kelebihan_bayar' => 'Kelebihan bayar'] as $field => $label): ?><dt class="col-sm-4"><?= $label ?></dt><dd class="col-sm-8"><?= esc($header[$field]) ?></dd><?php endforeach ?></dl>
 <?php if ($header['alasan_batal']): ?><p>Alasan batal: <?= esc($header['alasan_batal']) ?></p><?php endif ?>
+<?php $actions = new \App\Libraries\PrintingAccess(); ?>
+<?php if (in_array((int) $header['status_nota'], [0, 1], true) && $actions->allows('printing.h04', auth()->user())): ?><a class="btn btn-secondary" href="<?= site_url('printing/nota/ubah/' . $header['id']) ?>">Ubah nota</a><?php endif ?>
+<?php if ((int) $header['status_nota'] !== 3 && (string) $header['bayar'] === '0' && $actions->allows('printing.h05', auth()->user())): ?><a class="btn btn-outline-danger" href="<?= site_url('printing/nota/batal/' . $header['id']) ?>">Batalkan nota</a><?php endif ?>
 <h2 class="h5">Riwayat Pembayaran</h2>
 <?php if ($canPay): ?><p><a class="btn btn-primary" href="<?= site_url('printing/pembayaran/nota/' . $header['id']) ?>">Terima Pembayaran</a></p><?php endif ?>
 <div class="table-responsive"><table class="table table-bordered"><thead><tr><?php foreach (['Urutan','Tanggal','Shift','Metode','Terima','Kembali','Bayar','Status saat bayar','Petugas','Waktu input','Bukti'] as $label): ?><th><?= esc($label) ?></th><?php endforeach ?></tr></thead><tbody>
