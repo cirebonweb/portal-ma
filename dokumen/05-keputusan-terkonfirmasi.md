@@ -61,7 +61,9 @@ Promo = potongan produk/item; diskon = potongan subtotal nota. Persen atau nomin
 | D11 | Seluruh barang diambil: nota tidak boleh diedit. |
 | D12 | Nota batal tidak diaktifkan kembali. |
 
-Nota sudah menerima pembayaran tidak boleh dibatalkan. Spesifikasi barang tercetak tidak boleh diubah. Validasi relasi sebelum hapus item, jangan membalik stok otomatis. Status nota 0 Belum Bayar, 1 Belum Lunas, 2 Lunas, 3 Batal. Kelebihan bayar informasi saldo terpisah. Diskon 100% disetujui otomatis Lunas.
+Nota yang menerima pembayaran aktual atau memiliki refund tidak boleh dibatalkan. Pembatalan boleh setelah seluruh pembayaran salah dikoreksi secara sah dan tidak ada pembayaran aktual/refund atau relasi yang menghalangi. Header dan jejak koreksi tetap tersimpan. Spesifikasi barang tercetak tidak boleh diubah; jangan membalik stok otomatis. Status nota 0 Belum Bayar, 1 Belum Lunas, 2 Lunas, 3 Batal. Kelebihan bayar informasi saldo terpisah. Diskon 100% disetujui otomatis Lunas.
+
+Keputusan audit teknis 9G: pertahankan snapshot harga, kategori, rumus, dan HPP item lama; master aktif hanya untuk item baru. Tahan perubahan basis promo jika tarif satuan tidak pasti. HPP historis `NULL` tidak diganti dan tidak menghalangi edit nonfinansial yang sah; tahan perubahan yang perlu memvalidasi margin yang tidak diketahui. H12 boleh melepas alokasi layout yang belum diproses bila tanpa penggunaan bahan, mutasi stok, atau konsekuensi produksi. Lepas hanya relasi yang terdampak, atomik dengan perubahan nota, tanpa menghapus alokasi lain atau membangun CRUD produksi.
 
 ### E — Pembayaran
 | ID | Keputusan |
@@ -79,6 +81,10 @@ Nota sudah menerima pembayaran tidak boleh dibatalkan. Spesifikasi barang tercet
 | E13 | Refund akibat edit sebelum produksi: hari sama sebelum setor dan laporan terbuka oleh H10; setelah setor atau hari berikutnya H11. |
 
 Uang bayar = uang terima − kembalian. Bayar bersih = jumlah uang bayar − refund; sisa = max(0,total−bayar bersih); kelebihan = max(0,bayar bersih−total). Kembalian langsung bukan refund kedua. Contoh tagihan 200.000, terima 250.000, kembali 50.000, bayar 200.000; terima 150.000 berarti sisa 50.000.
+
+Keputusan audit teknis 9G: urutan pembayaran diterbitkan tidak dipakai ulang dan pembayaran selanjutnya tidak dinomori ulang. Simpan identitas nota/pembayaran, urutan, nominal, metode, laporan, petugas, waktu, alasan, dan bukti lama secara persisten; pertahankan laporan meski nol jika memiliki jejak koreksi. Setelah refund, tahan penghapusan pembayaran untuk rekonsiliasi; koreksi metode tanpa perubahan nominal tetap boleh pada laporan terbuka, relasi sah, dan kontrak uang terima/kembalian serta bukti yang sesuai. Jangan membuka laporan otomatis atau memindahkan refund.
+
+Untuk H10, petugas memilih satu laporan modern terkait pengembalian aktual hari yang sama, terbuka dan belum pernah diterima. Bila sebagian atau seluruh penerimaan pernah disetor (termasuk setelah H18) atau refund dilakukan di hari berikutnya, seluruh refund masuk H11 dengan `laporan_id = NULL`, tanpa mengubah laporan CS lama. Tidak ada pembagian refund antar laporan atau H10/H11; pilih metode pengembalian aktual, tidak harus sama dengan pembayaran. Rencana pengembalian bukan refund dan tidak mengurangi saldo.
 
 #### Konsep refund Admin Keuangan (disimpan sekarang, modul lanjutan)
 Refund hanya akibat perubahan pesanan belum diproduksi, maksimum kelebihan bayar. Pembayaran awal dipertahankan; jangan samakan dengan koreksi pembayaran salah. Catat nota, nominal, metode, tanggal, petugas, alasan opsional; cegah duplikasi. Sebelum setor mengurangi penerimaan bersih sesuai metode tanpa pelaporan manual ganda; setelah setor/hari berikutnya dicatat keuangan tanpa mengubah laporan shift lama. Modul refund keuangan belum tersedia; audit teknis menentukan pencatatan minimal saldo nota ketika uang dikembalikan. Struktur penyimpanan disetujui: tabel dp_nota_refund terpisah (T7-Q2); rincian kolom/FK final pada 03 (T8-08–T8-10). E08 berbeda dari refund perubahan nota. Urutan penerimaan per nota dan status sesudah bayar dibentuk otomatis; refund tidak menambah urutan penerimaan. Urutan pencatatan merupakan rekomendasi teknis; koreksi tidak boleh diam-diam mengubah laporan terkunci.
