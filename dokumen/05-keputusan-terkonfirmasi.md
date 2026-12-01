@@ -106,7 +106,7 @@ Status 0 Belum Diambil, 1 Sudah Diambil, 2 Diambil Sebagian. Ringkasan header me
 | G04 | Tidak input pengeluaran operasional baru; kolom historis tetap. |
 | G05, G06 | Nominal setor otomatis; jika berbeda isi aktual dan alasan wajib; nominal asli tidak berubah. |
 | G07, G08 | Kunci otomatis setelah serah terima; petugas menyerahkan, menerima, mengetahui. |
-| G09 | Buka kembali H18. |
+| G09 | H18 membuka Diserahkan (1) atau Terkunci (2) menjadi Terbuka (0), dengan alasan wajib. Arsipkan metadata siklus lama di `dp_laporan_log`, lalu reset metadata siklus aktif dalam transaksi yang sama. |
 | G10, G11, G12 | Tanpa transaksi tidak perlu laporan; format baru; omzet/piutang terpisah. |
 | G13 | Tanggal transaksi sebenarnya, shift saat input; buka laporan tujuan jika terkunci. |
 | G14, G15 | Metode dan status pembayaran kolom terpisah pada dp_laporan_isi untuk filtering; keterangan otomatis Bayar ke-n. |
@@ -141,8 +141,10 @@ CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan. Matriks H berikut ada
 | H14 | Koreksi pengambilan | Kepala Produksi, Supervisor, CS |
 | H15 | Menyerahkan laporan | CS, Supervisor |
 | H16 | Menerima/mengunci laporan | Admin Keuangan, Manajemen |
-| H17 | Mengetahui laporan | Supervisor, Manajemen |
-| H18 | Membuka laporan terkunci | Admin Keuangan, Manajemen |
+| H17 | Mengetahui laporan Diserahkan/Terkunci tanpa mengubah status; bukan prasyarat H15/H16 | Supervisor, Manajemen |
+| H18 | Membuka laporan Diserahkan/Terkunci dengan alasan | Admin Keuangan, Manajemen |
+
+Konfirmasi 9F: H15 mencatat setoran aktual; H16 menerima nilai yang sudah diserahkan dan mengunci. Tidak disyaratkan petugas serah, terima, dan mengetahui berbeda sampai finalisasi wewenang bersama manajemen. H18 mengarsipkan nominal otomatis/aktual, selisih, alasan, petugas, dan waktu siklus lama; gunakan beberapa entri terstruktur dalam `dp_laporan_log` bila perlu, tanpa pemotongan data. Metadata serah, terima, mengetahui, penguncian, dan setoran aktual direset pada siklus aktif. Laporan legacy hanya-baca.
 | H19 | Melihat HPP/margin | Supervisor, Admin Keuangan, Manajemen, CS |
 | H20 | Master harga/batas diskon | Supervisor, Manajemen |
 

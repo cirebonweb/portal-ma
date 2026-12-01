@@ -58,6 +58,15 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('nota/(:num)', 'Pembayaran::form/$1', ['filter' => 'printingAction:printing.h08']);
         $routes->post('simpan', 'Pembayaran::simpan', ['filter' => 'printingAction:printing.h08']);
     });
+    $routes->group('laporan', ['filter' => 'crbAkses:printing.laporan'], static function ($routes) {
+        $routes->get('', 'Laporan::index');
+        $routes->post('tabel', 'Laporan::tabel');
+        $routes->get('detail/(:num)', 'Laporan::detail/$1');
+        foreach (\App\Libraries\PrintingReportService::PERMISSIONS as $action => $permission) {
+            $routes->post($action . '/(:num)', 'Laporan::mutasi/$1/' . $action, ['filter' => 'printingAction:printing.' . $permission]);
+        }
+    });
+    $routes->get('log-laporan', 'Laporan::riwayat', ['filter' => 'crbAkses:printing.laporan']);
     $routes->get('konsumen', 'Konsumen::index');
     $routes->get('bahan-jenis', 'BahanJenis::index');
     $routes->get('produk', 'Produk::index');
