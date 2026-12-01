@@ -47,7 +47,7 @@ function request(string $cookie, string $path, ?array $data = null, bool $csrf =
         CURLOPT_COOKIEJAR => $cookie, CURLOPT_COOKIEFILE => $cookie, CURLOPT_TIMEOUT => 20,
         CURLOPT_HTTPHEADER => $headers]);
     if ($data !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, array_filter($data, static fn ($value) => $value instanceof CURLFile) ? $data : http_build_query($data));
     }
     $raw = curl_exec($ch);
     if ($raw === false) {
@@ -108,10 +108,10 @@ function login(string $email): string
 
 try {
     $accounts = [];
-    foreach (['superadmin', 'developer', 'user', 'cs', 'beta', 'desainer', 'operator', 'kepala_produksi', 'admin_keuangan', 'admin_printing', 'admin_advertising', 'supervisor_advertising', 'supervisor'] as $group) {
+    foreach (['superadmin', 'developer', 'user', 'cs', 'beta', 'desainer', 'operator', 'kepala_produksi', 'admin_keuangan', 'admin_printing', 'admin_advertising', 'supervisor_advertising', 'supervisor', 'manajemen'] as $group) {
         $accounts[$group] = fixture($group);
     }
-    $environment['PORTAL_HTTP_ACCOUNTS'] = implode(',', [$accounts['developer'][0], $accounts['supervisor'][0], $accounts['cs'][0], $accounts['desainer'][0]]);
+    $environment['PORTAL_HTTP_ACCOUNTS'] = implode(',', [$accounts['developer'][0], $accounts['supervisor'][0], $accounts['cs'][0], $accounts['desainer'][0], $accounts['manajemen'][0], $accounts['admin_keuangan'][0]]);
     $server = proc_open([PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', "127.0.0.1:$port", '-t', "$root/public",
         "$root/tests/http/router.php"],
         [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, $root, $environment);
@@ -197,6 +197,7 @@ try {
     require __DIR__ . '/master-product.php';
     require __DIR__ . '/master-price.php';
     require __DIR__ . '/nota.php';
+    require __DIR__ . '/payment.php';
     foreach ($sessions as $group => $cookie) {
         [$status, $headers, $body] = request($cookie, '/');
         check($status === 200 && str_contains($headers, 'no-store') && str_contains($body, explode('@', $accounts[$group][1])[0]), "$group isolated private response");

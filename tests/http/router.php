@@ -10,6 +10,7 @@ foreach ([
     'app.baseURL' => getenv('PORTAL_HTTP_BASE'),
     'database.default.hostname' => getenv('PORTAL_HTTP_HOST'),
     'database.default.database' => 'portal_ma_test',
+    'database.default.strictOn' => 'true',
     'database.default.username' => getenv('PORTAL_HTTP_USER'),
     'database.default.password' => getenv('PORTAL_HTTP_PASSWORD'),
     'printingdevelopment.accountIds' => getenv('PORTAL_HTTP_ACCOUNTS'),

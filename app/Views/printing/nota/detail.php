@@ -8,5 +8,12 @@
 </tbody></table></div>
 <dl class="row"><?php foreach (['subtotal' => 'Subtotal', 'diskon_persen' => 'Diskon persen', 'diskon_nominal' => 'Diskon diminta', 'diskon_efektif' => 'Diskon efektif', 'total' => 'Total', 'bayar' => 'Bayar bersih', 'sisa' => 'Sisa', 'kelebihan_bayar' => 'Kelebihan bayar'] as $field => $label): ?><dt class="col-sm-4"><?= $label ?></dt><dd class="col-sm-8"><?= esc($header[$field]) ?></dd><?php endforeach ?></dl>
 <?php if ($header['alasan_batal']): ?><p>Alasan batal: <?= esc($header['alasan_batal']) ?></p><?php endif ?>
+<h2 class="h5">Riwayat Pembayaran</h2>
+<?php if ($canPay): ?><p><a class="btn btn-primary" href="<?= site_url('printing/pembayaran/nota/' . $header['id']) ?>">Terima Pembayaran</a></p><?php endif ?>
+<div class="table-responsive"><table class="table table-bordered"><thead><tr><?php foreach (['Urutan','Tanggal','Shift','Metode','Terima','Kembali','Bayar','Status saat bayar','Petugas','Waktu input','Bukti'] as $label): ?><th><?= esc($label) ?></th><?php endforeach ?></tr></thead><tbody>
+<?php foreach ($paymentHistory as $payment): ?><tr>
+<?php foreach ([$payment['urutan'], $payment['tgl_bayar'], $payment['shift'] ?: 'Legacy', \App\Libraries\PrintingPaymentService::METHODS[$payment['metode_bayar']] ?? null, $payment['uang_terima'], $payment['uang_kembali'], $payment['uang_bayar'], \App\Controllers\Printing\Nota::STATUS_NOTA[$payment['status_bayar']] ?? null, $payment['petugas'], $payment['created_at']] as $value): ?><td><?= esc($value ?? '—') ?></td><?php endforeach ?>
+<td><?php if ($canReadPayments && $payment['has_proof'] && !$payment['is_legacy']): ?><a href="<?= site_url('printing/pembayaran/bukti/' . $payment['id']) ?>">Unduh</a><?php else: ?>—<?php endif ?></td></tr><?php endforeach ?>
+</tbody></table></div>
 </div></div></div></section>
 <?= $this->endSection() ?>

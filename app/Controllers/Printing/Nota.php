@@ -70,7 +70,11 @@ class Nota extends BaseController
     {
         $data = $this->model->detail($id, (new PrintingAccess())->allows('printing.h19', auth()->user()));
         if ($data === null) throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Nota tidak ditemukan.');
-        return view('printing/nota/detail', $data + ['pageTitle' => 'Nota ' . $data['header']['no_nota']]);
+        $canReadPayments = aksesModul('printing.pembayaran');
+        $history = (new \App\Models\PrintingPaymentModel($this->db))->history()->where('b.nota_id', $id)->orderBy('b.urutan', 'desc')->orderBy('b.id', 'desc')->get()->getResultArray();
+        $canPay = $canReadPayments && (new PrintingAccess())->allows('printing.h08', auth()->user())
+            && \App\Libraries\PrintingPaymentService::payable($data['header']);
+        return view('printing/nota/detail', $data + ['pageTitle' => 'Nota ' . $data['header']['no_nota'], 'paymentHistory' => $history, 'canPay' => $canPay, 'canReadPayments' => $canReadPayments]);
     }
 
     public function baru(): string

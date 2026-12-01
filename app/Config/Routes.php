@@ -50,6 +50,14 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->post('tabel', 'Nota::tabel');
         $routes->get('detail/(:num)', 'Nota::detail/$1');
     });
+    $routes->group('pembayaran', ['filter' => 'crbAkses:printing.pembayaran'], static function ($routes) {
+        $routes->get('', 'Pembayaran::index');
+        $routes->post('tabel', 'Pembayaran::tabel');
+        $routes->get('bukti/(:num)', 'Pembayaran::bukti/$1');
+        $routes->get('cari', 'Pembayaran::lookup', ['filter' => 'printingAction:printing.h08']);
+        $routes->get('nota/(:num)', 'Pembayaran::form/$1', ['filter' => 'printingAction:printing.h08']);
+        $routes->post('simpan', 'Pembayaran::simpan', ['filter' => 'printingAction:printing.h08']);
+    });
     $routes->get('konsumen', 'Konsumen::index');
     $routes->get('bahan-jenis', 'BahanJenis::index');
     $routes->get('produk', 'Produk::index');
