@@ -143,10 +143,10 @@ CORE dan konfigurasi APP CrbAkses/CrbMenu tetap digunakan. Matriks H berikut ada
 | H16 | Menerima/mengunci laporan | Admin Keuangan, Manajemen |
 | H17 | Mengetahui laporan Diserahkan/Terkunci tanpa mengubah status; bukan prasyarat H15/H16 | Supervisor, Manajemen |
 | H18 | Membuka laporan Diserahkan/Terkunci dengan alasan | Admin Keuangan, Manajemen |
-
-Konfirmasi 9F: H15 mencatat setoran aktual; H16 menerima nilai yang sudah diserahkan dan mengunci. Tidak disyaratkan petugas serah, terima, dan mengetahui berbeda sampai finalisasi wewenang bersama manajemen. H18 mengarsipkan nominal otomatis/aktual, selisih, alasan, petugas, dan waktu siklus lama; gunakan beberapa entri terstruktur dalam `dp_laporan_log` bila perlu, tanpa pemotongan data. Metadata serah, terima, mengetahui, penguncian, dan setoran aktual direset pada siklus aktif. Laporan legacy hanya-baca.
 | H19 | Melihat HPP/margin | Supervisor, Admin Keuangan, Manajemen, CS |
 | H20 | Master harga/batas diskon | Supervisor, Manajemen |
+
+Konfirmasi 9F: H15 mencatat setoran aktual; H16 menerima nilai yang sudah diserahkan dan mengunci. Tidak disyaratkan petugas serah, terima, dan mengetahui berbeda sampai finalisasi wewenang bersama manajemen. H18 mengarsipkan nominal otomatis/aktual, selisih, alasan, petugas, dan waktu siklus lama; gunakan beberapa entri terstruktur dalam `dp_laporan_log` bila perlu, tanpa pemotongan data. Metadata serah, terima, mengetahui, penguncian, dan setoran aktual direset pada siklus aktif. Laporan legacy hanya-baca.
 
 ### Keputusan teknis Tahap 7 — disetujui pengguna
 
