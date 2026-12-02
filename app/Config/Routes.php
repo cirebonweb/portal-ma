@@ -42,6 +42,20 @@ $crb->auth()->routes($routes);
 
 // Gate sementara 9C tidak memberikan izin H dan selalu menolak production.
 $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter' => ['session', 'printingDevelopment']], static function ($routes) {
+    $routes->group('penawaran', ['filter' => 'crbAkses:printing.penawaran'], static function ($routes) {
+        $routes->get('', 'Penawaran::index');
+        $routes->get('detail/(:num)', 'Penawaran::detail/$1');
+        foreach (['baru' => '', 'revisi/(:num)' => '/$1'] as $path => $args) {
+            $h01 = ['filter' => 'printingAction:printing.h01'];
+            $routes->get($path, 'Penawaran::form' . $args, $h01);
+            $routes->post($path . '/kalkulasi', 'Penawaran::preview' . $args, $h01);
+            $routes->post($path . '/simpan', 'Penawaran::save' . $args, $h01);
+        }
+        foreach (['setujui', 'tolak', 'konversi'] as $action) {
+            $routes->post('detail/(:num)/' . $action, 'Penawaran::' . $action . '/$1', ['filter' => 'printingAction:printing.h02']);
+        }
+        $routes->post('detail/(:num)/validasi-diskon', 'Penawaran::validasiDiskon/$1', ['filter' => 'printingAction:printing.h07']);
+    });
     $routes->group('nota', ['filter' => 'crbAkses:printing.nota'], static function ($routes) {
         $routes->get('', 'Nota::index');
         $routes->get('baru', 'Nota::baru', ['filter' => 'printingAction:printing.h03']);

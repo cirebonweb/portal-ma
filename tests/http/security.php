@@ -142,6 +142,11 @@ try {
         echo "SUCCESS: $count HTTP assertions; target portal_ma_test\n";
         return;
     }
+    if (in_array('--offer-only', $argv, true)) {
+        require __DIR__ . '/offer.php';
+        echo "SUCCESS: $count HTTP assertions; target portal_ma_test\n";
+        return;
+    }
     $owner = $sessions['superadmin'];
     $target = $accounts['user'][0];
     [$status] = request($owner, '/vendor/user-list/get-id', ['id' => $target], false);
@@ -206,6 +211,7 @@ try {
     require __DIR__ . '/report.php';
     require __DIR__ . '/nota-changes.php';
     require __DIR__ . '/pickup.php';
+    require __DIR__ . '/offer.php';
     foreach ($sessions as $group => $cookie) {
         [$status, $headers, $body] = request($cookie, '/');
         check($status === 200 && str_contains($headers, 'no-store') && str_contains($body, explode('@', $accounts[$group][1])[0]), "$group isolated private response");

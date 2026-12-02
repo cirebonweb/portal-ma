@@ -74,11 +74,23 @@ class PrintingNotaService
                 if (!$this->access->allows('printing.h07', $actor) || ($payload['konfirmasi_h07'] ?? null) !== '1') throw new \DomainException('Diskon khusus/100% harus dikonfirmasi saat simpan oleh pengguna sesi berwenang H07.');
                 $validator = $actor->id; $validatedAt = date('Y-m-d H:i:s');
             }
+            $saved = $this->storeCalculated($result, $actor, $validator, $validatedAt);
+            if (!$this->db->transStatus() || !$this->db->transCommit()) throw new \RuntimeException('Commit nota gagal.');
+            $committed = true;
+            return $saved;
+        } finally {
+            if (!$committed) $this->db->transRollback();
+        }
+    }
+
+    /** Only for validated domain flows; caller owns the database transaction. */
+    public function storeCalculated(array $result, User $actor, ?int $validator, ?string $validatedAt, ?int $offerId = null): array
+    {
             $number = $this->allocateNumber();
             $now = date('Y-m-d H:i:s');
             $allServices = count(array_filter($result['items'], static fn ($i) => $i['kategori_snapshot'] === 0)) === 0;
             $header = array_intersect_key($result, array_flip(['konsumen_id', 'tgl_nota', 'subtotal', 'diskon_persen', 'diskon_nominal', 'diskon_efektif', 'total']));
-            $header += ['no_nota' => $number, 'status_nota' => $result['gratis'] ? 2 : 0, 'status_barang' => $allServices ? 1 : 0,
+            $header += ['no_nota' => $number, 'penawaran_id' => $offerId, 'status_nota' => $result['gratis'] ? 2 : 0, 'status_barang' => $allServices ? 1 : 0,
                 'diskon_validasi_user_id' => $validator, 'diskon_validasi_at' => $validatedAt,
                 'user_buat' => $actor->id, 'user_ubah' => $actor->id, 'created_at' => $now, 'updated_at' => $now];
             if (!$this->db->table('dp_nota')->insert($header)) throw new \RuntimeException('Header nota gagal disimpan.');
@@ -90,12 +102,7 @@ class PrintingNotaService
                     'created_at' => $now, 'updated_at' => $now];
                 $this->insertItem($item);
             }
-            if (!$this->db->transStatus() || !$this->db->transCommit()) throw new \RuntimeException('Commit nota gagal.');
-            $committed = true;
             return ['id' => $id, 'no_nota' => $number];
-        } finally {
-            if (!$committed) $this->db->transRollback();
-        }
     }
 
     protected function insertItem(array $item): void

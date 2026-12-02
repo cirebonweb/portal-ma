@@ -41,6 +41,17 @@ final class PrintingNotaCalculator
         return self::money(self::ceilDiv($unit * $basis, $divisor));
     }
 
+    public static function offerHpp(array $item, mixed $unit): array
+    {
+        $rumus = self::integer($item['rumus_snapshot'], 1, 'Rumus');
+        $qty = self::integer($item['qty'], 9999999, 'Qty', 1);
+        $width = self::decimal($item['lebar'], 99999, 'Lebar');
+        $length = self::decimal($item['panjang'], 99999, 'Panjang');
+        if ($rumus === 0 && (!$width || !$length)) throw new \DomainException('Dimensi luas harus positif.');
+        $hpp = self::integer($unit, self::MONEY_MAX, 'HPP');
+        return ['hpp_satuan' => $hpp, 'hpp_total' => self::physicalMoney($hpp, $rumus === 0 ? $width * $length * $qty : $qty, $rumus === 0 ? 10000 : 1)];
+    }
+
     /** $lines berasal dari master/resolver sah, bukan nominal kiriman browser. */
     public function calculate(array $lines, string $discountMode, mixed $discount, mixed $normalLimit): array
     {
