@@ -11,7 +11,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9E | [Pembayaran](09E-pembayaran.md) | **Diterima GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Penerimaan inti `d29c022`, penutup `c32ff9d` | Snapshot nama, presisi BIGINT dan perlindungan bukti ditutup; kesiapan produksi tetap di 9I. |
 | 9F | [Laporan Harian Digital Printing](09F-laporan-harian.md) | **Ditutup; R9F-01/02 lulus** | 2 Desember 2026 (WIB) | Inti `ea37660`; penerimaan `1ae5880` | 34 tes PHPUnit, 18 verifikasi integrasi laporan, 666 verifikasi HTTP termasuk Edge. |
 | 9G | [Perubahan Nota, Koreksi Pembayaran dan Refund](09G-perubahan-nota-refund.md) | **Diterima GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Evaluasi `554407f`; migration `7a9d06f`; refund `335052e` | Lanjut 9H; gerbang produksi 9I tetap berlaku. |
-| 9H | [Pengambilan dan Penawaran](09H-pengambilan-penawaran.md) | **Paket awal diterima; paket lanjutan belum lengkap** | 2 Desember 2026 (WIB) | H12/H13 manual `b2f1b0c` | SPB/H14 dan migration lanjutan; alur Penawaran masih terbuka. |
+| 9H | [Pengambilan dan Penawaran](09H-pengambilan-penawaran.md) | **Selesai teknis di development; menunggu evaluasi akhir GPT Chat** | 2 Desember 2026 (WIB) | Manual `b2f1b0c`; SPB/H14 `fbdd378`; snapshot/H07 `84c297e`; alur Penawaran `74ca040` | Evaluasi akhir 9H; uji restore dan gerbang produksi tetap di 9I, belum dimulai. |
 
 ## Ketentuan pembaruan
 

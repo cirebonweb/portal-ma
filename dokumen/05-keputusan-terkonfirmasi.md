@@ -20,6 +20,8 @@ Nomor varchar lima digit berlanjut antar tahun, nomor batal tidak digunakan kemb
 
 **Keputusan 9H (2 Desember 2026):** nomor otomatis `PNW-00001`, minimal lima digit, unik dan berlanjut antar tahun dengan allocator khusus. Tanggal berlaku inklusif; periksa kedaluwarsa pada baca dan mutasi tanpa scheduled job, kecuali status ditolak atau dikonversi. H01 untuk membuat dan merevisi sebelum persetujuan tanpa mengganti nomor; H02 baseline sementara untuk menyetujui, menolak, dan memvalidasi konversi. Perubahan transaksi setelah disetujui membutuhkan Penawaran baru dan persetujuan ulang; dokumen lama tetap sebagai histori dan tidak dapat dikonversi setelah diganti. Penawaran yang dikonversi tidak dapat diubah.
 
+**Penutupan teknis Penawaran 9H:** H07 terpisah dari H02, oleh validator sesi terhadap rincian dengan fingerprint terkini dalam transaksi. Revisi membatalkan validasi; pengganti tidak mewarisinya. Konversi H02 tidak memerlukan H03 atau H07 jika bukti H07 yang diwajibkan sudah sah. Nota menyalin validator dan waktu H07, bukan metadata H02. Jika batas terkini mewajibkan H07 dan belum ada bukti, validasi terpisah sebelum konversi. Form revisi memakai nominal tersimpan secara eksak; pilih persen secara eksplisit untuk menghitung ulang dan periksa preview. Item baru menyimpan kategori dan rumus, bukan HPP; legacy tanpa snapshot wajib direvisi dan disetujui ulang.
+
 ### B — Input item
 | ID | Keputusan |
 |---|---|
