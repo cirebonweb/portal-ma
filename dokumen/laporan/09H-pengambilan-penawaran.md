@@ -1,6 +1,6 @@
 # 9H — Pengambilan dan Penawaran
 
-**Status:** implementasi 9H dan rollout development selesai; menunggu evaluasi akhir GPT Chat. 9I belum dimulai.
+**Status:** diterima secara teknis oleh GPT Chat pada 2 Desember 2026 terhadap commit `a073ad6ba7767cfcb833911e544ab598722c6407`; 9H ditutup. Penerimaan ini bukan izin implementasi 9I atau deployment produksi.
 
 ## Persiapan development
 
