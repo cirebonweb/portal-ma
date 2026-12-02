@@ -523,6 +523,13 @@ CORE dan Portal MA masih dalam development, belum pernah deployment production. 
 - Struktur organisasi dan pilihan group sementara pada keputusan sebelumnya tetap referensi; identifier contoh seperti `dp_cs` belum disetujui sebagai rename. Belum menentukan role baru, izin per group, bypass Owner, permission khusus, atau materi meeting. Diskusi konsep sederhana terlebih dahulu, baru konfirmasi manajemen.
 - Source aktual 9B/Paket 0 9C masih menegakkan single-group dan baseline H. Revisi ini dokumentasi saja, tidak mengubah source, database, konfigurasi, dependency atau hasil uji. Sebelum menerapkan konsep multi-group, evaluasi `SingleGroup`, User List APP/Select2, `PrintingAccess`, `PrintingDevelopmentAccess`, konfigurasi/filter dan regression test terkait; pertahankan validasi group sah, assignment, autentikasi, gate development/test terkontrol dan default deny production. Jangan memberi bypass atau mengaktifkan wewenang final otomatis. Perubahan implementasi memerlukan arahan/persetujuan tersendiri.
 
+## Keputusan pemilik — sasaran demo 9I
+
+- Print Nota A4 portrait dan Print Laporan per tanggal/shift A4 landscape bersifat baca-saja. Opsi Pembayaran dan Pengambilan Nota default mati; cetak tidak membuka lock dan tidak mengekspos bukti privat atau HPP.
+- Statistik bisnis sementara untuk Supervisor dan Manajemen: default bulan berjalan, agregasi `dp_nota` menurut `tgl_nota` dan status terkini. Nominal = total nota sah; nota batal menambah jumlah terbit, bukan nominal.
+- Gunakan data dummy 2026 dan migration/seeder sebagai sumber pembangunan ulang. Rebuild hanya untuk database development/test setelah target diverifikasi. Tidak ada impor MDE, deployment, atau perubahan matriks CORE.
+- Backup/restore, RPO/RTO, retensi, idempotensi lintas crash, rekonsiliasi bukti, performa skala produksi dan finalisasi akses tetap gerbang kesiapan produksi. Integrasi CORE hanya setelah persetujuan terpisah; tahap 10 belum dimulai.
+
 ## Catatan status
 
 Log ini merekam keputusan dari fase perancangan dan bukan daftar status

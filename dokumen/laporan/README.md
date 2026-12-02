@@ -12,6 +12,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9F | [Laporan Harian Digital Printing](09F-laporan-harian.md) | **Ditutup; R9F-01/02 lulus** | 2 Desember 2026 (WIB) | Inti `ea37660`; penerimaan `1ae5880` | 34 tes PHPUnit, 18 verifikasi integrasi laporan, 666 verifikasi HTTP termasuk Edge. |
 | 9G | [Perubahan Nota, Koreksi Pembayaran dan Refund](09G-perubahan-nota-refund.md) | **Diterima GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Evaluasi `554407f`; migration `7a9d06f`; refund `335052e` | Lanjut 9H; gerbang produksi 9I tetap berlaku. |
 | 9H | [Pengambilan dan Penawaran](09H-pengambilan-penawaran.md) | **Diterima teknis oleh GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Baseline evaluasi `a073ad6`; manual `b2f1b0c`; SPB/H14 `fbdd378`; snapshot/H07 `84c297e`; Penawaran `74ca040` | Audit persiapan 9I saja; implementasi dan kesiapan produksi menunggu persetujuan terpisah. |
+| 9I | [Pengujian integrasi dan paket demo](09I-pengujian-integrasi.md) | Kandidat evaluasi GPT Chat | 3 Desember 2026 (WIB) | Lihat laporan | Bukan izin deployment atau integrasi CORE. |
 
 ## Ketentuan pembaruan
 

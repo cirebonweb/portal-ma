@@ -17,7 +17,7 @@ try {
     foreach (['produk', 'finishing', 'konsumen'] as $kind) check(request($offerAdmin, '/printing/' . $kind . '/dropdown')[0] === 200, "Penawaran dropdown $kind");
     [$code, , $body] = request($offerAdmin, $offerBase . '/baru');
     check($code === 200 && preg_match('/id="submitToken" value="([^"]+)"/', $body, $m), 'Penawaran form H01');
-    $today = date('Y-m-d');
+    $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
     $input = ['tgl_nota' => $today, 'berlaku_sampai' => $today, 'konsumen_id' => $offerConsumer, 'diskon_mode' => 'persen', 'diskon' => '100',
         'items' => [['produk_id' => $offerProduct, 'tema' => "$offerTag tema", 'qty' => '1', 'lebar' => '1', 'panjang' => '1']]];
     $form = ['submit_token' => $m[1], 'payload' => json_encode($input)];

@@ -1,4 +1,31 @@
-# 9I — Audit Persiapan Pengujian Integrasi dan Kesiapan Produksi
+# 9I — Penyelesaian Ekosistem Nota untuk Demo
+
+**Sasaran:** kandidat evaluasi GPT Chat, bukan siap produksi, bukan izin deployment demo online. Baseline GitHub `06dff23`; audit VBA tidak diulang. Prioritas demo menggantikan keluaran audit awal di bawah.
+
+| Paket | Keluaran |
+|---|---|
+| A | Menu Riwayat Pembayaran ke `printing/pembayaran`. `.env` menunjuk `localhost:8080`, tetapi tidak ada listener; Apache lokal tidak memetakan vhost Portal MA. Uji dengan server loopback dan akun Shield dummy, bukan URL deployment. |
+| B | Cetak Nota portrait dan Laporan shift landscape, snapshot DB read-only. Opsi Nota mengikuti izin modul asal dan default OFF. Cetak memakai nilai transaksi tersimpan; nama konsumen/produk berasal dari master saat ini. Nama Mulyatama Abadi mengikuti konsep utama; alamat, kontak dan ketentuan dibiarkan kosong sampai data resmi tersedia. |
+| C | Statistik bulan/tahun dari `dp_nota`; lima kartu, grafik harian termasuk hari nol. Default bulan berjalan (Asia/Jakarta), penjualan bukan penerimaan kas. Batal dihitung sebagai terbit tetapi tidak berkontribusi nominal. |
+| D | Seeder transaksi dan akun dummy melalui service Nota/Penawaran/pembayaran/refund/pengambilan/laporan. Pengujian dengan `portal_ma_test`; tidak mengubah `portal_ma`. |
+
+### Reproduksi demo lokal
+
+1. Siapkan `portal_ma_test` pada MariaDB loopback dengan migration App dan CORE, tanpa transaksi. Jalankan dari root repo: set `PORTAL_SEED_PRINTING_DEMO=portal_ma_test` dan `PORTAL_PRINTING_DEMO_PASSWORD` (rahasia lokal minimal 16 karakter), kemudian `php tests/integration/seed-demo.php`. Seed memakai tanggal aplikasi tahun 2026 karena konversi dan refund mengikuti kontrak hari efektif; tidak menggeser tanggal transaksi dengan SQL.
+2. Gunakan ID allowlist hasil seed pada router `tests/http/router.php`, dengan DB `portal_ma_test`. Akun `demo9i_<group>@example.test`: `cs`, `supervisor`, `admin_keuangan`, `operator`, `manajemen`. Jangan aktifkan akun ini di database lain. Seed harus dijalankan pada database transaksi kosong; kegagalan parsial perlu evaluasi atau rebuild target test terverifikasi sebelum mengulang.
+3. Rekonsiliasi dataset Desember 2026: 4 nota terbit (3 sah) dan Rp503.000 penjualan. Shift 1 terkunci: bruto Rp100.000 − refund Rp22.000 = Rp78.000 neto. Shift 2 terbuka: Transfer Rp30.000 + QRIS Rp20.000. SPB aktif 2 dari 5 unit; pengambilan batal tidak ikut cetak.
+
+### Bukti pengujian — 3 Desember 2026 (WIB)
+
+- PHPUnit: 34 tes / 2.107 assertion; regresi HTTP 9D–9H: 716 pemeriksaan. Seeder dijalankan di MariaDB `portal_ma_test` dengan target diverifikasi; login loopback bukan verifikasi URL `.env` atau UAT lintas petugas.
+- Edge headless: sesi CS, Supervisor, Manajemen dan Operator; menu pembayaran, opsi cetak, batas akses, refund, SPB, nota batal, dua laporan shift, serta 31 tanggal pada statistik Desember. Hasil PDF Edge: Nota A4 portrait dan laporan A4 landscape (masing-masing satu halaman pada fixture). Margin dan tata letak perlu penilaian visual pemilik pada perangkat cetak demo; belum diuji fisik atau dengan banyak halaman.
+- Pemeriksaan ulang DB setelah cetak: Shift 1 tetap terkunci dengan setoran Rp78.000; Shift 2 tetap terbuka. Satu refund Rp22.000. Total kartu dan penjumlahan grafik Rp503.000.
+
+### Gerbang produksi — tetap ditunda
+
+Idempotensi persisten, rekonsiliasi file bukti, backup/restore, RPO/RTO, retensi formal, performa skala produksi, finalisasi akses, mekanisme demo tersendiri, impor MDE dan deployment. Tidak memulai tahap 10 atau integrasi CORE tanpa persetujuan terpisah.
+
+# Arsip audit awal (historis, bukan instruksi aktif)
 
 **2 Desember 2026 — audit read-only selesai; belum ada persetujuan implementasi.** 9H diterima terhadap `a073ad6ba7767cfcb833911e544ab598722c6407`; penutupan administratif terpisah `ff47f45`. Acuan bisnis tetap [Audit A–H dan keputusan pemilik](../05-keputusan-terkonfirmasi.md), bukan source lama. Audit ini memakai source/rute, SELECT metadata development, inventaris file, dan bukti tes 9D–9H terdahulu; tidak menjalankan alur mutasi, seeder, migration, impor atau restore.
 

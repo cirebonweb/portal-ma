@@ -298,10 +298,10 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9F | Ditutup setelah evaluasi GPT Chat; menu, filter rincian dan proteksi revisi H15–H18 lulus uji. |
 | 9G | [Edit/batal nota, koreksi pembayaran, dan refund](laporan/09G-perubahan-nota-refund.md): ditutup; evaluasi teknis `554407f` diterima. |
 | 9H | [Pengambilan manual/SPB dan Penawaran; status produksi minimum](laporan/09H-pengambilan-penawaran.md): diterima teknis oleh GPT Chat; ditutup. |
-| 9I | Setelah inti ekosistem nota 9D–9H stabil: integrasi, print-out nota, statistik/dashboard bisnis dan fitur pelengkap sesuai bukti kebutuhan; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
+| 9I | [Kandidat demo Nota Digital Printing](laporan/09I-pengujian-integrasi.md): cetak Nota dan Laporan Harian, statistik penjualan harian, dataset dummy dan uji integrasi. Evaluasi GPT Chat sebelum integrasi CORE; tidak ada deployment. |
+| 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover; belum dimulai. |
 
-Gerbang 9I juga mencakup uji restore backup secara terisolasi sebelum deployment; keberhasilan dump saja bukan bukti dapat dipulihkan.
-| 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
+Uji restore terisolasi dan finalisasi wewenang tetap gerbang produksi, bukan syarat demo 9I. Integrasi CORE menunggu persetujuan terpisah.
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
 
