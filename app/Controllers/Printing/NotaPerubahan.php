@@ -6,6 +6,7 @@ use App\Controllers\BaseController;
 use App\Libraries\PrintingAccess;
 use App\Libraries\PrintingNotaChanges;
 use App\Libraries\PrintingNotaService;
+use App\Libraries\PrintingRefundService;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use DomainException;
 use RuntimeException;
@@ -17,7 +18,7 @@ final class NotaPerubahan extends BaseController
         $data = $this->state($id);
         $h = $data['header'];
         $data['products'] = $this->db->table('dp_produk')->select('id,nama,lebar,panjang,rumus')->where('status', 1)->orderBy('nama')->get()->getResultArray();
-        $data['reports'] = $this->db->query('SELECT DISTINCT l.id,l.tanggal,l.shift FROM dp_laporan l JOIN dp_laporan_isi i ON i.laporan_id=l.id JOIN dp_nota_bayar b ON b.id=i.nota_bayar_id AND b.nota_id=i.nota_id WHERE i.nota_id=? AND l.is_legacy=0 AND l.shift IN (1,2) AND l.status=0 AND l.tanggal=? AND NOT EXISTS (SELECT 1 FROM dp_laporan_log g WHERE g.laporan_id=l.id AND g.aksi=?) ORDER BY l.shift', [$id, date('Y-m-d'), 'terima'])->getResultArray();
+        $data['reports'] = (new PrintingRefundService($this->db))->candidates($id);
         $access = new PrintingAccess();
         return view('printing/nota/ubah', $data + ['pageTitle' => 'Ubah Nota ' . $h['no_nota'],
             'canApprove' => $access->allows('printing.h07', auth()->user()), 'canDetach' => $access->allows('printing.h12', auth()->user()), 'canBefore' => $access->allows('printing.h10', auth()->user()),
@@ -60,7 +61,7 @@ final class NotaPerubahan extends BaseController
             $plan = $service->preview($id, $payload, $actor);
             $previews[$id] = PrintingNotaService::fingerprint($plan);
             $this->session->set('printing_edit_preview', array_slice($previews, -20, null, true));
-            return $this->json(true, null, ['header' => $plan['header'], 'approval' => $plan['approval'], 'detach' => count($plan['detach']),
+            return $this->json(true, null, ['header' => $plan['header'], 'approval' => $plan['approval'], 'detach' => count($plan['detach']), 'additional' => $plan['additional'],
                 'items' => array_map(static fn ($item) => array_intersect_key($item, array_flip(['tema', 'qty', 'harga', 'jumlah', 'jumlah_bersih'])), $plan['items'])]);
         } catch (DomainException $e) { return $this->json(false, $e->getMessage(), null, 422); }
         catch (RuntimeException $e) { return $this->failure($id, $e); }

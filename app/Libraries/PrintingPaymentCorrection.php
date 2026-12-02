@@ -59,6 +59,16 @@ final class PrintingPaymentCorrection
             if ($action === 'hapus' && $this->row('SELECT id FROM dp_nota_refund WHERE nota_id=? LIMIT 1 FOR UPDATE', [$notaId])) {
                 throw new DomainException('Nota memiliki refund. Rekonsiliasi diperlukan sebelum penghapusan pembayaran.');
             }
+            if ($action === 'hapus') {
+                $risk = $this->row('SELECT id FROM dp_nota_refund_dasar WHERE nota_id=? AND nominal >
+                    GREATEST(0,CAST(bayar_saat_edit AS DECIMAL(21,0))-?-total_sesudah)
+                    -GREATEST(0,CAST(bayar_saat_edit AS DECIMAL(21,0))-?-total_sebelum) LIMIT 1',
+                    [$notaId, (int) $payment['uang_bayar'], (int) $payment['uang_bayar']]);
+                $remaining = (new PrintingRefundService($this->db))->outstanding($notaId);
+                if ($remaining > 0 && ($risk || max(0, (int) $nota['kelebihan_bayar'] - (int) $payment['uang_bayar']) < $remaining)) {
+                    throw new DomainException('Penghapusan dapat membuat dasar refund tidak sah. Rekonsiliasi diperlukan.');
+                }
+            }
             $now = date('Y-m-d H:i:s');
             if ($action === 'metode') {
                 if ($method === null || !isset(PrintingPaymentService::METHODS[$method]) || $method === (int) $payment['metode_bayar']

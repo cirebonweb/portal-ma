@@ -25,6 +25,16 @@ if (($argv[1] ?? '') === 'worker') {
     file_put_contents($argv[4], json_encode($result, JSON_THROW_ON_ERROR));
     exit(0);
 }
+if (($argv[1] ?? '') === 'refund-worker') {
+    [$notaId, $basisId, $revision, $userId] = array_slice($argv, 2);
+    $who = new User(['id' => (int) $userId]); $who->setGroupsCache(['manajemen']); $who->setPermissionsCache([]);
+    try {
+        (new \App\Libraries\PrintingRefundService($db))->record((int) $notaId, (int) $basisId,
+            ['aktual' => '1', 'nominal' => '100', 'metode' => '1', 'laporan_id' => '0'], $revision, $who);
+        fwrite(STDOUT, 'saved');
+    } catch (DomainException $e) { fwrite(STDOUT, $e->getMessage()); }
+    exit(0);
+}
 class PaymentCommitFailureConnection extends \CodeIgniter\Database\MySQLi\Connection { public function transCommit(): bool { return false; } }
 class PaymentCommitFailureResult extends \CodeIgniter\Database\MySQLi\Result {}
 class PaymentCommitFailureBuilder extends \CodeIgniter\Database\MySQLi\Builder {}
@@ -106,13 +116,14 @@ try {
     $preview = static fn (array $data, User $who) => \App\Libraries\PrintingNotaService::fingerprint($changes->preview($refundNota, $data, $who));
     $reportBefore = $db->table('dp_laporan')->where('id', $receiptReport)->get()->getRowArray();
     $reject(fn () => $changes->save($refundNota, $edit, $u, $preview($edit, $u)), 'seluruhnya melalui H11');
-    $check((int) $db->table('dp_nota')->where('id', $refundNota)->get()->getRow()->total === 1000, 'rejected refund leaves original nota unchanged');
+    $check((int) $db->table('dp_nota')->where('id', $refundNota)->get()->getRow()->total === 1000
+        && $db->table('dp_nota_refund_dasar')->where('nota_id', $refundNota)->countAllResults() === 0, 'rejected refund rolls back nota and basis');
     $edit['refund']['laporan_id'] = '0';
     $hash = $preview($edit, $finance);
     $changes->save($refundNota, $edit, $finance, $hash);
     $refund = $db->table('dp_nota_refund')->where('nota_id', $refundNota)->get()->getRowArray();
     $refundBalance = $db->table('dp_nota')->where('id', $refundNota)->get()->getRowArray();
-    $check($refund['laporan_id'] === null && (int) $refund['status_setor'] === 1 && (int) $refund['metode_refund'] === 1
+    $check($refund['laporan_id'] === null && $refund['dasar_id'] !== null && (int) $refund['status_setor'] === 1 && (int) $refund['metode_refund'] === 1
         && (int) $refundBalance['bayar'] === 500 && (int) $refundBalance['kelebihan_bayar'] === 0
         && $reportBefore === $db->table('dp_laporan')->where('id', $receiptReport)->get()->getRowArray(), 'H11 leaves old report unchanged and trigger settles excess once');
     $reject(fn () => $changes->save($refundNota, $edit, $finance, $hash), 'Nota berubah');
@@ -140,6 +151,63 @@ try {
     $check((int) $sameRefund['laporan_id'] === $secondReport && (int) $sameRefund['status_setor'] === 0
         && (int) $db->table('dp_laporan')->where('id', $secondReport)->get()->getRow()->tunai === 200
         && (int) $db->table('dp_laporan')->where('id', $firstReport)->get()->getRow()->tunai === 300, 'H10 changes only the explicitly chosen related shift');
+    $deferredNota = $note(['subtotal' => 1000, 'total' => 1000]);
+    $db->table('dp_nota_isi')->insert(array_replace($db->table('dp_nota_isi')->where('id', $refundItem)->get()->getRowArray(), [
+        'id' => null, 'nota_id' => $deferredNota, 'kode' => $prefix . '.03', 'qty' => 2, 'jumlah' => 1000, 'jumlah_bersih' => 1000, 'hpp_total' => 200]));
+    $deferredItem = (int) $db->insertID();
+    $deferredReceipt = $service->receive($input($deferredNota, 750, 0, 1, $today), $u, null);
+    $deferredEdit = ['revision' => $changes->page($deferredNota)['revision'], 'items' => [['id' => $deferredItem, 'qty' => '1']]];
+    $changes->save($deferredNota, $deferredEdit, $u, \App\Libraries\PrintingNotaService::fingerprint($changes->preview($deferredNota, $deferredEdit, $u)));
+    $refundService = new \App\Libraries\PrintingRefundService($db);
+    $basis = $refundService->page($deferredNota)['bases'][0];
+    $check((int) $basis['nominal'] === 250 && $basis['maximum'] === 250 && (int) $basis['refunded'] === 0, 'edit creates basis without recording a planned refund');
+    $receiptRow = $db->table('dp_nota_bayar')->where('id', $deferredReceipt['id'])->get()->getRowArray();
+    $reject(fn () => $correct->correct($deferredNota, $deferredReceipt['id'], $firstReport, 'hapus', $correct->currentRevision($receiptRow), 'salah input', null, null, $u), 'membuat dasar refund tidak sah');
+    $db->table('dp_nota_refund_dasar')->where('id', $basis['id'])->update(['created_at' => date('Y-m-d H:i:s', strtotime('-1 day'))]);
+    $basis = $refundService->page($deferredNota)['bases'][0];
+    $management = new User(['id' => $userId]); $management->setGroupsCache(['manajemen']); $management->setPermissionsCache([]);
+    $record = ['aktual' => '1', 'nominal' => '100', 'metode' => '1', 'laporan_id' => '0'];
+    $reject(fn () => $refundService->record($refundNota, (int) $basis['id'], $record, $basis['revision'], $management), 'Dasar refund tidak sah');
+    $reject(fn () => $refundService->record($deferredNota, (int) $basis['id'], array_replace($record, ['nominal' => '251']), $basis['revision'], $management), 'melebihi sisa dasar');
+    $workers = [];
+    try {
+        for ($i = 0; $i < 2; ++$i) {
+            $proc = proc_open([PHP_BINARY, __FILE__, 'refund-worker', (string) $deferredNota, (string) $basis['id'], $basis['revision'], (string) $userId],
+                [STDIN, ['pipe', 'w'], STDERR], $pipes);
+            if (!is_resource($proc)) throw new RuntimeException('Refund worker failed to start.');
+            $workers[] = [$proc, $pipes[1]];
+        }
+        $results = [];
+        foreach ($workers as $i => [$proc, $output]) {
+            $results[] = stream_get_contents($output); fclose($output);
+            $code = proc_close($proc); unset($workers[$i]);
+            if ($code !== 0) throw new RuntimeException('Refund worker failed.');
+        }
+        sort($results);
+        $check($results === ['Saldo atau dasar refund berubah; muat ulang sebelum mencatat.', 'saved'], 'concurrent refund with same revision is recorded only once');
+    } finally { foreach ($workers as [$proc, $output]) { fclose($output); proc_terminate($proc); proc_close($proc); } }
+    $reject(fn () => $refundService->record($deferredNota, (int) $basis['id'], $record, $basis['revision'], $management), 'Saldo atau dasar refund berubah');
+    $left = $refundService->page($deferredNota)['bases'][0];
+    $check($left['maximum'] === 150, 'H11 without H04 on next day after edit leaves remaining basis');
+    $db->table('dp_nota')->where('id', $deferredNota)->update(['total' => 575]);
+    $reject(fn () => $refundService->record($deferredNota, (int) $basis['id'], $record, $left['revision'], $management), 'Saldo atau dasar refund berubah');
+    $less = $refundService->page($deferredNota)['bases'][0];
+    $check($less['maximum'] === 75, 'actual excess caps a larger remaining basis');
+    $reject(fn () => $refundService->record($deferredNota, (int) $basis['id'], $record, $less['revision'], $management), 'melebihi sisa dasar');
+    $db->table('dp_nota')->where('id', $deferredNota)->update(['total' => 500]);
+    $left = $refundService->page($deferredNota)['bases'][0];
+    $refundService->record($deferredNota, (int) $basis['id'], array_replace($record, ['nominal' => '150']), $left['revision'], $management);
+    $used = $refundService->page($deferredNota)['bases'][0];
+    $reject(fn () => $refundService->record($deferredNota, (int) $basis['id'], $record, $used['revision'], $management), 'melebihi sisa dasar');
+    $oldExcess = $note(['subtotal' => 1000, 'total' => 1000, 'status_nota' => 1]);
+    $db->table('dp_nota_isi')->insert(array_replace($db->table('dp_nota_isi')->where('id', $refundItem)->get()->getRowArray(), [
+        'id' => null, 'nota_id' => $oldExcess, 'kode' => $prefix . '.04', 'qty' => 2, 'jumlah' => 1000, 'jumlah_bersih' => 1000, 'hpp_total' => 200]));
+    $oldItem = (int) $db->insertID();
+    $db->table('dp_nota_bayar')->insert(['nota_id' => $oldExcess, 'tgl_bayar' => $dates[8], 'uang_bayar' => 1100]);
+    $oldEdit = ['revision' => $changes->page($oldExcess)['revision'], 'items' => [['id' => $oldItem, 'qty' => '1']]];
+    $changes->save($oldExcess, $oldEdit, $u, \App\Libraries\PrintingNotaService::fingerprint($changes->preview($oldExcess, $oldEdit, $u)));
+    $oldState = $refundService->page($oldExcess);
+    $check((int) $oldState['nota']['kelebihan_bayar'] === 600 && $oldState['bases'][0]['maximum'] === 500, 'existing excess is excluded from the persisted new basis');
     $row = $db->table('dp_nota_bayar')->where('id',$b['id'])->get()->getRow();
     $check($row->tgl_bayar === $day && !str_starts_with($row->created_at,$day) && (int) $row->user_id === $userId && $storage->path($row->bukti_bayar) !== null, 'timestamp, actor, private evidence');
     $cash = $service->receive($input($note(),250), $u, null);
@@ -193,6 +261,7 @@ try {
 } finally {
     if ($notaIds) {
         $db->table('dp_nota_refund')->whereIn('nota_id',$notaIds)->delete();
+        $db->table('dp_nota_refund_dasar')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_laporan_isi')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_nota_bayar')->whereIn('nota_id',$notaIds)->delete();
         $db->table('dp_nota_isi')->whereIn('nota_id',$notaIds)->delete();

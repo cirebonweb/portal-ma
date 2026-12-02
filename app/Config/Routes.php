@@ -65,6 +65,9 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('koreksi/(:num)', 'Pembayaran::koreksi/$1', ['filter' => 'printingAction:printing.h09']);
         $routes->post('koreksi/(:num)', 'Pembayaran::simpanKoreksi/$1', ['filter' => 'printingAction:printing.h09']);
         $routes->get('bukti-arsip/(:num)', 'Pembayaran::buktiArsip/$1', ['filter' => 'printingAction:printing.h09']);
+        $routes->get('refund', 'Refund::lookup');
+        $routes->get('refund/(:num)', 'Refund::form/$1');
+        $routes->post('refund/(:num)', 'Refund::save/$1');
     });
     $routes->group('laporan', ['filter' => 'crbAkses:printing.laporan'], static function ($routes) {
         $routes->get('', 'Laporan::index');

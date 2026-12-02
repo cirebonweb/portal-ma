@@ -52,7 +52,7 @@ final class PrintingNotaChanges
             if ($plan['detach'] && ($payload['konfirmasi_h12'] ?? null) !== '1') throw new DomainException('Konfirmasi H12 wajib sebelum melepas alokasi layout.');
             $header = $plan['header'];
             $now = date('Y-m-d H:i:s');
-            $refund = $plan['refund'] === null ? null : $this->prepareRefund($state, $plan, $actor, $now);
+            $refunds = new PrintingRefundService($this->db, $this->access);
             if ($plan['financial']) {
                 if ($plan['approval'] && (!$this->access->allows('printing.h07', $actor) || ($payload['konfirmasi_h07'] ?? null) !== '1')) throw new DomainException('Perubahan ini memerlukan validasi ulang H07.');
                 $header += ['diskon_validasi_user_id' => $plan['approval'] ? $actor->id : null, 'diskon_validasi_at' => $plan['approval'] ? $now : null];
@@ -81,7 +81,13 @@ final class PrintingNotaChanges
             $header += ['status_barang' => !$physical ? 1 : ($hasTaken ? 2 : 0), 'status_nota' => $paid >= $header['total'] ? 2 : ($paid > 0 ? 1 : 0),
                 'user_ubah' => $actor->id, 'updated_at' => $now];
             $this->write($this->db->table('dp_nota')->where('id', $id)->update($header));
-            if ($refund !== null) $this->write($this->db->table('dp_nota_refund')->insert($refund));
+            if ($plan['financial']) {
+                $basis = $refunds->createBasis($state['header'], (int) $header['total'], $actor, $now);
+                if ($plan['refund'] !== null) {
+                    if ($basis === null) throw new DomainException('Edit tidak menghasilkan dasar refund.');
+                    $refunds->recordLocked($refunds->nota($id, true), $basis, $plan['refund'], $actor, $now);
+                }
+            }
         });
     }
 
@@ -98,6 +104,7 @@ final class PrintingNotaChanges
                 || array_filter($state['items'], static fn ($i) => (int) $i['kategori_snapshot'] === 0 && ((float) $i['qty_diambil'] > 0 || (int) $i['status_barang'] !== 0))
                 || $this->query('SELECT id FROM dp_nota_bayar WHERE nota_id=? LIMIT 1 FOR UPDATE', [$id])->getRow()
                 || $this->query('SELECT id FROM dp_nota_refund WHERE nota_id=? LIMIT 1 FOR UPDATE', [$id])->getRow()
+                || $this->query('SELECT id FROM dp_nota_refund_dasar WHERE nota_id=? LIMIT 1 FOR UPDATE', [$id])->getRow()
                 || $this->query('SELECT id FROM dp_laporan_isi WHERE nota_id=? LIMIT 1 FOR UPDATE', [$id])->getRow()) {
                 throw new DomainException('Nota batal, sudah dibayar/diproduksi, atau memiliki relasi yang harus dipertahankan.');
             }
@@ -183,56 +190,15 @@ final class PrintingNotaChanges
             $header = array_intersect_key($calc, array_flip(self::MONEY));
             if (((int) $header['diskon_nominal'] > 0 || array_filter($items, static fn ($i) => (int) $i['promo_nominal'] > 0)) && !$this->access->allows('printing.h06', $actor)) throw new DomainException('Promo/diskon memerlukan H06.');
         }
+        $additional = $financial ? PrintingRefundService::additionalExcess((int) $h['total'], (int) $header['total'], (int) $h['bayar']) : 0;
         $refund = $payload['refund'] ?? null;
         if ($refund !== null) {
-            if (!is_array($refund) || ($refund['aktual'] ?? null) !== '1' || !$financial || (int) $header['total'] >= (int) $h['total']) {
-                throw new DomainException('Refund mensyaratkan perubahan sah yang menurunkan total serta konfirmasi uang telah kembali.');
-            }
-            $amount = PrintingNotaCalculator::integer($refund['nominal'] ?? null, 4294967295, 'Refund', 1);
-            if ($amount > (int) $h['bayar'] - (int) $header['total']) throw new DomainException('Refund melebihi kelebihan bayar hasil perubahan.');
-            $reason = $refund['alasan'] ?? '';
-            if (!is_string($reason) || !mb_check_encoding($reason, 'UTF-8') || mb_strlen($reason) > 255) throw new DomainException('Alasan refund tidak valid.');
-            $refund = ['nominal' => $amount, 'metode_refund' => PrintingNotaCalculator::integer($refund['metode'] ?? null, 2, 'Metode refund'),
-                'alasan' => trim($reason) === '' ? null : trim($reason),
-                'laporan_id' => PrintingNotaCalculator::integer($refund['laporan_id'] ?? '0', 4294967295, 'Laporan refund')];
+            if (!is_array($refund)) throw new DomainException('Data refund tidak valid.');
+            $refund = PrintingRefundService::input($refund);
+            if ($refund['nominal'] > $additional) throw new DomainException('Refund melebihi tambahan kelebihan bayar dari edit ini.');
         }
         return ['revision' => $state['revision'], 'items' => $items, 'removed' => array_keys($remaining), 'detach' => $detach,
-            'header' => $header, 'financial' => $financial, 'approval' => $approval, 'refund' => $refund];
-    }
-
-    private function prepareRefund(array $state, array $plan, User $actor, string $now): array
-    {
-        $id = (int) $state['header']['id'];
-        $today = substr($now, 0, 10);
-        // The nota lock freezes payment membership; lock all related reports in 9E order before writing any refund.
-        $receipts = $this->query('SELECT b.id,b.is_legacy,b.tgl_bayar,b.shift,i.laporan_id,i.nota_id FROM dp_nota_bayar b LEFT JOIN dp_laporan_isi i ON i.nota_bayar_id=b.id WHERE b.nota_id=? ORDER BY b.tgl_bayar,b.shift,i.laporan_id,b.id', [$id])->getResultArray();
-        $after = (string) $state['header']['legacy_bayar'] !== '0';
-        $reports = [];
-        foreach ($receipts as $receipt) {
-            if ((int) $receipt['is_legacy']) { $after = true; continue; }
-            $reportId = (int) $receipt['laporan_id'];
-            if (!$reportId || (int) $receipt['nota_id'] !== $id) throw new DomainException('Relasi penerimaan refund perlu direkonsiliasi.');
-            if (!isset($reports[$reportId])) {
-                $report = $this->query('SELECT * FROM dp_laporan WHERE id=? FOR UPDATE', [$reportId])->getRowArray();
-                if (!$report) throw new DomainException('Laporan penerimaan tidak tersedia.');
-                $reports[$reportId] = $report;
-                if ($report['diterima_at'] !== null || (int) $report['status'] === 2 || $this->query("SELECT id FROM dp_laporan_log WHERE laporan_id=? AND aksi='terima' LIMIT 1", [$reportId])->getRow()) $after = true;
-            }
-            $report = $reports[$reportId];
-            if ($report['tanggal'] !== $receipt['tgl_bayar'] || (int) $report['shift'] !== (int) $receipt['shift']) throw new DomainException('Tanggal/shift penerimaan tidak konsisten.');
-            if ($report['tanggal'] < $today || (int) $report['is_legacy'] || (int) $report['shift'] === 0) $after = true;
-        }
-        $refund = $plan['refund'];
-        $target = $refund['laporan_id'];
-        if ($after) {
-            if ($target !== 0 || !$this->access->allows('printing.h11', $actor)) throw new DomainException('Penerimaan pernah disetor atau berbeda hari; refund seluruhnya melalui H11 tanpa laporan CS.');
-        } else {
-            $report = $reports[$target] ?? null;
-            if (!$this->access->allows('printing.h10', $actor) || !$report || $report['tanggal'] !== $today || (int) $report['status'] !== 0
-                || !in_array((int) $report['shift'], [1, 2], true)) throw new DomainException('H10 memerlukan pilihan laporan penerimaan terkait yang terbuka dan belum disetor pada hari ini.');
-        }
-        return array_replace($refund, ['laporan_id' => $target ?: null, 'nota_id' => $id, 'tgl_refund' => $today,
-            'shift' => $target ? $reports[$target]['shift'] : null, 'status_setor' => $after ? 1 : 0, 'user_id' => $actor->id, 'created_at' => $now, 'updated_at' => $now]);
+            'header' => $header, 'financial' => $financial, 'approval' => $approval, 'refund' => $refund, 'additional' => $additional];
     }
 
     private function produced(array $state): bool

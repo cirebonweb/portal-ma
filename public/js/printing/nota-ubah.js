@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (commit) { location.assign(result.data.url); return; }
             if (revision !== version) { summary.textContent = 'Rincian berubah. Lakukan preview ulang.'; return; }
             summary.textContent = result.data.items.map(i => `${i.tema} · qty ${i.qty} · Rp${i.harga} · bersih Rp${i.jumlah_bersih}`).join('\n')
-                + `\nTotal: Rp${result.data.header.total}\nLayout akan dilepas: ${result.data.detach}`
+                + `\nTotal: Rp${result.data.header.total}\nTambahan kelebihan bayar: Rp${result.data.additional}\nLayout akan dilepas: ${result.data.detach}`
                 + (result.data.approval ? '\nValidasi H07 diperlukan.' : '');
             save.disabled = false;
         } catch { summary.textContent = 'Respons tidak dikonfirmasi. Periksa nota sebelum mengirim ulang.'; }
