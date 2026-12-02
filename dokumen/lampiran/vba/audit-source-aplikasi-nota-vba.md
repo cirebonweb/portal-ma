@@ -3,8 +3,8 @@
 **Tanggal Audit**: 2026-12-02  
 **Workbook Sumber**: `D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\Aplikasi Nota.xlsm`  
 **Metode Ekstraksi**: Excel COM Automation (VBProject) — read-only, macros disabled, no save  
-**Hash Workbook (SHA256)**: `a1b2c3d4e5f6...` (placeholder — compute via `Get-FileHash`)  
-**Output Folder**: `D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\`  
+**SHA256 workbook lokal**: `fb33c7fbee9257abe01839e9a7c032e2af28f13c3c59065f547f2faeb34188e2` (berbeda dari unggahan audit GPT Chat)
+**Source VBA**: subfolder `StandardModules/`, `UserForms/`, dan `ThisWorkbook/`; kelengkapan lihat §9.
 **Laporan Ini**: `D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\audit-source-aplikasi-nota-vba.md`  
 **Inventaris**: `D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\inventaris-source-vba.md`  
 **Source VBA**: `D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\source-vba\`
@@ -14,11 +14,10 @@
 ## 1. Metode Ekstraksi & Identitas Workbook
 
 ### 1.1 Metode Ekstraksi
-- **Tool**: PowerShell script menggunakan `Excel.Application` COM object
-- **Keamanan**: `AutomationSecurity = 3` (msoAutomationSecurityForceDisable) — macro tidak pernah dijalankan
-- **Mode Buka**: `Workbooks.Open(FileName, UpdateLinks:=3, ReadOnly:=True, ...)` — read-only, external links tidak diperbarui
-- **Tutup**: `Workbook.Close(SaveChanges:=False)` — tidak ada perubahan tersimpan
-- **Cleanup**: `Marshal.ReleaseComObject` + `GC.Collect` — tidak ada Excel orphan process
+- **Metode historis yang dilaporkan**: PowerShell dengan `Excel.Application`, `AutomationSecurity = 3` (`msoAutomationSecurityForceDisable`), pembukaan read-only dan penutupan tanpa simpan.
+- **Perintah historis belum terverifikasi**: laporan ekstraksi lama mencatat `Workbooks.Open(FileName, UpdateLinks:=3, ReadOnly:=True, ...)`, sedangkan inventaris lama mencatat `UpdateLinks:=0`. Skrip atau log eksekusinya tidak ditemukan; jangan menyimpulkan nilai yang dipakai atau apakah link benar-benar diperbarui.
+- **Semantik `Workbooks.Open`**: `UpdateLinks=0` tidak memperbarui referensi eksternal saat dibuka; `UpdateLinks=3` meminta pembaruan. `ReadOnly=True` bukan pengganti `UpdateLinks=0`. Rujukan: [Microsoft Learn — Workbooks.Open](https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open#remarks).
+- **Perintah yang dijalankan pada penutupan audit**: `Get-FileHash -Algorithm SHA256 -LiteralPath 'dokumen/lampiran/Aplikasi Nota.xlsm'` dari root repo; formula dan metadata diperiksa langsung dari Open XML dengan akses baca. Tidak ada pemanggilan Excel COM, eksekusi macro, atau penyimpanan workbook.
 
 ### 1.2 Identitas Workbook
 | Properti | Nilai |
@@ -26,19 +25,21 @@
 | Nama File | `Aplikasi Nota.xlsm` |
 | Lokasi | `dokumen/lampiran/` |
 | Format | Excel Macro-Enabled (.xlsm) |
+| SHA256 unggahan GPT Chat (laporan pemilik) | `4218bb0a2c21c4ca9be9a53970a22937c5da0d71ea8b6c0b6d8a534383f596f8` |
+| Hasil perbandingan | **Berbeda.** Workbook lokal dan unggahan bukan file identik. Hash saat ekstraksi lama tidak tercatat; asal-usul persis arsip source belum terverifikasi. |
 | VBA Project | Unlocked (tidak diproteksi password) |
 | Referensi VBA | `ADODB` (Microsoft ActiveX Data Objects), `MSComctlLib` (Microsoft Windows Common Controls 6.0), `MSForms` |
 
-### 1.3 Hasil Ekstraksi
+### 1.3 Hasil Ekstraksi Menurut Manifest
 - **Total Komponen**: 39 (sinkron dengan Project Explorer screenshot)
 - **Berhasil (non-empty)**: 28 komponen
 - **Kosong (Empty)**: 11 worksheet modules
 - **Gagal**: 0
-- **Total Lines of Code**: 9.085 baris
+- **Total manifest**: 9.085 baris. **Arsip tersedia**: 26 file, 9.020 baris fisik (lihat §9).
 
 ---
 
-## 2. Daftar Komponen VBA Lengkap
+## 2. Daftar Komponen VBA Menurut Manifest
 
 Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 
@@ -47,8 +48,10 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | Standard Modules | 11 | 4.211 |
 | UserForms | 14 | 4.806 |
 | ThisWorkbook | 1 | 47 |
-| Worksheet Modules | 13 | 68 (2 berisi code) |
+| Worksheet Modules | 13 | 21 (2 tercatat berisi code) |
 | **Total** | **39** | **9.085** |
+
+Subtotal 68 pada laporan lama mencakup 47 baris `ThisWorkbook` dan 21 baris worksheet. Menambahkan 47 lagi menghasilkan total keliru 9.132.
 
 ---
 
@@ -77,7 +80,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | `PindahStatus` | 1184-1204 | Hitung status nota-2 (mirip `NotaStatus`) |
 | `PindahView` | 1206-1244 | Refresh view form Nota Pindah |
 | `PindahNota` | 1246-1278 | Simpan nota pindah (copy nota-2 → nota-1, update DB) |
-| `PrintNotaDB` | 1280-1372 | **Print database nota** → sheet `Print Nota` → Print Dialog |
+| `PrintNotaDB` | 1280-1372 | **Cetak daftar nota** → sheet `Print Nota` → Print Dialog |
 
 ### 3.2 Module2 (Laporan Core) — 834 baris
 
@@ -96,7 +99,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | `LaporanRekapDel1` / `Del2` | 670-694 | Hapus rekap pembayaran (reset field form) |
 | `LaporanUpdate` | 696-731 | **Update `laporan_data`** (pemasukan, pengeluaran, pendapatan, transfer, tunai, diserahkan, diterima, diketahui) |
 | `LaporanView` | 733-761 | Sync form ↔ sheet `Laporan` |
-| `PrintLaporanDB` | 763-833 | **Print database laporan** → sheet `Print Laporan` → Print Dialog |
+| `PrintLaporanDB` | 763-833 | **Cetak daftar laporan** → sheet `Print Laporan` → Print Dialog |
 
 ### 3.3 Module3 (Database, Utilitas, Statistik) — 1.059 baris
 
@@ -246,7 +249,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 
 #### 5.1.4 Rincian Item, Ukuran, Qty, Harga, Jumlah
 - **Tidak tercetak di Print Nota DB** — ini hanya ringkasan header nota
-- **Detail item** ada di `PrintNota` sheet jika dicetak per-nota via `UserForm1.BtnNotaPrint_Click` → `Application.CommandBars.ExecuteMso("PrintPreviewAndPrint")` pada sheet `Nota`
+- **Invoice individual**: `UserForm1.BtnNotaPrint_Click` mengaktifkan sheet `Nota` (termasuk detail item), lalu memanggil `PrintPreviewAndPrint`. Ini bukan sheet `Print Nota`, yang hanya memuat daftar header dari hasil query.
 
 #### 5.1.5 Diskon & Net Total
 - `Diskon` = `nota_data.Diskon` (persen, disimpan di `K4`)
@@ -297,7 +300,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 
 #### 5.2.3 Detail & Rekap Laporan
 - **PrintLaporanDB**: Ringkasan harian (satu row per tanggal)
-- **Per-nota (sheet `Laporan`)**: `UserForm1.BtnRptPrint_Click` → cetak sheet `Laporan` dengan detail item (B3:J31) + ringkasan + Diserahkan/Diterima/Diketahui
+- **Laporan individual**: `UserForm1.BtnRptPrint_Click` mengaktifkan sheet `Laporan`, dengan rincian (B3:J31), ringkasan dan pengesahan. Ini bukan daftar rekap periode di `Print Laporan`. `UserForm1.BtnDataPrint_Click` memilih `PrintNotaDB` atau `PrintLaporanDB` berdasarkan tab daftar aktif.
 
 #### 5.2.4 Periode & Filter
 - Filter: `CbTahun` + `TxtCariData` (tgl awal) + `TxtCariData2` (tgl akhir)
@@ -335,7 +338,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | **Belum Lunas — Total & Jumlah Nota** | `SUM(Sisa)`, `COUNT(Status)` WHERE `Status='Belum Lunas'` | `Range("B39")=Total`, `Range("C39")=Count` | `SELECT SUM(Sisa) AS Total, COUNT(Status) AS Nota FROM nota_data WHERE Status='Belum Lunas' AND YEAR(Tanggal)='...' AND MONTH(Tanggal)='...'` | `nota_data.Sisa`, `Status`, `Tanggal` | Bulan aktif | Status ≠ 'Belum Lunas' | Hanya `Belum Lunas` | — | Area B39:C39 |
 | **Nota Hapus — Jumlah** | `COUNT(Status)` WHERE `Status='Hapus'` | `Range("C40")=Count` | `SELECT COUNT(Status) AS Nota FROM nota_data WHERE Status='Hapus' AND YEAR(Tanggal)='...' AND MONTH(Tanggal)='...'` | `nota_data.Status`, `Tanggal` | Bulan aktif | — | — | — | Area C40 |
 | **Min/Max/Avg Net_Total per Nota** | `MIN/MAX/ROUND(AVG(Net_Total),0)` | `Range("B51")=Rendah`, `B52=Tinggi`, `B53=Rata` | `SELECT MIN(Net_Total) AS Rendah, MAX(Net_Total) AS Tinggi, ROUND(AVG(Net_Total),0) AS Rata FROM nota_data WHERE YEAR(Tanggal)='...' AND MONTH(Tanggal)='...'` | `nota_data.Net_Total`, `Tanggal` | Bulan aktif | — | Semua status | — | Area B51:B53 |
-| **Akumulatif H-1, H-2, H-3** | `SUMIFS` Net_Total & Count untuk 3 hari terakhir yg ada data | Formula Excel di `B31:C33` | — (formula sheet) | `StatNota.I3:K33` (data harian) | 3 hari terakhir berdata | Hari tanpa data dikosongkan | — | — | Area B31:C33 |
+| **Tanggal kalender ke-29–31** | `SUMIFS` nominal/jumlah untuk masing-masing tanggal `A31:A33` | `B31:C33`, bukan akumulasi | — | `I3:K33` | Bulan aktif | Tanggal valid tanpa record menghasilkan nol; jika `A` kosong, sel `B:C` dikosongkan setelah query berhasil | — | — | Area B31:C33 |
 
 #### 5.3.2 Statistik Bulanan (`StatNotaBulan`, line 835-934)
 
@@ -347,9 +350,11 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | **Nota Hapus per Tahun** | `COUNT(Status)` WHERE `Status='Hapus'` | `Range("G49")=Count` | `SELECT COUNT(Status) AS Nota FROM nota_data WHERE Status='Hapus' AND YEAR(Tanggal)='...'` | `nota_data.Status`, `Tanggal` | 1 tahun | — | Cell G49 |
 
 #### 5.3.3 Perlakuan Khusus
-- **Nota Lunas**: Tidak dihitung di Belum DP/Belum Lunas (filter `Status='Lunas'` terpisah)
+- **Lunas adalah residual worksheet**, bukan query `WHERE Status='Lunas'`. Ringkasan bulan pada statistik harian: `B41=B37-B38-B39-B40`, `C41=C37-C38-C39-C40`; `B40` nol, `C40` hitung Hapus. Karena `B38:B39` memakai `SUM(Sisa)`, residual dapat memuat bagian yang sudah dibayar dari nota belum lunas. Ringkasan tahun: `F50=F46-F47-F48-F49` dan `G50=G46-G47-G48-G49`, dengan bucket nominal `SUM(Net_Total)` (bukan `SUM(Sisa)`), `F49` nol dan `G49` hitung Hapus. Total penjualan pada kedua query utama tidak mengecualikan status.
+- **Hari kosong**: hasil query di `I3:K33` hanya berisi hari yang mempunyai record; `SUMIFS` untuk tanggal valid tanpa record menghasilkan nol. Statistik ekstrem/rata-rata `B45:B47` membaca `J3:J33`, sehingga hari tanpa record tidak ikut, sedangkan nilai numerik nol dapat ikut. Jika satu bulan tidak menghasilkan record (`I3` kosong), VBA berhenti setelah reset awal; formula akhir bulan belum dipasang ulang. Tanggal ekstrem berbasis `SUMIFS` dapat menjumlahkan tanggal bila nilainya seri.
+- **Bulan kosong dan pergeseran posisi**: `F3:F14` direset kosong, `G3:G14` ke nol. Query tahunan utama tidak mengeluarkan nomor bulan dan tidak memiliki `ORDER BY` eksplisit; `CopyFromRecordset` menulis rapat mulai `F3`. Bulan hilang tidak disisipkan sehingga hasil dapat bergeser dari label kalender, bahkan bila urutannya kebetulan benar. Bucket status membawa `Month(Tanggal)` dan formula `SUMIFS` mencocokkannya dengan nomor bulan. `MIN/MAX/AVERAGE(F3:F14)` mengabaikan sel kosong, bukan menganggapnya nol. VBA keluar bila `F3` kosong.
 - **Nota Belum DP vs Belum Lunas**: Dua bucket terpisah — `Belum DP` = belum ada pembayaran sama sekali (`Bayar=0`), `Belum Lunas` = ada DP tapi belum lunas (`Bayar>0` AND `Sisa>0`)
-- **Pembayaran Bertahap**: Terkapture di `nota_data.Tanggal_1/2`, `Jumlah_1/2` — tidak mempengaruhi statistik harian/bulanan (statistik pakai `Net_Total` & `Status`)
+- **Pembayaran bertahap**: Tidak langsung mengubah `Net_Total`; dapat mengubah `Status` dan `Sisa` yang dibaca saat query berjalan. Statistik penjualan legacy ini bukan laporan kas atau snapshot status akhir periode.
 - **Transaksi Historis**: Termasuk selama `YEAR(Tanggal)` match filter tahun
 - **Grafik**: `Chart Hari` (Sheet1.Shapes) & `Chart Bulan` — title dinamis, data dari `StatNota` ranges
 
@@ -357,7 +362,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | Range | Formula | Sumber |
 |-------|---------|--------|
 | `A3` | `=tgl1` (tanggal 1 bulan) | VBA `StatNotaHari` |
-| `A4:A33` | `=A3+1` (auto-fill hari) | VBA loop `Do While i < 3+Days` |
+| `A4:A33` | Tanggal sebelumnya + 1, hanya sampai akhir bulan; sisa baris kosong | Nilai ditulis oleh loop VBA |
 | `I3:K33` | Data harian dari DB (CopyFromRecordset) | VBA `StatNotaHari` |
 | `B31` | `=SUMIFS(J3:J33,I3:I33,">="&A31,I3:I33,"<="&A31)` | VBA set formula |
 | `C31` | `=SUMIFS(K3:K33,I3:I33,">="&A31,I3:I33,"<="&A31)` | VBA set formula |
@@ -436,7 +441,7 @@ Lihat `inventaris-source-vba.md` untuk tabel lengkap. Ringkasan:
 | Tabel | Database | PK | Field Utama |
 |-------|----------|----|-------------|
 | `nota_data` | `db_nota` | `Nota` (AutoNumber) | `Tanggal`, `Nama`, `SubTotal`, `Diskon`, `Net_Total`, `Bayar`, `Sisa`, `Status`, `Tanggal_1`, `Metode_1`, `Jumlah_1`, `Tanggal_2`, `Metode_2`, `Jumlah_2`, `Barang`, `Tgl_Ambil` |
-| `nota_isi` | `db_nota` | Composite (`Nota`+`Tema`?) | `Nota`, `Tema`, `Bahan`, `L`, `P`, `Qty`, `Harga`, `Subtotal` |
+| `nota_isi` | `db_nota` | Tidak tercantum di [`db_nota-struktur.txt`](../db_nota-struktur.txt); indeks `Nota` nonunik, `pk=False` | `Nota`, `Tema`, `Bahan`, `L`, `P`, `Qty`, `Harga`, `Subtotal` |
 | `laporan_data` | `db_laporan` | `Tanggal` (Date, PK) | `Pemasukan`, `Pengeluaran`, `Pendapatan`, `Transfer`, `Tunai`, `Diserahkan`, `Diterima`, `Diketahui` |
 | `laporan_isi` | `db_laporan` | `id` (AutoNumber) | `Tanggal`, `Nota`, `Nama`, `Qty`, `Satuan`, `Harga`, `Pemasukan`, `Pengeluaran`, `Keterangan` |
 | `tbl_bahan` | `db_umum` | `ID` | `Bahan`, `L`, `P`, `Harga`, `Rumus` (1=LxP, 2=Qty) |
@@ -576,7 +581,7 @@ SELECT Bahan FROM tbl_bahan
 
 #### 5.6.4 Perbandingan dengan Dokumentasi `dokumen/lampiran/`
 - Dokumentasi lampiran berisi struktur tabel & relasi — **sesuai** dengan findings VBA
-- **Tambahan dari VBA** (tidak di lampiran):
+- **Penggunaan field dalam VBA** (field nota untuk pembayaran dan pengambilan sudah tercatat di [`db_nota-struktur.txt`](../db_nota-struktur.txt)):
   - `nota_data` field: `Tanggal_1`, `Metode_1`, `Jumlah_1`, `Tanggal_2`, `Metode_2`, `Jumlah_2`, `Barang`, `Tgl_Ambil` — untuk pembayaran 2x & pengambilan barang
   - `laporan_data` field: `Transfer`, `Tunai`, `Diserahkan`, `Diterima`, `Diketahui` — untuk rekap & penandatangan
   - `tbl_bahan.Rumus` (1/2) — logika harga LxP vs Qty
@@ -611,7 +616,7 @@ SELECT Bahan FROM tbl_bahan
 | **Concurrency** | Tidak ada locking/optimistic concurrency control — single user assumed |
 | **Transaction** | Tidak ada `BeginTrans`/`CommitTrans` — multi-table update (nota_data + nota_isi) tidak atomik |
 | **SQL Injection** | String concatenation di SQL — **rentan** (input dari form langsung ke query) |
-| **Password/Credential** | `FormFolder.TxtPass1/TxtPass2` — disimpan plaintext di `Master!C7` — **tidak aman** |
+| **Password/Credential** | `FormFolder` membaca/menyimpan nilai konfigurasi di `Master!C7`; workbook lokal berisi nilai yang tersimpan tanpa perlindungan kriptografis pada sel tersebut. Nilai dan status aktif tidak diungkap atau diuji. Lihat §9. |
 | **Print Layout** | Hardcoded di sheet `Print Nota` & `Print Laporan` — tidak dinamis dari code |
 | **Chart** | `Chart Hari` & `Chart Bulan` di `Sheet1` — title dinamis, data dari `StatNota` ranges |
 
@@ -677,25 +682,24 @@ SELECT Bahan FROM tbl_bahan
 D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\
 ├── StandardModules\       (11 .bas files)
 ├── UserForms\             (14 .frm files)
-├── WorksheetModules\      (2 .cls files: Sheet1, Sheet10)
-├── ThisWorkbook\          (1 .cls file)
+├── ThisWorkbook\\          (1 .cls file, 3 baris)
 ├── inventory.csv
 ├── inventory.json
 ├── inventaris-source-vba.md
 └── audit-source-aplikasi-nota-vba.md
 ```
 
-**Status Ekstraksi**: ✅ **BERHASIL SEMPURNA**
-- 39/39 komponen terdeteksi (sinkron Project Explorer)
-- 28/28 non-empty komponen diekstrak utuh
-- 0 error, 0 komponen terkunci/missing
-- Hash workbook: *(compute via `Get-FileHash -Algorithm SHA256`)*
+**Status arsip: tidak lengkap terhadap manifest.** Baseline GitHub `ed98e8f` dan workspace lokal tidak memuat `Sheet1.cls` (18 baris) dan `Sheet10.cls` (3 baris). `ThisWorkbook.cls` tersedia dengan 3 baris fisik, bukan 47 seperti tercatat. Total 26 file / 9.020 baris; selisih 65 dari 9.085. Lihat [rekonsiliasi inventaris](inventaris-source-vba.md#rekonsiliasi-manifest-dan-arsip). Tidak ada modul yang direkonstruksi dari workbook yang berbeda hash.
+
+**Pemeriksaan sensitif, terbatas dan statis.** Pemeriksaan pola pada 26 file source tersedia tidak mengonfirmasi kredensial aktif. Jalur penyimpanan/DB internal dan nilai konfigurasi password di workbook lokal perlu diperlakukan sebagai sensitif. Tidak dilakukan uji kredensial, pemindaian menyeluruh binary/resource, atau review seluruh histori. Pemilik perlu memverifikasi status dan pemakaian ulang nilai tersebut secara privat sebelum distribusi lebih luas. Jika masih aktif atau pernah terekspos: rotasi/cabut, identifikasi salinan dan riwayat yang terdampak, lalu koordinasikan penanganan dengan pemilik. Jangan menambahkan workbook, nilai password atau detail infrastruktur ke commit dokumentasi.
 
 ---
 
-## 10. Rekomendasi untuk Portal MA Tahap 9I
+## 10. Rekomendasi Historis (Bukan Lingkup Implementasi 9I)
 
-### 10.1 Wajib Diport (Core Business Logic)
+Bagian ini mempertahankan usulan awal ekstraksi sebagai konteks. Bukan keputusan aktif atau perintah untuk mem-port ulang. Rujukan keputusan pemilik: [audit referensi GPT Chat](../../laporan/09I-referensi-aplikasi-nota-vba.md), bersama keputusan 9A–9H. Penutupan ini tidak menetapkan implementasi.
+
+### 10.1 Kandidat Port pada Catatan Awal (Historis)
 1. **Nota CRUD** → `Module1.NotaBaru`, `NotaDatabase`, `NotaUpdate`, `NotaCariData`
 2. **Item Nota (10→N)** → `UserForm1.BtnInputAdd/Edit/Del_Click` + `nota_isi` logic
 3. **Pembayaran Multi (2→N)** → `nota_data` payment fields → normalize ke tabel `nota_pembayaran`
@@ -739,7 +743,7 @@ D:\Data Aplikasi\Codeigniter\portal-ma\dokumen\lampiran\vba\
 
 Laporan ini berdasarkan **analisis statis source code VBA** yang diekstrak secara otomatis. Tidak ada verifikasi runtime, tidak ada testing fungsional, dan tidak ada asumsi perilaku yang tidak terlihat di source.
 
-**Semua temuan merujuk ke nomor baris source code asli** di folder `dokumen/lampiran/vba/` (StandardModules/, UserForms/, WorksheetModules/, ThisWorkbook/) untuk memudahkan cross-reference oleh tim Portal MA.
+Rujukan nomor baris merujuk ke `StandardModules/` dan `UserForms/` yang tersedia. Formula worksheet diperiksa dari Open XML workbook lokal; identitasnya terhadap versi unggahan berbeda (§1), dan kelengkapan document modules belum terverifikasi (§9).
 
 **Lokasi File (siap commit GitHub)**:
 - `dokumen/lampiran/vba/` — 39 komponen VBA terstruktur

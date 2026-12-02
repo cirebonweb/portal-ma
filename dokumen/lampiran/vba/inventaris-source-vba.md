@@ -4,17 +4,20 @@
 **Metode**: Excel COM Automation (VBProject) — read-only, macros disabled, no save  
 **Workbook**: `dokumen/lampiran/Aplikasi Nota.xlsm`  
 **Total Komponen**: 39 (1 ThisWorkbook + 13 Worksheet + 14 UserForm + 11 Standard Module)  
-**Total Baris Source**: 9.085  
-**Status Ekstraksi**: 28 berhasil, 11 kosong (worksheet tanpa code), 0 gagal
+**Total baris tercatat dalam manifest**: 9.085.
+
+**Status menurut manifest**: 28 nonkosong (`Success`), 11 kosong (`Empty`), 0 gagal.
+
+**Arsip terverifikasi**: 26 file source, 9.020 baris fisik; dua modul tidak tersedia dan satu file lebih pendek dari manifest.
 
 ---
 
 ## Ringkasan Komponen
 
-| No | Nama | Jenis | Baris | Status | File Output |
+| No | Nama | Jenis | Baris (manifest) | Status (manifest) | Artefak pada baseline dan lokal |
 |----|------|-------|-------|--------|-------------|
-| 1 | ThisWorkbook | ThisWorkbook | 47 | Success | `ThisWorkbook/ThisWorkbook.cls` |
-| 2 | Sheet1 (Home) | Worksheet | 18 | Success | `WorksheetModules/Sheet1.cls` |
+| 1 | ThisWorkbook | ThisWorkbook | 47 | Success | `ThisWorkbook/ThisWorkbook.cls` (3 baris fisik) |
+| 2 | Sheet1 (Home) | Worksheet | 18 | Success | Tidak tersedia |
 | 3 | Sheet2 | Worksheet | 0 | Empty | — |
 | 4 | Sheet3 | Worksheet | 0 | Empty | — |
 | 5 | Sheet4 | Worksheet | 0 | Empty | — |
@@ -23,7 +26,7 @@
 | 8 | Sheet7 | Worksheet | 0 | Empty | — |
 | 9 | Sheet8 | Worksheet | 0 | Empty | — |
 | 10 | Sheet9 | Worksheet | 0 | Empty | — |
-| 11 | Sheet10 | Worksheet | 3 | Success | `WorksheetModules/Sheet10.cls` |
+| 11 | Sheet10 | Worksheet | 3 | Success | Tidak tersedia |
 | 12 | Sheet11 | Worksheet | 0 | Empty | — |
 | 13 | Sheet12 | Worksheet | 0 | Empty | — |
 | 14 | Sheet13 | Worksheet | 0 | Empty | — |
@@ -92,14 +95,23 @@
 | **TampilProgres** | Progress bar modeless dengan timer (SetTimer/KillTimer) | 42 |
 | **LaporanInfo** | Input Diserahkan/Diterima/Diketahui untuk laporan harian | 62 |
 
-### Worksheet Modules (13) — 68 baris
+### Worksheet Modules (13) — 21 baris dalam manifest
 
 | Sheet | Baris | Catatan |
 |-------|-------|---------|
-| Sheet1 (Home) | 18 | Event worksheet (likely `SelectionChange`/`Activate`) |
-| Sheet10 | 3 | Minimal code |
-| Sheet2-9, 11-13 | 0 | Kosong (Empty) |
-| ThisWorkbook | 47 | Event workbook (`Open`, `BeforeClose`, dll) |
+| Sheet1 (Home) | 18 | Source tidak tersedia dalam arsip; isi tidak diverifikasi |
+| Sheet10 | 3 | Source tidak tersedia dalam arsip; isi tidak diverifikasi |
+| Sheet2–9, 11–13 | 0 | Tercatat kosong dalam manifest |
+
+### ThisWorkbook (1) — 47 baris dalam manifest
+
+File yang tersedia hanya 3 baris fisik; 44 baris selisih belum terjelaskan.
+
+### Rekonsiliasi manifest dan arsip
+
+- `inventory.csv` dan `inventory.json` mencatat 39 komponen dengan nilai yang konsisten. Kolom `Type`/`Subdir` pada manifest historis mengelompokkan semua 14 document modules di bawah `ThisWorkbook`; nilai itu bukan bukti bahwa setiap file ada. Manifest dipertahankan sebagai catatan ekstraksi.
+- Subtotal yang benar: 4.211 (11 standard modules) + 4.806 (14 UserForms) + 47 (`ThisWorkbook`) + 21 (13 worksheet modules) = **9.085**. Angka **9.132** menghitung ulang 47 baris `ThisWorkbook`: subtotal 68 sebenarnya gabungan 47 + 21.
+- Tree GitHub baseline `ed98e8f` dan working tree lokal sama-sama tidak memuat `Sheet1.cls` atau `Sheet10.cls`, baik di `WorksheetModules/` maupun `ThisWorkbook/`. Arsip memuat 11 `.bas` (4.211), 14 `.frm` (4.806), dan satu `.cls` (3): **26 file / 9.020 baris fisik**, dihitung per baris termasuk baris kosong. Selisih terhadap manifest: **65 baris** (18 + 3 tidak tersedia, 44 selisih `ThisWorkbook`). Jangan menyatakan arsip lengkap tanpa artefak tambahan dari pemilik.
 
 ---
 
@@ -117,9 +129,7 @@
 
 ## Catatan Ekstraksi
 
-- **Metode**: Excel COM Automation via PowerShell — `Application.AutomationSecurity = msoAutomationSecurityForceDisable`, `Workbooks.Open(..., ReadOnly:=True, UpdateLinks:=0)`
-- **Tidak ada** modifikasi workbook asli, tidak ada penurunan keamanan macro permanen
-- **Proteksi VBA**: Project tidak terkunci (unlocked), ekstraksi penuh berhasil
-- **UserForm Resources**: Designer code tidak diekstrak terpisah (tersimpan dalam `.frm` sebagai form binary)
+- **Metode historis yang dilaporkan**: Excel COM via PowerShell, `AutomationSecurity = 3`, workbook read-only, ditutup tanpa simpan. Catatan lama berbeda soal `UpdateLinks`; lihat [audit ekstraksi §1](audit-source-aplikasi-nota-vba.md). Penutupan audit tidak menjalankan Excel COM atau macro.
+- **UserForm Resources**: hanya file `.frm` yang tersedia dalam arsip; resource/designer biner tidak diverifikasi.
 - **Output**: Folder `dokumen/lampiran/vba/` dengan struktur flat per jenis komponen
 - **Inventory**: `dokumen/lampiran/vba/inventory.csv` & `inventory.json` untuk referensi terstruktur
