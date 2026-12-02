@@ -10,7 +10,7 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9D | [Nota penjualan](09D-nota-penjualan.md) | **Ditutup teknis; R9D-01–03 lulus** | 2 Desember 2026 (WIB) | Kalkulasi `111242a`, integrasi/UI `cdd4b74`, penutup `486c2a8` — push berhasil | 29 test/2.041 assertion, 606 HTTP termasuk Edge, 21 integrasi nota, 17 regresi master dan suite migration. |
 | 9E | [Pembayaran](09E-pembayaran.md) | **Diterima GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Penerimaan inti `d29c022`, penutup `c32ff9d` | Snapshot nama, presisi BIGINT dan perlindungan bukti ditutup; kesiapan produksi tetap di 9I. |
 | 9F | [Laporan Harian Digital Printing](09F-laporan-harian.md) | **Ditutup; R9F-01/02 lulus** | 2 Desember 2026 (WIB) | Inti `ea37660`; penerimaan `1ae5880` | 34 tes PHPUnit, 18 verifikasi integrasi laporan, 666 verifikasi HTTP termasuk Edge. |
-| 9G | [Perubahan Nota, Koreksi Pembayaran dan Refund](09G-perubahan-nota-refund.md) | **Jalur teruji; belum ditutup** | 2 Desember 2026 (WIB) | Implementasi `f32bc93` | Refund terpisah sesudah edit ditahan; 9H belum dimulai. |
+| 9G | [Perubahan Nota, Koreksi Pembayaran dan Refund](09G-perubahan-nota-refund.md) | **Selesai diuji; siap evaluasi akhir** | 2 Desember 2026 (WIB) | Inti `f32bc93`; migration `7a9d06f`; refund `335052e` | Dasar refund persisten, H10/H11 langsung dan terpisah. 9H belum dimulai. |
 
 ## Ketentuan pembaruan
 

@@ -296,7 +296,7 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9D | Ditutup teknis setelah R9D-01–03; pembuatan, daftar/detail nota resmi, allocator, snapshot, kalkulasi, preview wajib dan validasi H07. |
 | 9E | Ditutup setelah penerimaan GPT Chat: pembayaran atomik, bukti privat, snapshot nama konsumen dan perlindungan bukti saat hasil commit tidak pasti. |
 | 9F | Ditutup setelah evaluasi GPT Chat; menu, filter rincian dan proteksi revisi H15–H18 lulus uji. |
-| 9G | [Edit/batal nota, koreksi pembayaran, dan refund](laporan/09G-perubahan-nota-refund.md): jalur teruji tersedia; refund terpisah setelah edit menunggu keputusan asal kelebihan bayar. |
+| 9G | [Edit/batal nota, koreksi pembayaran, dan refund](laporan/09G-perubahan-nota-refund.md): selesai diuji, termasuk dasar refund persisten dan pencatatan terpisah; siap evaluasi akhir. |
 | 9H | Pengambilan manual/SPB dan Penawaran; status produksi minimum. |
 | 9I | Setelah inti ekosistem nota 9D–9H stabil: integrasi, print-out nota, statistik/dashboard bisnis dan fitur pelengkap sesuai bukti kebutuhan; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
 | 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
