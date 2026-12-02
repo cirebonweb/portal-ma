@@ -1,0 +1,314 @@
+﻿[
+    {
+        "Name":  "ThisWorkbook",
+        "Type":  "ThisWorkbook",
+        "Lines":  47,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet1",
+        "Type":  "ThisWorkbook",
+        "Lines":  18,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet2",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "FormFolder",
+        "Type":  "UserForm",
+        "Lines":  301,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "Module1",
+        "Type":  "StandardModule",
+        "Lines":  1372,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "Sheet4",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet5",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet6",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet7",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet8",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet9",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet10",
+        "Type":  "ThisWorkbook",
+        "Lines":  3,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Sheet11",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Module2",
+        "Type":  "StandardModule",
+        "Lines":  834,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "CalendarForm",
+        "Type":  "UserForm",
+        "Lines":  1709,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "ProgressBar1",
+        "Type":  "UserForm",
+        "Lines":  18,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "Module3",
+        "Type":  "StandardModule",
+        "Lines":  1059,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "Sheet3",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "Module4",
+        "Type":  "StandardModule",
+        "Lines":  288,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "FormTransfer",
+        "Type":  "UserForm",
+        "Lines":  126,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "UserForm1",
+        "Type":  "UserForm",
+        "Lines":  1412,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "LaporanInfo",
+        "Type":  "UserForm",
+        "Lines":  62,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "Sheet12",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "UserForm2",
+        "Type":  "UserForm",
+        "Lines":  77,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "Module5",
+        "Type":  "StandardModule",
+        "Lines":  47,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "Module6",
+        "Type":  "StandardModule",
+        "Lines":  92,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "Module7",
+        "Type":  "StandardModule",
+        "Lines":  46,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "Module8",
+        "Type":  "StandardModule",
+        "Lines":  37,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "FormUmum",
+        "Type":  "UserForm",
+        "Lines":  563,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "FormInputBahan",
+        "Type":  "UserForm",
+        "Lines":  93,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "FormInputKsn",
+        "Type":  "UserForm",
+        "Lines":  80,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "FormInputHarga",
+        "Type":  "UserForm",
+        "Lines":  82,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "FormSatuan",
+        "Type":  "UserForm",
+        "Lines":  163,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "Sheet13",
+        "Type":  "ThisWorkbook",
+        "Lines":  0,
+        "Status":  "Empty",
+        "Error":  "",
+        "Subdir":  "ThisWorkbook"
+    },
+    {
+        "Name":  "TampilLoading",
+        "Type":  "UserForm",
+        "Lines":  78,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "ModAnimasi",
+        "Type":  "StandardModule",
+        "Lines":  161,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "TampilProgres",
+        "Type":  "UserForm",
+        "Lines":  42,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "UserForms"
+    },
+    {
+        "Name":  "ModFungsi",
+        "Type":  "StandardModule",
+        "Lines":  183,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    },
+    {
+        "Name":  "WinAPI",
+        "Type":  "StandardModule",
+        "Lines":  92,
+        "Status":  "Success",
+        "Error":  "",
+        "Subdir":  "StandardModules"
+    }
+]
