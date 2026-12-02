@@ -63,6 +63,7 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->post('simpan', 'Nota::simpan', ['filter' => 'printingAction:printing.h03']);
         $routes->post('tabel', 'Nota::tabel');
         $routes->get('detail/(:num)', 'Nota::detail/$1');
+        $routes->get('cetak/(:num)', 'Nota::cetak/$1');
         $routes->get('ubah/(:num)', 'NotaPerubahan::form/$1', ['filter' => 'printingAction:printing.h04']);
         $routes->post('ubah/(:num)/preview', 'NotaPerubahan::preview/$1', ['filter' => 'printingAction:printing.h04']);
         $routes->post('ubah/(:num)', 'NotaPerubahan::save/$1', ['filter' => 'printingAction:printing.h04']);
@@ -94,11 +95,13 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('', 'Laporan::index');
         $routes->post('tabel', 'Laporan::tabel');
         $routes->get('detail/(:num)', 'Laporan::detail/$1');
+        $routes->get('cetak/(:num)', 'Laporan::cetak/$1');
         foreach (\App\Libraries\PrintingReportService::PERMISSIONS as $action => $permission) {
             $routes->post($action . '/(:num)', 'Laporan::mutasi/$1/' . $action, ['filter' => 'printingAction:printing.' . $permission]);
         }
     });
     $routes->get('log-laporan', 'Laporan::riwayat', ['filter' => 'crbAkses:printing.laporan']);
+    $routes->get('statistik', 'Statistik::index', ['filter' => 'crbAkses:printing.statistik']);
     $routes->get('konsumen', 'Konsumen::index');
     $routes->get('bahan-jenis', 'BahanJenis::index');
     $routes->get('produk', 'Produk::index');

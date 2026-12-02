@@ -33,6 +33,7 @@ class CrbAkses extends BaseConfig
         'printing.penawaran'     => ['admin_keuangan', 'manajemen', 'supervisor'],
         'printing.pembayaran'    => ['cs', 'admin_keuangan', 'manajemen'],
         'printing.laporan'       => ['cs', 'supervisor', 'admin_keuangan', 'manajemen'],
+        'printing.statistik'     => ['supervisor', 'manajemen'],
         'printing.pengambilan'   => ['cs', 'operator', 'kepala_produksi', 'supervisor'],
         'printing.harga'         => ['supervisor', 'manajemen'],
     ];

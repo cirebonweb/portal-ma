@@ -7,6 +7,7 @@ use App\Libraries\PrintingAccess;
 use App\Libraries\PrintingNotaCalculator;
 use App\Libraries\PrintingNotaService;
 use App\Libraries\PrintingReportService as Report;
+use App\Libraries\PrintingReadSnapshot;
 use App\Models\PrintingReportModel;
 use Cirebonweb\Libraries\TabelLibrari;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -61,24 +62,8 @@ class Laporan extends BaseController
             try { $filters[$field] = $value === null || $value === '' ? null : PrintingNotaCalculator::integer($value, 2, $field); }
             catch (\DomainException) { throw PageNotFoundException::forPageNotFound(); }
         }
-        // A concurrent payment or handoff must not mix different committed revisions on one page.
-        if (!$this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ') || !$this->db->transBegin()) {
-            throw new \RuntimeException('Snapshot laporan tidak tersedia.');
-        }
-        $committed = false;
-        try {
-            $report = $this->model->headers()->where('l.id', $id)->get()->getRowArray();
-            if (!$report) throw PageNotFoundException::forPageNotFound();
-            $details = $this->model->details($id);
-            $gross = $this->model->gross($id);
-            $refunds = $this->model->refunds($id);
-            $logs = $this->model->logs($id)->orderBy('g.id', 'desc')->get()->getResultArray();
-            $revision = $this->model->revision($report, $details, $refunds, $logs[0]['id'] ?? null);
-            if (!$this->db->transStatus() || !$this->db->transCommit()) throw new \RuntimeException('Snapshot laporan tidak tersedia.');
-            $committed = true;
-        } finally {
-            if (!$committed) $this->db->transRollback();
-        }
+        ['report' => $report, 'details' => $details, 'gross' => $gross, 'refunds' => $refunds, 'logs' => $logs] = $this->snapshot($id, true);
+        $revision = $this->model->revision($report, $details, $refunds, $logs[0]['id'] ?? null);
         $details = array_filter($details, static function ($row) use ($filters) {
             foreach ($filters as $field => $value) {
                 if ($value !== null && ($row[$field] === null || (int) $row[$field] !== $value)) return false;
@@ -92,6 +77,23 @@ class Laporan extends BaseController
         }
         return view('printing/laporan/detail', ['pageTitle' => 'Detail Laporan Harian', 'report' => $report, 'actions' => $actions,
             'details' => $details, 'gross' => $gross, 'refunds' => $refunds, 'logs' => $logs, 'revision' => $revision, 'filters' => $filters]);
+    }
+
+    public function cetak(int $id): string
+    {
+        $data = $this->snapshot($id, false);
+        return view('printing/laporan/cetak', $data + ['title' => 'Laporan Harian ' . $data['report']['tanggal'],
+            'back' => site_url('printing/laporan/detail/' . $id), 'landscape' => true]);
+    }
+
+    private function snapshot(int $id, bool $includeLogs): array
+    {
+        return PrintingReadSnapshot::read($this->db, function () use ($id, $includeLogs): array {
+            $report = $this->model->headers()->where('l.id', $id)->get()->getRowArray();
+            if (!$report) throw PageNotFoundException::forPageNotFound();
+            return ['report' => $report, 'details' => $this->model->details($id), 'gross' => $this->model->gross($id),
+                'refunds' => $this->model->refunds($id), 'logs' => $includeLogs ? $this->model->logs($id)->orderBy('g.id', 'desc')->get()->getResultArray() : []];
+        });
     }
 
     public function mutasi(int $id, string $action)

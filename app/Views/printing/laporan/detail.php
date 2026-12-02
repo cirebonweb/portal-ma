@@ -13,6 +13,7 @@ $labels = ['serah' => 'Serahkan', 'terima' => 'Terima dan kunci', 'tahu' => 'Cat
 <section class="content"><div class="container-fluid">
 <p><a href="<?= site_url('printing/laporan') ?>">Laporan Harian</a> · <a href="<?= site_url('printing/log-laporan') ?>">Riwayat Laporan</a></p>
 <div class="card"><div class="card-body">
+<p><a class="btn btn-secondary" href="<?= site_url('printing/laporan/cetak/' . $report['id']) ?>">Pratinjau cetak laporan</a></p>
 <h2><?= $value($report['tanggal']) ?> · <?= $value(Report::SHIFT[$report['shift']] ?? null) ?> · <?= $value(Report::STATUS[$report['status']] ?? null) ?></h2>
 <?php if ($legacy): ?><p>Laporan legacy hanya-baca. Ringkasan neto mengikuti header historis; bruto per metode berasal dari rincian yang tersedia.</p>
 <?php else: ?><p>Jadwal setoran: <?= (int) $report['shift'] === 1 ? 'sore hari pada tanggal laporan' : 'pagi hari tanggal ' . esc(date('Y-m-d', strtotime($report['tanggal'] . ' +1 day'))) ?>.</p><?php endif ?>

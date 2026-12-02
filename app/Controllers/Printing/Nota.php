@@ -5,6 +5,7 @@ namespace App\Controllers\Printing;
 use App\Controllers\BaseController;
 use App\Libraries\PrintingAccess;
 use App\Libraries\PrintingNotaService;
+use App\Libraries\PrintingReadSnapshot;
 use App\Models\NotaModel;
 use Cirebonweb\Libraries\TabelLibrari;
 
@@ -85,6 +86,23 @@ class Nota extends BaseController
         $this->session->set('printing_nota_tokens', array_slice($tokens, -20, null, true));
         return view('printing/nota/form', ['pageTitle' => 'Buat Nota', 'submitToken' => $token,
             'canH07' => (new PrintingAccess())->allows('printing.h07', auth()->user())]);
+    }
+
+    public function cetak(int $id): string
+    {
+        $payments = aksesModul('printing.pembayaran') && $this->request->getGet('pembayaran') === '1';
+        $pickup = aksesModul('printing.pengambilan') && $this->request->getGet('pengambilan') === '1';
+        $data = PrintingReadSnapshot::read($this->db, function () use ($id, $payments, $pickup): array {
+            $nota = $this->model->detail($id, false) ?? throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+            return $nota + ['payments' => $payments ? $this->db->table('dp_nota_bayar')->select('urutan,tgl_bayar,metode_bayar,uang_bayar,is_legacy')
+                ->where('nota_id', $id)->orderBy('urutan')->get()->getResultArray() : null,
+                'refunds' => $payments ? $this->db->table('dp_nota_refund')->select('tgl_refund,metode_refund,nominal')->where('nota_id', $id)->orderBy('id')->get()->getResultArray() : [],
+                'pickups' => $pickup ? $this->db->table('dp_pengambilan p')->select('p.no_spb,p.tgl_pengambilan,p.nama_pengambil,i.kode,d.qty')
+                    ->join('dp_pengambilan_isi d', 'd.pengambilan_id=p.id')->join('dp_nota_isi i', 'i.id=d.nota_isi_id AND i.nota_id=p.nota_id')
+                    ->where('p.nota_id', $id)->where('p.batal_at', null)->orderBy('p.id')->orderBy('i.urutan_item')->get()->getResultArray() : null];
+        });
+        return view('printing/nota/cetak', $data + ['canPrintPayments' => aksesModul('printing.pembayaran'), 'canPrintPickup' => aksesModul('printing.pengambilan'),
+            'title' => 'Nota ' . $data['header']['no_nota'], 'back' => site_url('printing/nota/detail/' . $id), 'landscape' => false]);
     }
 
     private function payload(): array
