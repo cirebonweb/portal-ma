@@ -75,10 +75,8 @@ final class PrintingNotaChanges
                         'status_cetak' => $isService ? 4 : 1, 'status_barang' => $isService ? 1 : 0, 'created_at' => $now]));
                 }
             }
-            $physical = array_filter($plan['items'], static fn ($i) => (int) $i['kategori_snapshot'] === 0);
-            $hasTaken = array_filter($physical, static fn ($i) => PrintingNotaCalculator::decimal($i['qty_diambil'] ?? '0', 999999999, 'Qty diambil') > 0);
             $paid = (int) $state['header']['bayar'];
-            $header += ['status_barang' => !$physical ? 1 : ($hasTaken ? 2 : 0), 'status_nota' => $paid >= $header['total'] ? 2 : ($paid > 0 ? 1 : 0),
+            $header += ['status_barang' => PrintingPickupService::headerStatus($this->db->table('dp_nota_isi')->select('kategori_snapshot,status_barang')->where('nota_id', $id)->get()->getResultArray()), 'status_nota' => $paid >= $header['total'] ? 2 : ($paid > 0 ? 1 : 0),
                 'user_ubah' => $actor->id, 'updated_at' => $now];
             $this->write($this->db->table('dp_nota')->where('id', $id)->update($header));
             if ($plan['financial']) {

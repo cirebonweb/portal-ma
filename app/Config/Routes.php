@@ -55,6 +55,12 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('batal/(:num)', 'NotaPerubahan::cancelForm/$1', ['filter' => 'printingAction:printing.h05']);
         $routes->post('batal/(:num)', 'NotaPerubahan::cancel/$1', ['filter' => 'printingAction:printing.h05']);
     });
+    $routes->group('pengambilan', ['filter' => 'crbAkses:printing.pengambilan'], static function ($routes) {
+        $routes->get('', 'Pengambilan::index');
+        $routes->get('nota/(:num)', 'Pengambilan::detail/$1');
+        $routes->post('nota/(:num)', 'Pengambilan::manual/$1', ['filter' => 'printingAction:printing.h13']);
+        $routes->post('nota/(:num)/produksi/(:num)', 'Pengambilan::production/$1/$2', ['filter' => 'printingAction:printing.h12']);
+    });
     $routes->group('pembayaran', ['filter' => 'crbAkses:printing.pembayaran'], static function ($routes) {
         $routes->get('', 'Pembayaran::index');
         $routes->post('tabel', 'Pembayaran::tabel');

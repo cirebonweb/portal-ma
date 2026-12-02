@@ -137,6 +137,11 @@ try {
         [$status] = request($sessions[$group], '/vendor/user-list');
         check($status === (in_array($group, ['superadmin', 'developer'], true) ? 200 : 403), "$group CORE direct URL");
     }
+    if (in_array('--pickup-only', $argv, true)) {
+        require __DIR__ . '/pickup.php';
+        echo "SUCCESS: $count HTTP assertions; target portal_ma_test\n";
+        return;
+    }
     $owner = $sessions['superadmin'];
     $target = $accounts['user'][0];
     [$status] = request($owner, '/vendor/user-list/get-id', ['id' => $target], false);
@@ -200,6 +205,7 @@ try {
     require __DIR__ . '/payment.php';
     require __DIR__ . '/report.php';
     require __DIR__ . '/nota-changes.php';
+    require __DIR__ . '/pickup.php';
     foreach ($sessions as $group => $cookie) {
         [$status, $headers, $body] = request($cookie, '/');
         check($status === 200 && str_contains($headers, 'no-store') && str_contains($body, explode('@', $accounts[$group][1])[0]), "$group isolated private response");

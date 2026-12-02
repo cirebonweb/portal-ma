@@ -64,6 +64,7 @@ $renderMenu($menus);
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/log-laporan') ?>"><i class="nav-icon bi bi-clock-history"></i><p>Riwayat Laporan</p></a></li>
 <?php endif ?>
 <?php if (aksesModul('printing.pembayaran')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/pembayaran') ?>"><i class="nav-icon bi bi-cash"></i><p>Riwayat Pembayaran</p></a></li><?php endif ?>
+<?php if (aksesModul('printing.pengambilan')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/pengambilan') ?>"><i class="nav-icon bi bi-box-seam"></i><p>Pengambilan Barang</p></a></li><?php endif ?>
 <li class="nav-header">MASTER PRINTING — DEVELOPMENT</li>
 <?php if (aksesModul('printing.nota')): ?><li class="nav-item"><a class="nav-link" href="<?= site_url('printing/nota') ?>"><i class="nav-icon bi bi-receipt"></i><p>Nota Penjualan</p></a></li><?php endif ?>
 <li class="nav-item"><a class="nav-link" href="<?= site_url('printing/konsumen') ?>"><i class="nav-icon bi bi-people"></i><p>Konsumen &amp; Tipe</p></a></li>
