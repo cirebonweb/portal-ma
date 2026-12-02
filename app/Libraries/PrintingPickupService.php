@@ -33,7 +33,9 @@ class PrintingPickupService
         unset($item);
         $state = ['header' => $header, 'items' => $items];
         $state['legacyUncertain'] = (bool) $header['is_legacy'] && !$this->consistent($state);
-        return $state + ['revision' => PrintingNotaService::fingerprint([$header['status_nota'], $header['status_barang'], $items])];
+        // All writers hold the parent lock; no need to lock an audit index range.
+        $last = $this->db->query('SELECT MAX(l.id) AS id FROM dp_pengambilan p JOIN dp_pengambilan_log l ON l.pengambilan_id=p.id WHERE p.nota_id=?', [$id])->getRow()->id;
+        return $state + ['revision' => PrintingNotaService::fingerprint([$header['status_nota'], $header['status_barang'], $items, $last])];
     }
 
     public static function remaining(array $item): int
@@ -67,16 +69,17 @@ class PrintingPickupService
 
     public function manual(int $id, array $input, User $actor): int
     {
+        return $this->record($id, $input, $actor, false);
+    }
+
+    public function record(int $id, array $input, User $actor, bool $spb): int
+    {
         $this->requirePermission('printing.h13', $actor);
-        $name = $input['nama_pengambil'] ?? null;
-        $date = $input['tgl_pengambilan'] ?? null;
-        if (!is_string($name) || trim($name) === '' || mb_strlen(trim($name)) > 100) throw new DomainException('Nama pengambil wajib, maksimal 100 karakter.');
-        if (!is_string($date) || !PrintingNotaService::validDate($date)) throw new DomainException('Tanggal pengambilan tidak valid.');
-        return $this->transaction(function () use ($id, $input, $actor, $name, $date): int {
+        $identity = $this->identity($input);
+        return $this->transaction(function () use ($id, $input, $actor, $identity, $spb): int {
             $state = $this->active($id);
-            if (!$this->consistent($state)) throw new DomainException('Status atau qty pengambilan tidak konsisten; perlu rekonsiliasi.');
-            $revision = $input['revision'] ?? null;
-            if (!is_string($revision) || !hash_equals($state['revision'], $revision)) throw new DomainException('Data pengambilan berubah. Periksa kembali.');
+            $this->checkRevision($state, $input);
+            $this->verifyTotals($state);
             $all = ($input['semua'] ?? null) === '1';
             $requested = $input['qty'] ?? [];
             if (!is_array($requested)) throw new DomainException('Qty pengambilan tidak valid.');
@@ -88,6 +91,7 @@ class PrintingPickupService
                 unset($requested[$key]);
                 $qty = $all ? $remaining : ($raw === '' ? 0 : self::qty($raw));
                 if ($qty === 0) continue;
+                $this->checkPrecision($state, $qty);
                 if ($qty > $remaining) throw new DomainException('Item belum siap atau qty melebihi sisa.');
                 $total = self::qty($item['qty_diambil']) + $qty;
                 $item['qty_diambil'] = self::formatQty($total);
@@ -98,8 +102,9 @@ class PrintingPickupService
             if ($requested) throw new DomainException('Item bukan milik nota.');
             if (!$lines) throw new DomainException('Pilih setidaknya satu qty yang siap diambil.');
             $now = date('Y-m-d H:i:s');
-            $this->write($this->db->table('dp_pengambilan')->insert(['nota_id' => $id, 'no_spb' => null, 'mode' => 0,
-                'tgl_pengambilan' => $date, 'nama_pengambil' => trim($name), 'user_id' => $actor->id, 'created_at' => $now, 'updated_at' => $now]));
+            $number = $spb ? PrintingNumberAllocator::next($this->db, 'spb') : null;
+            $this->write($this->db->table('dp_pengambilan')->insert($identity + ['nota_id' => $id, 'no_spb' => $number, 'mode' => (int) $spb,
+                'user_id' => $actor->id, 'created_at' => $now, 'updated_at' => $now]));
             $pickup = (int) $this->db->insertID();
             foreach ($state['items'] as $item) {
                 $key = $item['id'];
@@ -110,6 +115,101 @@ class PrintingPickupService
             $this->touch($id, $actor, $now, ['status_barang' => self::headerStatus($state['items'])]);
             return $pickup;
         });
+    }
+
+    public function correct(int $id, int $pickupId, array $input, User $actor, bool $cancel): void
+    {
+        $this->requirePermission('printing.h14', $actor);
+        $reason = $input['alasan'] ?? null;
+        if (!is_string($reason) || trim($reason) === '' || mb_strlen(trim($reason)) > 255) throw new DomainException('Alasan wajib, maksimal 255 karakter.');
+        $identity = $cancel ? [] : $this->identity($input);
+        $this->transaction(function () use ($id, $pickupId, $input, $actor, $cancel, $reason, $identity): void {
+            $state = $this->active($id);
+            $this->checkRevision($state, $input);
+            $this->verifyTotals($state);
+            $header = $this->db->query('SELECT * FROM dp_pengambilan WHERE nota_id=? AND id=? FOR UPDATE', [$id, $pickupId])->getRowArray();
+            if (!$header || $header['batal_at'] !== null) throw new DomainException('Pengambilan tidak ditemukan atau sudah batal.');
+            $oldRows = $this->db->query('SELECT nota_isi_id,qty FROM dp_pengambilan_isi WHERE pengambilan_id=? ORDER BY nota_isi_id FOR UPDATE', [$pickupId])->getResultArray();
+            $old = array_column($oldRows, 'qty', 'nota_isi_id');
+            $requested = $cancel ? [] : ($input['qty'] ?? null);
+            if (!is_array($requested) || !$old) throw new DomainException('Rincian koreksi tidak valid.');
+            $new = [];
+            $now = date('Y-m-d H:i:s');
+            foreach ($state['items'] as &$item) {
+                $key = $item['id'];
+                if (!isset($requested[$key]) && !isset($old[$key])) continue;
+                $prior = isset($old[$key]) ? self::qty($old[$key]) : 0;
+                $raw = $requested[$key] ?? '';
+                $qty = $raw === '' ? 0 : self::qty($raw);
+                unset($requested[$key], $old[$key]);
+                if (!$prior && !$qty) continue;
+                if ((int) $item['kategori_snapshot'] !== 0 || ($qty > 0 && (int) $item['status_cetak'] !== 4)) throw new DomainException('Item bukan barang Cetak yang siap.');
+                if ($qty !== $prior) $this->checkPrecision($state, $qty);
+                $total = self::qty($item['qty_diambil']) - $prior + $qty;
+                $limit = self::qty($item['qty']);
+                if ($total < 0 || $total > $limit) throw new DomainException('Qty koreksi melebihi batas barang.');
+                if ($qty > 0) $new[$key] = self::formatQty($qty);
+                $item['qty_diambil'] = self::formatQty($total);
+                $item['status_barang'] = $total === 0 ? 0 : ($total === $limit ? 1 : 2);
+                $this->write($this->db->table('dp_nota_isi')->where('id', $key)->update(['qty_diambil' => $item['qty_diambil'], 'status_barang' => $item['status_barang'], 'updated_at' => $now]));
+            }
+            unset($item);
+            if ($requested || $old) throw new DomainException('Item bukan milik nota.');
+            if (!$cancel && !$new) throw new DomainException('Gunakan pembatalan jika tidak ada pengambilan.');
+            $changes = ($cancel ? ['batal_at' => $now] : $identity) + ['updated_at' => $now];
+            if (!$cancel) {
+                $this->write($this->db->table('dp_pengambilan_isi')->where('pengambilan_id', $pickupId)->delete());
+                foreach ($new as $key => $qty) {
+                    $this->write($this->db->table('dp_pengambilan_isi')->insert(['pengambilan_id' => $pickupId, 'nota_isi_id' => $key, 'qty' => $qty]));
+                }
+            }
+            $this->write($this->db->table('dp_pengambilan')->where('id', $pickupId)->update($changes));
+            $this->write($this->db->table('dp_pengambilan_log')->insert(['pengambilan_id' => $pickupId, 'user_id' => $actor->id, 'aksi' => $cancel ? 'batal' : 'koreksi',
+                'alasan' => trim($reason), 'created_at' => $now, 'sebelum' => json_encode(['header' => $header, 'items' => array_column($oldRows, 'qty', 'nota_isi_id')], JSON_THROW_ON_ERROR),
+                'sesudah' => json_encode(['header' => $changes + $header, 'items' => $cancel ? array_column($oldRows, 'qty', 'nota_isi_id') : $new], JSON_THROW_ON_ERROR)]));
+            $this->touch($id, $actor, $now, ['status_barang' => self::headerStatus($state['items'])]);
+        });
+    }
+
+    private function verifyTotals(array $state): void
+    {
+        if (!$this->consistent($state)) throw new DomainException('Status atau qty pengambilan tidak konsisten; perlu rekonsiliasi.');
+        $rows = $this->db->query('SELECT d.nota_isi_id,d.qty,i.nota_id,i.kategori_snapshot FROM dp_pengambilan p JOIN dp_pengambilan_isi d ON d.pengambilan_id=p.id
+            JOIN dp_nota_isi i ON i.id=d.nota_isi_id WHERE p.nota_id=? AND p.batal_at IS NULL ORDER BY p.id,d.nota_isi_id', [$state['header']['id']])->getResultArray();
+        $sums = [];
+        foreach ($rows as $row) {
+            $qty = self::qty($row['qty']);
+            if ((int) $row['nota_id'] !== (int) $state['header']['id'] || (int) $row['kategori_snapshot'] !== 0 || !$qty) throw new DomainException('Histori pengambilan tidak konsisten; perlu rekonsiliasi.');
+            $key = $row['nota_isi_id'];
+            $sums[$key] = ($sums[$key] ?? 0) + $qty;
+        }
+        foreach ($state['items'] as $item) {
+            if ((int) $item['kategori_snapshot'] !== 0) continue;
+            $taken = self::qty($item['qty_diambil']);
+            $sum = $sums[$item['id']] ?? 0;
+            // Any verified legacy balance is the existing cumulative quantity minus active modern detail.
+            if ($sum > $taken || (!(int) $state['header']['is_legacy'] && $sum !== $taken)) throw new DomainException('Histori pengambilan tidak konsisten; perlu rekonsiliasi.');
+        }
+    }
+
+    private function checkPrecision(array $state, int $qty): void
+    {
+        if (!(int) $state['header']['is_legacy'] && $qty % 100 !== 0) throw new DomainException('Qty pengambilan nota baru harus bilangan bulat.');
+    }
+
+    private function checkRevision(array $state, array $input): void
+    {
+        $revision = $input['revision'] ?? null;
+        if (!is_string($revision) || !hash_equals($state['revision'], $revision)) throw new DomainException('Data pengambilan berubah. Periksa kembali.');
+    }
+
+    private function identity(array $input): array
+    {
+        $name = $input['nama_pengambil'] ?? null;
+        $date = $input['tgl_pengambilan'] ?? null;
+        if (!is_string($name) || trim($name) === '' || mb_strlen(trim($name)) > 100) throw new DomainException('Nama pengambil wajib, maksimal 100 karakter.');
+        if (!is_string($date) || !PrintingNotaService::validDate($date)) throw new DomainException('Tanggal pengambilan tidak valid.');
+        return ['nama_pengambil' => trim($name), 'tgl_pengambilan' => $date];
     }
 
     private static function qty(mixed $qty): int

@@ -31,17 +31,23 @@ final class Pengambilan extends BaseController
     {
         $state = (new PrintingPickupService($this->db))->state($id);
         if (!$state) throw PageNotFoundException::forPageNotFound();
-        $history = $this->db->table('dp_pengambilan p')->select('p.id,p.no_spb,p.tgl_pengambilan,p.nama_pengambil,u.username,i.kode,d.qty')
+        $history = $this->db->table('dp_pengambilan p')->select('p.id,p.no_spb,p.batal_at,p.tgl_pengambilan,p.nama_pengambil,u.username,i.kode,d.qty,d.nota_isi_id')
             ->join('dp_pengambilan_isi d', 'd.pengambilan_id=p.id')->join('dp_nota_isi i', 'i.id=d.nota_isi_id AND i.nota_id=p.nota_id')
             ->join('users u', 'u.id=p.user_id')->where('p.nota_id', $id)->orderBy('p.tgl_pengambilan', 'DESC')->orderBy('p.id', 'DESC')->orderBy('i.id')->get()->getResultArray();
         $access = new PrintingAccess();
         return view('printing/pengambilan/detail', $state + ['pageTitle' => 'Pengambilan ' . $state['header']['no_nota'], 'history' => $history,
-            'canProduce' => $access->allows('printing.h12', auth()->user()), 'canPickup' => $access->allows('printing.h13', auth()->user())]);
+            'canProduce' => $access->allows('printing.h12', auth()->user()), 'canPickup' => $access->allows('printing.h13', auth()->user()),
+            'canCorrect' => $access->allows('printing.h14', auth()->user())]);
     }
 
     public function manual(int $id)
     {
-        return $this->mutate($id, fn (PrintingPickupService $service) => $service->manual($id, $this->request->getPost(), auth()->user()));
+        return $this->mutate($id, fn (PrintingPickupService $service) => $service->record($id, $this->request->getPost(), auth()->user(), $this->request->getPost('mode') === 'spb'));
+    }
+
+    public function correct(int $id, int $pickupId)
+    {
+        return $this->mutate($id, fn (PrintingPickupService $service) => $service->correct($id, $pickupId, $this->request->getPost(), auth()->user(), $this->request->getPost('aksi') === 'batal'));
     }
 
     public function production(int $id, int $itemId)

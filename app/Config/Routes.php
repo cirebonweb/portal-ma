@@ -59,6 +59,7 @@ $routes->group('printing', ['namespace' => 'App\\Controllers\\Printing', 'filter
         $routes->get('', 'Pengambilan::index');
         $routes->get('nota/(:num)', 'Pengambilan::detail/$1');
         $routes->post('nota/(:num)', 'Pengambilan::manual/$1', ['filter' => 'printingAction:printing.h13']);
+        $routes->post('nota/(:num)/koreksi/(:num)', 'Pengambilan::correct/$1/$2', ['filter' => 'printingAction:printing.h14']);
         $routes->post('nota/(:num)/produksi/(:num)', 'Pengambilan::production/$1/$2', ['filter' => 'printingAction:printing.h12']);
     });
     $routes->group('pembayaran', ['filter' => 'crbAkses:printing.pembayaran'], static function ($routes) {

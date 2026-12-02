@@ -10,6 +10,7 @@ try {
     $url9h = '/printing/pengambilan/nota/' . $nota9h;
     $prod9h = $url9h . '/produksi/' . $item9h;
     check(request($sessions['admin_keuangan'], $url9h)[0] === 403, '9H independent module access');
+    check(request($sessions['operator'], $url9h)[0] === 200, '9H operator can read pickup');
     check(request($sessions['operator'], $prod9h, ['status' => '3'])[0] === 403, '9H operator lacks H12');
     check(request($sessions['cs'], $prod9h, ['status' => '3'], false)[0] === 403, '9H H12 enforces CSRF');
     if (getenv('PORTAL_BROWSER_MODULE') && getenv('PORTAL_BROWSER_EXECUTABLE')) {

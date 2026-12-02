@@ -116,12 +116,6 @@ class PrintingNotaService
 
     protected function allocateNumber(): string
     {
-        // Upsert awal juga mengambil lock pada row yang sama saat dua koneksi pertama bersaing.
-        if (!$this->db->query("INSERT INTO dp_nomor_urut(kode,nomor_terakhir) VALUES('nota',0) ON DUPLICATE KEY UPDATE kode=VALUES(kode)")) throw new \RuntimeException('Allocator tidak tersedia.');
-        $last = (int) $this->db->query("SELECT nomor_terakhir FROM dp_nomor_urut WHERE kode='nota' FOR UPDATE")->getRow()->nomor_terakhir;
-        if ($last >= 4294967295) throw new \DomainException('Kapasitas nomor nota habis.');
-        $next = $last + 1;
-        if (!$this->db->table('dp_nomor_urut')->where('kode', 'nota')->update(['nomor_terakhir' => $next, 'updated_at' => date('Y-m-d H:i:s')])) throw new \RuntimeException('Allocator gagal diperbarui.');
-        return str_pad((string) $next, 5, '0', STR_PAD_LEFT);
+        return PrintingNumberAllocator::next($this->db, 'nota');
     }
 }

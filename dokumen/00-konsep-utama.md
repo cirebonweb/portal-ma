@@ -297,8 +297,10 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9E | Ditutup setelah penerimaan GPT Chat: pembayaran atomik, bukti privat, snapshot nama konsumen dan perlindungan bukti saat hasil commit tidak pasti. |
 | 9F | Ditutup setelah evaluasi GPT Chat; menu, filter rincian dan proteksi revisi H15–H18 lulus uji. |
 | 9G | [Edit/batal nota, koreksi pembayaran, dan refund](laporan/09G-perubahan-nota-refund.md): ditutup; evaluasi teknis `554407f` diterima. |
-| 9H | [Pengambilan manual/SPB dan Penawaran; status produksi minimum](laporan/09H-pengambilan-penawaran.md): audit diterima, pengerjaan dimulai. |
+| 9H | [Pengambilan manual/SPB dan Penawaran; status produksi minimum](laporan/09H-pengambilan-penawaran.md): paket awal diterima; SPB/H14 dan skema revisi diuji; alur Penawaran belum selesai. |
 | 9I | Setelah inti ekosistem nota 9D–9H stabil: integrasi, print-out nota, statistik/dashboard bisnis dan fitur pelengkap sesuai bukti kebutuhan; finalisasi wewenang hasil meeting wajib sebelum deployment operasional. |
+
+Gerbang 9I juga mencakup uji restore backup secara terisolasi sebelum deployment; keberhasilan dump saja bukan bukti dapat dipulihkan.
 | 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover. |
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
