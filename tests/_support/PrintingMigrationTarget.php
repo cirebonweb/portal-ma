@@ -32,6 +32,7 @@ final class PrintingMigrationTarget
         if (!in_array($target, ['portal_ma_test', 'portal_ma_test_fresh'], true)) throw new InvalidArgumentException('Runner otomatis hanya untuk database test.');
         $db = \Config\Database::connect(array_replace(config('Database')->default, [
             'hostname' => getenv('PORTAL_TEST_DB_HOST') ?: '127.0.0.1',
+            'port' => (int) (getenv('PORTAL_TEST_DB_PORT') ?: 3306),
             'username' => getenv('PORTAL_TEST_DB_USER') ?: 'root',
             'password' => getenv('PORTAL_TEST_DB_PASSWORD') ?: '',
             'database' => $target, 'DBDriver' => 'MySQLi', 'DBPrefix' => '', 'strictOn' => true, 'pConnect' => false,
