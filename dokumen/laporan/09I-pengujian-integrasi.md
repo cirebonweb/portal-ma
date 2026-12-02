@@ -1,6 +1,6 @@
 # 9I — Penyelesaian Ekosistem Nota untuk Demo
 
-**Sasaran:** kandidat evaluasi GPT Chat, bukan siap produksi, bukan izin deployment demo online. Baseline GitHub `06dff23`; audit VBA tidak diulang. Prioritas demo menggantikan keluaran audit awal di bawah.
+**Status — 3 Desember 2026 (WIB): diterima teknis oleh GPT Chat; ditutup secara administratif.** Paket 9I-A sampai 9I-D diterima sebagai kandidat demo lokal Portal MA untuk integrasi CORE setelah pemeriksaan source dan laporan GitHub `main` pada commit `40b868cf3d18b106c8513c5780fd4f851c168122`. Penerimaan ini bukan persetujuan integrasi CORE dan bukan pernyataan siap produksi. Baseline implementasi `06dff23`; prioritas demo menggantikan usulan audit awal di bawah.
 
 | Paket | Keluaran |
 |---|---|
@@ -21,9 +21,17 @@
 - Edge headless: sesi CS, Supervisor, Manajemen dan Operator; menu pembayaran, opsi cetak, batas akses, refund, SPB, nota batal, dua laporan shift, serta 31 tanggal pada statistik Desember. Hasil PDF Edge: Nota A4 portrait dan laporan A4 landscape (masing-masing satu halaman pada fixture). Margin dan tata letak perlu penilaian visual pemilik pada perangkat cetak demo; belum diuji fisik atau dengan banyak halaman.
 - Pemeriksaan ulang DB setelah cetak: Shift 1 tetap terkunci dengan setoran Rp78.000; Shift 2 tetap terbuka. Satu refund Rp22.000. Total kartu dan penjumlahan grafik Rp503.000.
 
-### Gerbang produksi — tetap ditunda
+### Pemeriksaan menjelang demo — masih tertunda
 
-Idempotensi persisten, rekonsiliasi file bukti, backup/restore, RPO/RTO, retensi formal, performa skala produksi, finalisasi akses, mekanisme demo tersendiri, impor MDE dan deployment. Tidak memulai tahap 10 atau integrasi CORE tanpa persetujuan terpisah.
+- Verifikasi URL/vhost aktual Portal MA dan login melalui URL tersebut; uji loopback bukan penggantinya.
+- Verifikasi cetak fisik dan tata letak dokumen banyak halaman (multipage); PDF fixture hanya membuktikan keluaran satu halaman.
+- Jalankan UAT lintas petugas; hasil uji otomatis bukan pengganti UAT.
+
+### Gerbang produksi dan batas pekerjaan
+
+Seluruh pekerjaan kesiapan produksi tetap ditunda: idempotensi persisten, rekonsiliasi file bukti, backup/restore, RPO/RTO, retensi formal, performa skala produksi, finalisasi akses, dan mekanisme demo tersendiri. Rincian gerbang tetap tercatat dalam arsip audit awal di bawah.
+
+Pekerjaan Portal MA berhenti setelah penutupan administratif dan menunggu serah terima kandidat CORE dari obrolan **Arsitektur CORE**. Jangan menambah fitur, membuat sistem akses sementara baru, atau memulai integrasi CORE tanpa persetujuan terpisah. Belum ada izin deployment demo online, impor MDE, maupun tahap 10.
 
 # Arsip audit awal (historis, bukan instruksi aktif)
 

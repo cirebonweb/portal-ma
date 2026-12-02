@@ -298,10 +298,12 @@ Tahap 8 ditutup. Roadmap ini mengungguli urutan implementasi modul §10; nomor t
 | 9F | Ditutup setelah evaluasi GPT Chat; menu, filter rincian dan proteksi revisi H15–H18 lulus uji. |
 | 9G | [Edit/batal nota, koreksi pembayaran, dan refund](laporan/09G-perubahan-nota-refund.md): ditutup; evaluasi teknis `554407f` diterima. |
 | 9H | [Pengambilan manual/SPB dan Penawaran; status produksi minimum](laporan/09H-pengambilan-penawaran.md): diterima teknis oleh GPT Chat; ditutup. |
-| 9I | [Kandidat demo Nota Digital Printing](laporan/09I-pengujian-integrasi.md): cetak Nota dan Laporan Harian, statistik penjualan harian, dataset dummy dan uji integrasi. Evaluasi GPT Chat sebelum integrasi CORE; tidak ada deployment. |
-| 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover; belum dimulai. |
+| 9I | [Kandidat demo lokal Nota Digital Printing](laporan/09I-pengujian-integrasi.md): 9I-A–9I-D diterima teknis oleh GPT Chat sebagai kandidat Portal MA untuk integrasi CORE pada `40b868cf3d18b106c8513c5780fd4f851c168122`; ditutup administratif. |
+| 10 | Impor 2023+, delta, rekonsiliasi, backup, cutover; belum diizinkan dan belum dimulai. |
 
-Uji restore terisolasi dan finalisasi wewenang tetap gerbang produksi, bukan syarat demo 9I. Integrasi CORE menunggu persetujuan terpisah.
+Verifikasi URL/vhost aktual, cetak fisik, tata letak banyak halaman (multipage), dan UAT lintas petugas masih menunggu pemeriksaan menjelang demo. Seluruh [gerbang kesiapan produksi](laporan/09I-pengujian-integrasi.md#gerbang-produksi-dan-batas-pekerjaan) tetap ditunda, termasuk uji restore terisolasi dan finalisasi wewenang.
+
+Pekerjaan Portal MA dihentikan setelah penutupan 9I sambil menunggu serah terima kandidat CORE dari obrolan **Arsitektur CORE**. Penutupan ini tidak mengizinkan penambahan fitur, sistem akses sementara baru, integrasi CORE, deployment demo online, impor MDE, atau tahap 10. Integrasi CORE memerlukan persetujuan terpisah.
 
 CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
 
