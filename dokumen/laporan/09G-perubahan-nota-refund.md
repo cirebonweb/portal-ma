@@ -1,6 +1,6 @@
 # 9G — Perubahan Nota, Koreksi Pembayaran dan Refund
 
-**Status:** selesai diimplementasikan dan diuji; siap evaluasi akhir GPT Chat pada 2 Desember 2026 (WIB). Inti `f32bc93` diterima teknis pada `611a619`; migration `7a9d06f` dan penyempurnaan `335052e`. Tidak ada perubahan database operasional atau pekerjaan 9H. Penutupan 9F (`99a93cf`) sudah diterima.
+**Status:** ditutup secara teknis pada 2 Desember 2026 (WIB) setelah evaluasi GPT Chat pada `554407f35132c8b6256102c92caa4c884ccf136d`. Inti `f32bc93` diterima teknis pada `611a619`; migration `7a9d06f` dan penyempurnaan `335052e`. Penerapan development dicatat terpisah pada laporan 9H; persetujuan ini bukan izin deployment produksi. Penutupan 9F (`99a93cf`) sudah diterima.
 
 | Jalur | Implementasi |
 |---|---|

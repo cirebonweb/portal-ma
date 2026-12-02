@@ -18,6 +18,8 @@ Bagian ini adalah sumber tunggal keputusan bisnis terbaru ekosistem nota. ID A�
 
 Nomor varchar lima digit berlanjut antar tahun, nomor batal tidak digunakan kembali (K-08/K-37). Penawaran belum memengaruhi pembayaran, stok atau laporan. Draft pekerjaan cetak berbeda dan tidak dihapus.
 
+**Keputusan 9H (2 Desember 2026):** nomor otomatis `PNW-00001`, minimal lima digit, unik dan berlanjut antar tahun dengan allocator khusus. Tanggal berlaku inklusif; periksa kedaluwarsa pada baca dan mutasi tanpa scheduled job, kecuali status ditolak atau dikonversi. H01 untuk membuat dan merevisi sebelum persetujuan tanpa mengganti nomor; H02 baseline sementara untuk menyetujui, menolak, dan memvalidasi konversi. Perubahan transaksi setelah disetujui membutuhkan Penawaran baru dan persetujuan ulang; dokumen lama tetap sebagai histori dan tidak dapat dikonversi setelah diganti. Penawaran yang dikonversi tidak dapat diubah.
+
 ### B — Input item
 | ID | Keputusan |
 |---|---|
@@ -92,6 +94,8 @@ Untuk H10, petugas memilih satu laporan modern terkait pengembalian aktual hari 
 Refund hanya akibat perubahan pesanan belum diproduksi, maksimum kelebihan bayar. Pembayaran awal dipertahankan; jangan samakan dengan koreksi pembayaran salah. Catat nota, nominal, metode, tanggal, petugas, alasan opsional; cegah duplikasi. Sebelum setor mengurangi penerimaan bersih sesuai metode tanpa pelaporan manual ganda; setelah setor/hari berikutnya dicatat keuangan tanpa mengubah laporan shift lama. Modul refund keuangan belum tersedia; audit teknis menentukan pencatatan minimal saldo nota ketika uang dikembalikan. Struktur penyimpanan disetujui: tabel dp_nota_refund terpisah (T7-Q2); rincian kolom/FK final pada 03 (T8-08–T8-10). E08 berbeda dari refund perubahan nota. Urutan penerimaan per nota dan status sesudah bayar dibentuk otomatis; refund tidak menambah urutan penerimaan. Urutan pencatatan merupakan rekomendasi teknis; koreksi tidak boleh diam-diam mengubah laporan terkunci.
 
 ### F — Pengambilan / SPB
+
+**Keputusan 9H (2 Desember 2026):** SPB otomatis `SPB-00001`, minimal lima digit, unik di Printing, berlanjut antar tahun, tidak digunakan kembali, dan memakai allocator khusus. `no_spb` tetap NULL untuk manual; beberapa SPB per nota dan tidak ada tabel SPB terpisah. H14 hanya memperbaiki salah catat (qty, nama, tanggal), dengan audit sebelum/sesudah, petugas, waktu, dan alasan. Pembatalan karena tidak pernah terjadi tidak menghapus jejak asli. Qty dan status dikalkulasi kembali secara atomik; bukan pengembalian fisik, qty negatif, atau modul retur.
 | ID | Keputusan |
 |---|---|
 | F01, F08 | Boleh sebelum lunas, hanya barang selesai diproduksi. |
