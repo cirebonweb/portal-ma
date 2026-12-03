@@ -8,6 +8,7 @@ class CreateSharedMaster extends Migration
 {
     public function up()
     {
+        // konsumen_tipe
         $this->forge->addField([
             'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'nama' => ['type' => 'VARCHAR', 'constraint' => 30],
@@ -18,6 +19,7 @@ class CreateSharedMaster extends Migration
         $this->forge->addUniqueKey('nama');
         $this->forge->createTable('konsumen_tipe');
 
+        // konsumen
         $this->forge->addField([
             'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'konsumen_tipe_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
@@ -40,6 +42,7 @@ class CreateSharedMaster extends Migration
         $this->forge->addForeignKey('user_id', 'users', 'id', 'CASCADE', 'RESTRICT');
         $this->forge->createTable('konsumen');
 
+        // supplier, mitra
         foreach (['supplier', 'mitra'] as $table) {
             $fields = [
                 'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
@@ -63,6 +66,7 @@ class CreateSharedMaster extends Migration
             $this->forge->createTable($table);
         }
 
+        // mesin_tipe
         $this->forge->addField([
             'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'nama' => ['type' => 'VARCHAR', 'constraint' => 30],
@@ -73,6 +77,7 @@ class CreateSharedMaster extends Migration
         $this->forge->addUniqueKey('nama');
         $this->forge->createTable('mesin_tipe');
 
+        // mesin
         $this->forge->addField([
             'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'mesin_tipe_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
