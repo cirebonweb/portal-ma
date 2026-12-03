@@ -53,12 +53,10 @@ class CreateSharedMaster extends Migration
                 'kontak' => ['type' => 'VARCHAR', 'constraint' => 30, 'null' => true],
                 'email' => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
                 'divisi' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+                'keterangan' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
                 'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
                 'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
             ];
-            if ($table === 'mitra') {
-                $fields['keterangan'] = ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true];
-            }
             $this->forge->addField($fields);
             $this->forge->addKey('id', true);
             $this->forge->addKey('divisi');
