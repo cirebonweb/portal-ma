@@ -10,21 +10,21 @@ class CreatePrintingProduksi extends Migration
     {
         // dp_cetak
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'mesin_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'id'            => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'mesin_id'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
             'bahan_stok_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
             'bahan_sisa_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'kode' => ['type' => 'VARCHAR', 'constraint' => 20],
-            'lebar' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'panjang' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'luas' => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
-            'lokasi' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'status' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
-            'is_cetak' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'keterangan' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'user_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
-            'updated_at' => ['type' => 'TIMESTAMP', 'null' => true]
+            'kode'          => ['type' => 'VARCHAR', 'constraint' => 20],
+            'lebar'         => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'panjang'       => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'luas'          => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
+            'lokasi'        => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'status'        => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
+            'is_cetak'      => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'keterangan'    => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'user_id'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'created_at'    => ['type' => 'TIMESTAMP', 'null' => true],
+            'updated_at'    => ['type' => 'TIMESTAMP', 'null' => true]
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addUniqueKey('kode');
@@ -35,7 +35,7 @@ class CreatePrintingProduksi extends Migration
 
         // dp_cetak_isi
         $this->forge->addField([
-            'cetak_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'cetak_id'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'nota_isi_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true]
         ]);
         $this->forge->addKey(['cetak_id', 'nota_isi_id'], true);
@@ -45,16 +45,16 @@ class CreatePrintingProduksi extends Migration
 
         // dp_bahan_sisa
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'cetak_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'id'            => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'cetak_id'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
             'bahan_stok_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'lebar' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'panjang' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'luas' => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
-            'status' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'keterangan' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
-            'updated_at' => ['type' => 'TIMESTAMP', 'null' => true]
+            'lebar'         => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'panjang'       => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'luas'          => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
+            'status'        => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'keterangan'    => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'created_at'    => ['type' => 'TIMESTAMP', 'null' => true],
+            'updated_at'    => ['type' => 'TIMESTAMP', 'null' => true]
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addUniqueKey('cetak_id');
@@ -64,16 +64,16 @@ class CreatePrintingProduksi extends Migration
 
         // dp_bahan_limbah
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'cetak_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'id'            => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'cetak_id'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
             'bahan_stok_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'lebar' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'panjang' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'luas' => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
-            'keterangan' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
-            'user_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
-            'updated_at' => ['type' => 'TIMESTAMP', 'null' => true]
+            'lebar'         => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'panjang'       => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'luas'          => ['type' => 'DECIMAL', 'constraint' => '9,2', 'default' => 0],
+            'keterangan'    => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+            'user_id'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'created_at'    => ['type' => 'TIMESTAMP', 'null' => true],
+            'updated_at'    => ['type' => 'TIMESTAMP', 'null' => true]
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addUniqueKey('cetak_id');

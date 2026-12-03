@@ -10,12 +10,12 @@ class CreatePrintingMaster extends Migration
     {
         // dp_bahan_jenis
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'kategori' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'kode' => ['type' => 'VARCHAR', 'constraint' => 30],
-            'nama' => ['type' => 'VARCHAR', 'constraint' => 100],
-            'gsm' => ['type' => 'SMALLINT', 'constraint' => 6, 'unsigned' => true, 'default' => 0],
-            'rumus' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'id'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'kategori'   => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'kode'       => ['type' => 'VARCHAR', 'constraint' => 30],
+            'nama'       => ['type' => 'VARCHAR', 'constraint' => 100],
+            'gsm'        => ['type' => 'SMALLINT', 'constraint' => 6, 'unsigned' => true, 'default' => 0],
+            'rumus'      => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
             'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
             'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
         ]);
@@ -28,7 +28,7 @@ class CreatePrintingMaster extends Migration
         // dp_bahan_jenis_mesin_tipe
         $this->forge->addField([
             'bahan_jenis_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'mesin_tipe_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'mesin_tipe_id'  => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
         ]);
         $this->forge->addKey(['bahan_jenis_id', 'mesin_tipe_id'], true);
         $this->forge->addForeignKey('bahan_jenis_id', 'dp_bahan_jenis', 'id', 'CASCADE', 'CASCADE');
@@ -37,17 +37,17 @@ class CreatePrintingMaster extends Migration
 
         // dp_bahan
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'id'             => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'bahan_jenis_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'kode' => ['type' => 'VARCHAR', 'constraint' => 50],
-            'nama' => ['type' => 'VARCHAR', 'constraint' => 100],
-            'lebar' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'panjang' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'isi_paket' => ['type' => 'DECIMAL', 'constraint' => '8,2', 'default' => 1],
-            'satuan_1' => ['type' => 'VARCHAR', 'constraint' => 10],
-            'satuan_2' => ['type' => 'VARCHAR', 'constraint' => 10, 'null' => true],
-            'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
-            'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
+            'kode'           => ['type' => 'VARCHAR', 'constraint' => 50],
+            'nama'           => ['type' => 'VARCHAR', 'constraint' => 100],
+            'lebar'          => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'panjang'        => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'isi_paket'      => ['type' => 'DECIMAL', 'constraint' => '8,2', 'default' => 1],
+            'satuan_1'       => ['type' => 'VARCHAR', 'constraint' => 10],
+            'satuan_2'       => ['type' => 'VARCHAR', 'constraint' => 10, 'null' => true],
+            'created_at'     => ['type' => 'TIMESTAMP', 'null' => true],
+            'updated_at'     => ['type' => 'TIMESTAMP', 'null' => true],
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addKey('nama');
@@ -57,9 +57,9 @@ class CreatePrintingMaster extends Migration
 
         // dp_finishing
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'nama' => ['type' => 'VARCHAR', 'constraint' => 100],
-            'status' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
+            'id'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'nama'       => ['type' => 'VARCHAR', 'constraint' => 100],
+            'status'     => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
             'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
             'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
         ]);
@@ -69,23 +69,23 @@ class CreatePrintingMaster extends Migration
 
         // dp_produk
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'kategori' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'nama' => ['type' => 'VARCHAR', 'constraint' => 100],
-            'bahan_jenis_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'id'                => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'kategori'          => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'nama'              => ['type' => 'VARCHAR', 'constraint' => 100],
+            'bahan_jenis_id'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
             'material_jenis_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'lebar' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'panjang' => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
-            'rumus' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'hpp' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'default' => 0],
-            'harga' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'default' => 0],
-            'promo' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
-            'promo_awal' => ['type' => 'DATE', 'null' => true],
-            'promo_akhir' => ['type' => 'DATE', 'null' => true],
-            'unggulan' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
-            'status' => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
-            'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
-            'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
+            'lebar'             => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'panjang'           => ['type' => 'DECIMAL', 'constraint' => '5,2', 'default' => 0],
+            'rumus'             => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'hpp'               => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'default' => 0],
+            'harga'             => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'default' => 0],
+            'promo'             => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'promo_awal'        => ['type' => 'DATE', 'null' => true],
+            'promo_akhir'       => ['type' => 'DATE', 'null' => true],
+            'unggulan'          => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 0],
+            'status'            => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true, 'default' => 1],
+            'created_at'        => ['type' => 'TIMESTAMP', 'null' => true],
+            'updated_at'        => ['type' => 'TIMESTAMP', 'null' => true],
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addKey(['status', 'kategori']);
@@ -103,10 +103,10 @@ class CreatePrintingMaster extends Migration
     private function createPriceTable(string $table, string $owner, string $ownerTable): void
     {
         $this->forge->addField([
-            'id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            $owner => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'produk_id' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'harga' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'id'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            $owner       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'produk_id'  => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'harga'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'created_at' => ['type' => 'TIMESTAMP', 'null' => true],
             'updated_at' => ['type' => 'TIMESTAMP', 'null' => true],
         ]);
