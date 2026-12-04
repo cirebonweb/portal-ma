@@ -30,7 +30,7 @@ Nomor varchar lima digit berlanjut antar tahun, nomor batal tidak digunakan kemb
 | B03, B11 | Satu finishing per item; teks khusus jika custom. |
 | B04 | Qty integer positif; ukuran desimal diperbolehkan. |
 | B05, B12 | Tidak ada biaya tambahan item; desain/pemasangan dan jasa lain sebagai item Jasa terpisah. |
-| B07 | Tidak ada keterangan umum item baru; riwayat migrasi dipertahankan. |
+| B07 (revisi L-01, 5 Desember 2026) | Keterangan umum per item Penawaran dan Nota bersifat opsional, berlaku untuk transaksi baru maupun hasil migrasi. Target nama kolom `keterangan` pada `dp_penawaran_isi` dan `dp_nota_isi`, VARCHAR(255) NULL, menggantikan `keterangan_legacy` tanpa kolom duplikat. Disetujui pemilik melalui pilihan A dalam pembahasan L-01. Konsep disetujui, implementasi belum diizinkan; lihat [03](./03-skema-db-printing.md) dan [06](./06-migrasi-excel-mde.md). |
 | B09 | Produk nonaktif tidak dapat dipilih baru, riwayat tetap tampil. |
 | B10 | Target boleh diubah sesuai hak akses/kondisi nota. |
 
