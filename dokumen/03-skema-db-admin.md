@@ -1,20 +1,16 @@
 # Skema Database: Admin Keuangan (`adm_*`) — Konsep
 
-> **Status: konsep sementara, dikecualikan dari migration awal.** Admin keuangan melayani **3 divisi
-> operasional** (printing, billboard, advertising). Karena lintas divisi, tabel
-> keuangan tidak berprefix divisi melainkan `adm_`, dan memakai kolom `divisi`
-> untuk memisahkan sumber pemasukan/pengeluaran per divisi.
+> **Status: konsep sementara, dikecualikan dari migration awal.** Klarifikasi pemilik 5 Desember 2026 (PM-20261205-02): Admin Keuangan adalah fungsi pekerjaan bisnis, bukan role teknis CORE. Lingkup: Admin Umum/Utama (umum dan koordinasi kedua divisi), Admin Advertising (termasuk lingkup Billboard sesuai kebutuhan), Admin Printing. Rincian hak akses tetap menunggu keputusan manajemen. Aplikasi Admin.xlsm memakai MDE tersendiri, tanpa relasi dengan MDE Nota; Portal MA mengintegrasikannya setelah audit. Prioritas pada [00 §13](./00-konsep-utama.md#13-prioritas-bisnis-aktif--pm-20261205-01).
 
 ## 1. Prinsip
 
 - Pemasukan/pengeluaran tiap divisi tetap dicatat di modul divisinya
   (`dp_laporan`, `bb_bayar`, dst); `adm_*` meng agregasi & mencatat kas terpusat.
-- Setiap baris keuangan diberi `divisi` (`0` Umum, `1` Printing, `2` Billboard,
-  `3` Advertising) agar laporan lintas divisi bisa dipisah.
+- Lingkup kas dan pelaporan harus dapat dibedakan. Usulan lama satu tabel dengan kode `divisi` 0–3 bukan keputusan final; jangan menggunakan enum tersebut sebagai standar baru sebelum rekonsiliasi dengan master shared dan struktur organisasi.
 - Modul pengeluaran khusus ditunda; sementara pengeluaran operasional tampung di
   laporan divisi (K-96).
 
-## 2. Rencana tabel
+## 2. Rencana tabel terdahulu (referensi, belum DDL final)
 
 | Tabel | Fungsi | Kolom kunci |
 |---|---|---|
@@ -29,8 +25,21 @@
 - `adm_*` **tidak** menggantikan pencatatan transaksi sumber; ia merekonsiliasi.
 - Sumber data divisi: printing dari `dp_laporan`/`dp_nota_bayar`, billboard dari
   `bb_bayar`/`bb_sewa`, advertising dari modul adv (belum ada).
-- Hak akses: group `keuangan`/`admin` (lihat `CrbAkses`).
+- Hak akses: group/permission CORE dan scope data ditetapkan terpisah dari nama bagian Admin; tidak mengasumsikan role `admin` memberi hak keuangan.
 - Rincian field final ditetapkan saat modul ini dikerjakan (urutan: setelah
   billboard).
 
 Keputusan pemilik 30 November 2026: jangan membuat tabel adm_* sampai data dan alur aplikasi Excel VBA khusus Admin Keuangan diaudit dan skema disetujui. dp_nota_refund adalah domain nota Printing, tetap dibuat; refund H11 nantinya dicatat keuangan tanpa mengubah laporan CS yang sudah disetor. Pembukuan keuangan menggunakan laporan/setoran CS sebagai sumber, bukan menggandakan penerimaan.
+
+## 4. Arah rancangan penamaan — PM-20261205-02 (5 Desember 2026)
+
+Pemilik mengusulkan prefix sesuai lingkup Admin, dengan master bersama untuk ketiga bagian. Lingkup pekerjaan meliputi kas masuk/keluar, Penawaran, Invoice sebagai tindak lanjut Penawaran, dan administrasi keuangan lainnya.
+
+| Lingkup | Contoh tabel usulan pemilik |
+|---|---|
+| Umum/Utama | `adm_umum_kas` atau `adm_utm_kas`; tidak ada Penawaran Umum |
+| Advertising | `adm_adv_kas`, `adm_adv_penawaran` |
+| Printing | `adm_dp_kas`, `adm_dp_penawaran` |
+| Master bersama | `adm_kas_kode`, `admin_kas_biaya` (usulan konsistensi GPT Chat: `adm_kas_biaya`) |
+
+Status: arah/usulan pemilik, belum persetujuan skema fisik. Pemilihan `umum` vs `utm`, konsistensi `adm_`, struktur satu kas berscope vs tiga tabel kas, FK/nomor/Invoice, dan pelaporan gabungan menunggu audit Aplikasi Admin.xlsm/MDE serta evaluasi integritas dan kebutuhan operasional. Jangan menduplikasi transaksi atau master; setoran CS dan kas Admin harus direkonsiliasi tanpa pencatatan pendapatan ganda. Pertahankan `dp_penawaran`, `dp_penawaran_isi`, konversi nota dan kontrak 9H yang sudah ada sampai desain integrasi disetujui. Penawaran disiapkan lebih awal pada ekosistem Nota untuk mengurangi perubahan skema ketika kedua aplikasi dilebur; rename/move bukan pekerjaan sekarang. Jangan membuat migration adm_* atau memperluas scope Nota hanya karena konsep ini dicatat.
