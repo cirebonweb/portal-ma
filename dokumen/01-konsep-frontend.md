@@ -150,7 +150,9 @@ dan hak akses modul diatur di `app/Config/CrbAkses.php`.
 | Lokasi | `bb_lokasi` | `/billboard/lokasi` | Kelola titik/lokasi reklame |
 | Tagihan | `bb_tagihan` | `/billboard/tagihan` | Tagihan sewa berkala |
 
-## Admin (`admin/*`, prefix `adm_`)
+## Admin (`admin/*`, prefix `adm_`) — draf historis
+
+Rincian tabel/menu di bawah belum final; arah Admin Umum/Utama, Advertising dan Printing serta master bersama mengikuti [03 Admin](./03-skema-db-admin.md). Audit Aplikasi Admin.xlsm dan persetujuan skema diperlukan sebelum implementasi; tidak mengubah menu Penawaran Printing saat ini.
 
 | Menu/halaman | Tabel/Domain | URL | Fitur |
 |---|---|---|---|
