@@ -1,18 +1,14 @@
 # Konsep Utama Portal MA
 
-> **Acuan aktif Printing (30 November 2026):** keputusan bisnis pada [05, Audit A–H](./05-keputusan-terkonfirmasi.md) mengungguli aturan nota yang bertentangan. 9A–9C diterima teknis; 9C ditutup pada baseline `cecd8e80e77bcc3f254d4673f737d2082748b65a`. 9D pembuatan/daftar/detail nota dikerjakan; pembayaran dan tahap selanjutnya menunggu evaluasi.
+> **Acuan aktif:** [05 — keputusan bisnis Printing](./05-keputusan-terkonfirmasi.md), §12 untuk gerbang implementasi, §13 untuk prioritas bisnis terbaru. Status/bukti teknis mengikuti [indeks laporan](./laporan/README.md), bukan pembuka historis.
 
-> **Status: konsep yang sedang dibekukan.** Dokumen ini adalah pintu masuk
-> dokumentasi Portal MA. Tujuannya mengunci fondasi (divisi, penamaan, struktur
-> folder, dan klasifikasi tabel) **sebelum** menulis dokumen turunan atau
-> menyentuh kode. Untuk aturan bisnis nota Printing, keputusan terbaru pada 05 yang berlaku.
+> Dokumen hidup fondasi, arsitektur dan roadmap Portal MA. Usulan perubahan tidak menggantikan keputusan teknis aktif sampai disetujui; lihat 05.
 
 ## 1. Konteks proyek
 
 - **MA = Mulyatama Abadi**, perusahaan yang bergerak di produk dan jasa:
   digital printing, advertising, dan billboard (sewa reklame).
-- **Portal MA** adalah **proyek utama** (versi final) yang menampung seluruh
-  divisi dalam satu aplikasi.
+- **Portal MA** adalah aplikasi baru terintegrasi perusahaan, berbasis CI4–MySQL, yang secara bertahap menggantikan aplikasi sumber pada §13. Proses bisnis dan data historis diadopsi; keterbatasan platform lama bukan standar arsitektur baru. Setelah cutover tiap modul, aplikasi sumber tersebut dihentikan dari operasional; arsip dan bukti migrasi dipertahankan.
 - "Rombak total" di sini berarti **membangun versi final**, bukan dari nol:
   `portal-ma.lama` gagal, `digital-printing` adalah versi baru yang matang, lalu
   **disesuaikan** ke struktur multi-divisi Portal MA. Jadi Portal MA = kode
@@ -31,18 +27,18 @@
 
 ## 2. Divisi, prefix, folder, dan URL
 
-Satu divisi = satu prefix tabel = satu folder = satu grup URL.
+Prefix tabel dan namespace mengidentifikasi domain aplikasi, tidak otomatis sama dengan struktur organisasi atau group akses.
 
 | Divisi | Prefix tabel | Folder & URL | Keterangan |
 |---|---|---|---|
 | Digital Printing | `dp_` | `printing/*` | Divisi yang dikerjakan pertama |
-| Advertising | `adv_` | `advertising/*` | Belum dikerjakan, konsep sudah fix |
+| Advertising | `adv_` | `advertising/*` | Operasional Advertising; audit GAS dan implementasi terakhir |
 | Billboard | `bb_` | `billboard/*` | Bagian dari advertising, dipisah karena sifatnya hanya sewa reklame |
-| Admin Keuangan | `adm_` | `admin/*` | Keuangan lintas 3 divisi operasional |
+| Admin Keuangan | `adm_` (rincian konsep di 03 Admin) | `admin/*` | Fungsi administrasi bisnis Umum, Advertising dan Printing; bukan role teknis CORE |
 | Umum | (tanpa prefix) | root (tanpa folder) | Master lintas divisi: konsumen, supplier, mitra, dll |
 | Log Sistem | `log_` | `log-*` | Log sistem lain (email/notifikasi bawaan CORE di `vendor/*`) |
 
-**Urutan pengerjaan:** printing → billboard → admin keuangan → advertising.
+**Prioritas bisnis aktif:** lihat §13; Billboard merupakan domain sewa reklame dalam lingkup Advertising, bukan divisi organisasi ketiga.
 
 ## 2b. Vendor CORE (halaman bawaan)
 
@@ -106,7 +102,7 @@ Data yang **turunan/relasi dari produk** bersifat spesifik per divisi:
 
 ### 4.3 Admin & log
 
-- `adm_*` untuk kas, penerimaan, pengeluaran, dan laporan keuangan lintas divisi.
+- `adm_*` untuk administrasi bisnis (kas, Penawaran, Invoice, dan lainnya); master bersama dan prefix lingkup merupakan konsep pada [03 Admin](./03-skema-db-admin.md), belum DDL final.
 - `log_*` untuk log sistem (email, notifikasi, dan sejenisnya).
 
 ### 4.4 Aturan memilih
@@ -183,10 +179,7 @@ vendor/statistik/*            statistik
 
 ### Admin (`admin/*`, prefix `adm_`)
 
-```text
-/admin/keuangan                 adm_kas, adm_penerimaan, adm_pengeluaran
-/admin/laporan-keuangan         adm_laporan
-```
+Menu dan tabel Admin Keuangan belum final; lihat [03 Admin](./03-skema-db-admin.md).
 
 ### Advertising (`advertising/*`, prefix `adv_`) — konsep
 
@@ -236,10 +229,9 @@ bisnis. Nama tabel baseline dipetakan ke prefix `dp_` pada
 - [Sampel Bahan](./09-sampel-bahan.md) — data bahan + pivot multi-mesin (K-100).
 - [`lampiran/`](./lampiran/) — audit `.mde` (struktur, penjelasan, skrip read-only).
 
-## 10. Tahapan pengerjaan (roadmap)
+## 10. Tahapan pengerjaan (roadmap historis)
 
-Urutan pengerjaan Portal MA. Status ditandai `[x]` selesai, `[p]` proses,
-`[ ]` belum. Target urutan divisi: printing → billboard → admin → advertising.
+Referensi rancangan awal, bukan status aktif atau urutan cutover. Gerbang implementasi di §12; prioritas bisnis terbaru di §13. Status lama dipertahankan sebagai konteks historis.
 
 | # | Tahap | Isi | Status |
 |---|---|---|---|
@@ -281,8 +273,7 @@ produk (dp_produk) → bahan (dp_bahan) → nota (dp_nota/isi/bayar) → laporan
   banyak data lama yang harus diimpor. Karena itu alur nota diprioritaskan agar
   cutover tidak makin berat.
 
-Pada roadmap §10, critical path = tahap 2–4 (bagian alur nota) lebih dulu; tahap
-5–7 menyusul setelah alur nota stabil.
+Critical path adalah pengganti Nota Digital Printing (prioritas 1 pada §13); tahap implementasi mengikuti §12.
 
 ## 12. Roadmap implementasi aktif Tahap 9–10
 
@@ -305,8 +296,22 @@ Verifikasi URL/vhost aktual, cetak fisik, tata letak banyak halaman (multipage),
 
 Pekerjaan Portal MA dihentikan setelah penutupan 9I sambil menunggu serah terima kandidat CORE dari obrolan **Arsitektur CORE**. Penutupan ini tidak mengizinkan penambahan fitur, sistem akses sementara baru, integrasi CORE, deployment demo online, impor MDE, atau tahap 10. Integrasi CORE memerlukan persetujuan terpisah.
 
-CRUD produksi, persediaan, Billboard dan Advertising menyusul setelah critical path laporan stabil; audit detail produksi tersendiri. Tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
+CRUD produksi/persediaan dan modul berikut mengikuti prioritas §13 serta gerbang persetujuan masing-masing. Audit detail produksi tersendiri; tabel adm_* tidak dibuat sebelum audit Excel VBA Admin Keuangan dan persetujuan skema. Tidak perlu menunggu CRUD modul lain untuk membuat skema awal.
 
-### Prioritas terbaru (30 November 2026)
+### Arahan historis 30 November 2026 (fokus Nota dan wewenang)
 
 Fokus fungsi inti ekosistem nota pengganti Excel VBA terlebih dahulu. Print-out, statistik/dashboard bisnis dan fitur pelengkap sesudah seluruh fungsi inti selesai dan stabil (arahan penutupan 9C/pembukaan 9D). Finalisasi hak akses tidak memblokir pengembangan lokal; jangan membuka akses publik atau menerapkan hak sementara pada production. Konsep multi-group belum mendapat izin implementasi pada 9D; matriks H01–H20 dan pengaman Paket 0 tetap. Struktur organisasi, group sementara dan agenda meeting dicatat pada [05 — Keputusan pemilik](./05-keputusan-terkonfirmasi.md#keputusan-pemilik--30-november-2026-prioritas-nota-dan-penundaan-finalisasi-wewenang). Keputusan terbaru ini mengungguli roadmap lama yang bertentangan.
+
+## 13. Prioritas bisnis aktif — PM-20261205-01
+
+Arahan eksplisit pemilik pada 5 Desember 2026, pembahasan penyederhanaan legacy dan integrasi aplikasi: Portal MA menggantikan aplikasi sumber secara bertahap. Prioritas berikut mengungguli urutan bisnis lama, bukan penomoran atau acceptance tahap teknis §12.
+
+| Prioritas | Lingkup | Aplikasi sumber/tujuan |
+|---|---|---|
+| 1 | Nota Digital Printing | Menggantikan Aplikasi Nota.xlsm (Excel VBA–MDE) |
+| 2 | Fitur tambahan Digital Printing | Cetak/produksi, inventori, persediaan, bahan sisa/limbah dan pendukung Printing |
+| 3 | Billboard | Menggantikan Google Sheets |
+| 4 | Admin Keuangan | Menggantikan Aplikasi Admin.xlsm (Excel VBA–MDE terpisah dari Nota) |
+| 5 | Advertising | Menggantikan GAS (Google Apps Script); tetap terakhir karena kompleksitas |
+
+Prioritas 1–4 dapat disesuaikan dengan kondisi lapangan/permintaan manajemen melalui keputusan pemilik; Advertising tetap terakhir sesuai arahan ini. Tidak menunggu semua domain selesai untuk merencanakan cutover masing-masing; kesiapan, rekonsiliasi, backup/recovery, persetujuan dan pengujian tetap wajib. Dokumen 03 Admin menampung konsep penamaan/fungsi Admin; dokumen 06 menampung normalisasi dan evaluasi legacy. Penamaan dan arsitektur harus mudah dipahami programmer perusahaan, fokus kebutuhan bisnis Portal MA, menghindari redundansi; transformasi data sumber sejauh memungkinkan diselesaikan saat migrasi. Tidak ada izin otomatis membuka tahap 10, integrasi CORE, deployment, perubahan skema, atau implementasi modul lain.
