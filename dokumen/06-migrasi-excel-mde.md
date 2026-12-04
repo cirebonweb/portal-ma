@@ -1,6 +1,12 @@
 # Migrasi dari Excel VBA/Access
 
-## Kontrak importer setelah penutupan 9A
+## Klarifikasi pemilik — PM-20261205-03 (5 Desember 2026)
+
+VBA tidak mencatat uang fisik yang diterima CS dan uang kembali. Saat memetakan pembayaran MDE yang valid: `uang_bayar = nominal pembayaran sumber`, `uang_terima = uang_bayar`, `uang_kembali = 0`. Ini default transformasi, bukan bukti nominal tender fisik aktual atau pembayaran tambahan. Target `kelebihan_bayar = 0` pada data migrasi normal; verifikasi total, pembayaran bersih dan sisa. Jika data sumber menunjukkan kelebihan/selisih nyata, masukkan ke daftar exception untuk rekonsiliasi, jangan menimpa nominal atau memalsukan pembayaran, metode, tanggal, bukti, refund atau FK. Kontrak ini tidak mengubah aturan pembayaran/refund baru.
+
+Agenda evaluasi (belum persetujuan DDL): sederhanakan `keterangan_legacy` pada `dp_penawaran_isi`/`dp_nota_isi`, `no_referensi_legacy` pada `dp_laporan_isi`; evaluasi penghapusan `legacy_bayar` dan seluruh `is_legacy` (nota, bayar, laporan, laporan_isi), termasuk trigger, backend, UI, test, perlindungan laporan historis, shift 0, HPP/qty dan keputusan B07/T7/T8/9A. Target saldo seragam dari detail pembayaran dikurangi refund jika rekonsiliasi aktual membuktikan layak. Bukti migrasi disarankan berupa backup MDE privat, mapping, hasil rekonsiliasi per record dan agregat, exception serta laporan impor; belum ada kewajiban menambah tabel audit migrasi. Audit perubahan bukan izin melakukan impor. Keputusan aktif dan kontrak 9A di bawah tetap berlaku hingga pengganti disetujui; tidak mengubah trigger atau kolom sekarang.
+
+## Kontrak importer setelah penutupan 9A (masih aktif)
 
 Importer belum dibangun. Gunakan koneksi khusus dan transaksi atomik; verifikasi `SELECT DATABASE()` pada koneksi yang sama sebelum mutasi. Aktifkan `@portal_ma_import_legacy=1` hanya pada koneksi itu. Tulis snapshot eksplisit `is_legacy`, `legacy_bayar`, `bayar`, `sisa`, `kelebihan_bayar` dan nominal header laporan. `legacy_bayar` BIGINT signed NOT NULL DEFAULT 0 setelah R9D-01 adalah anchor net historis terverifikasi, bukan penjumlahan ulang slot pembayaran. Jangan membuat pembayaran/refund historis sintetis untuk menutup selisih; baris pembayaran historis yang valid diberi `is_legacy=1` sehingga tidak double count. Refund yang sudah tercermin dalam anchor tidak dimasukkan ulang sebagai delta modern.
 
