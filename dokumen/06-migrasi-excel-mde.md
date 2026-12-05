@@ -54,6 +54,8 @@ Agenda evaluasi (belum persetujuan DDL): sederhanakan `keterangan_legacy` pada `
 
 **R-06A — disetujui pemilik 6 Desember 2026:** laporan CS fokus penerimaan pembayaran dan serah terima, delapan rename header sesuai [05 — R-06A](./05-keputusan-terkonfirmasi.md) dan [03 Printing](./03-skema-db-printing.md). Pertahankan fakta nominal, waktu, petugas dan bukti sumber; tidak mengisi setor_aktual atau waktu/petugas fiktif. Pengeluaran historis G16–G20 tetap dipertahankan hingga desain rekonsiliasi disetujui; selisih mengikuti R-03. Belum ada izin impor/DDL.
 
+**R-06B — pilihan C, 6 Desember 2026:** pengeluaran historis tetap dipertahankan sampai audit Admin Keuangan dan keputusan final; jangan pindahkan, hapus atau rekalkulasi fakta kas tanpa rekonsiliasi. R-03/R-04/G04/G16–G20/R-06A tetap. Rujuk [05 — R-06B](./05-keputusan-terkonfirmasi.md).
+
 ## Kontrak importer setelah penutupan 9A (masih aktif)
 
 Importer belum dibangun. Gunakan koneksi khusus dan transaksi atomik; verifikasi `SELECT DATABASE()` pada koneksi yang sama sebelum mutasi. Aktifkan `@portal_ma_import_legacy=1` hanya pada koneksi itu. Tulis snapshot eksplisit `is_legacy`, `legacy_bayar`, `bayar`, `sisa`, `kelebihan_bayar` dan nominal header laporan. `legacy_bayar` BIGINT signed NOT NULL DEFAULT 0 setelah R9D-01 adalah anchor net historis terverifikasi, bukan penjumlahan ulang slot pembayaran. Jangan membuat pembayaran/refund historis sintetis untuk menutup selisih; baris pembayaran historis yang valid diberi `is_legacy=1` sehingga tidak double count. Refund yang sudah tercermin dalam anchor tidak dimasukkan ulang sebagai delta modern.
