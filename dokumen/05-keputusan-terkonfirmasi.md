@@ -535,6 +535,16 @@ Konfirmasi ini hanya menetapkan struktur organisasi. Tidak menetapkan identifier
 - Contoh: Supervisor Digital Printing tidak otomatis memperoleh akses administrasi keuangan hanya karena Admin Keuangan berada di bawahnya. Hak lihat/kelola serta aktivitas khusus ditentukan kemudian dalam matriks bisnis, dengan tetap mematuhi validasi transaksi.
 - Keputusan ini menyelesaikan pertanyaan Q03 yang ditunda hingga meeting. Belum menetapkan wewenang spesifik per jabatan, penugasan group, perubahan konfigurasi, source, database, integrasi CORE atau deployment. Tidak diperlukan mekanisme pewarisan role baru di CORE.
 
+### Penggantian petugas dan tugas rangkap — M1-03 (5 Desember 2026)
+
+**Disetujui manajemen pada Meeting Hak Akses Tahap 1:** jawaban M1-03 C (Kombinasi keduanya).
+
+- Perusahaan dapat menetapkan petugas pengganti tetap berdasarkan jabatan, sekaligus menunjuk petugas pengganti lain sesuai kebutuhan (cuti, berhalangan, kekurangan petugas atau tugas rangkap).
+- Untuk penugasan sementara, wewenang tambahan diberikan sesuai kebutuhan dan dicabut setelah tugas penggantian selesai. Ini kewajiban peninjauan/pencabutan penugasan, bukan keputusan menambah expiry otomatis pada permission. Kontrak review grant dan audit CORE tetap berlaku.
+- Setiap petugas memakai akun dan ID pengguna masing-masing; tidak meminjam atau menyerahkan akun. Riwayat aktivitas tetap mengarah pada pelaku sebenarnya.
+- Daftar jabatan pengganti tetap, pejabat pemberi persetujuan/penugasan, cakupan akses tambahan dan prosedur pelaksanaan belum ditetapkan. Jangan menganggap contoh Supervisor, Desainer atau Admin Keuangan sebagai grant pengganti CS yang telah disetujui.
+- Kebijakan ini mengikuti M1-02 dan konsep multi-group/permission tambahan yang telah dibahas. Tidak mengubah matriks H sementara, membuka editor grant CORE yang masih tertutup, atau mengizinkan implementasi/integrasi/deployment. Evaluasi mekanisme aktual setelah kandidat CORE siap; tidak menambah sistem delegasi paralel tanpa kebutuhan dan persetujuan.
+
 ### Agenda meeting hak akses (referensi awal; materi ditunda sampai diskusi konsep selesai)
 
 Buat percakapan khusus hak akses ketika meeting dijadwalkan. Atas permintaan pemilik, GPT Chat membaca bagian ini, matriks H01–H20, konfigurasi aktual AuthGroups/CrbAkses/CrbMenu dan modul yang sudah dibangun, lalu menyusun daftar pertanyaan konfirmasi manajemen. Bahas pemetaan jabatan ke group (termasuk manajer, supervisor per divisi, desainer, staf legalitas, admin keuangan dan karyawan), multi-group per akun dan tugas rangkap/shift, scope lihat data lintas divisi, CRUD master, harga/HPP/margin, diskon/persetujuan, nota/edit/batal, pembayaran/koreksi/refund, laporan/setoran/lock, produksi/pengambilan, statistik, print-out/cetak ulang/ekspor, administrasi akun dan delegasi. Pertanyaan harus membedakan akses lihat, aksi, persetujuan dan batas kondisi transaksi. Catat keputusan, pihak yang menyetujui, dan hal yang masih terbuka sebelum menerapkan matriks final. Tidak perlu mengulang audit bisnis selain aspek wewenang yang terdampak.
