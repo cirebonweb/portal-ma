@@ -14,6 +14,8 @@ Folder ini menyimpan catatan implementasi aktual, hasil pengujian, kendala, dan 
 | 9H | [Pengambilan dan Penawaran](09H-pengambilan-penawaran.md) | **Diterima teknis oleh GPT Chat; ditutup** | 2 Desember 2026 (WIB) | Baseline evaluasi `a073ad6`; manual `b2f1b0c`; SPB/H14 `fbdd378`; snapshot/H07 `84c297e`; Penawaran `74ca040` | Audit persiapan 9I saja; implementasi dan kesiapan produksi menunggu persetujuan terpisah. |
 | 9I | [Pengujian integrasi dan paket demo](09I-pengujian-integrasi.md) | **9I-A–9I-D diterima teknis oleh GPT Chat sebagai kandidat demo lokal untuk integrasi CORE; ditutup administratif** | 3 Desember 2026 (WIB) | Baseline evaluasi `40b868cf3d18b106c8513c5780fd4f851c168122` | Portal MA dijeda hingga serah terima kandidat dari Arsitektur CORE. Verifikasi URL/vhost aktual, cetak fisik, multipage, dan UAT lintas petugas masih tertunda menjelang demo. Gerbang produksi tetap ditunda; belum ada izin integrasi CORE, deployment demo online, impor MDE, atau tahap 10. |
 
+| AUD-03 / L-06E | [Audit teknis penyederhanaan legacy](aud-03-l06e-audit-legacy.md) | **Audit statis diterima GPT Chat; bukan acceptance runtime** | 5 Desember 2026 (WIB) | Laporan `82f9ba90e959e425e27e5b707f515b3a14770350` (dokumentasi saja; baseline `fab90ec`) | Tiga rename layak bersyarat; tahan lima penghapusan. L-07 dan desain pengganti menunggu keputusan; gerbang CORE/9I/10 tetap. |
+
 ## Ketentuan pembaruan
 
 Keputusan terbaru hak akses: arah multi-group dan wewenang per group didokumentasikan pada [05](../05-keputusan-terkonfirmasi.md); 9B/Paket 0 masih single-group. Revisi ini dokumentasi saja, bukan hasil implementasi/pengujian multi-group atau persetujuan wewenang final.
