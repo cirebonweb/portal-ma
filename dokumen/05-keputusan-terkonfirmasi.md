@@ -496,31 +496,35 @@ empat nilai pada `cetak_isi` — `0 Antrian`, `1 Proses`, `2 Selesai`,
 - Group sementara yang diminta: Owner, HRD (Manajemen), Supervisor Advertising, Supervisor Printing, CS Printing, Admin Printing, Admin Advertising, Admin Umum, Karyawan (pengganti label User), Programmer (pengganti label Developer); Beta dihapus dari pilihan aktif. Identifier fisik dan pemetaan akun lama perlu diperiksa Cline; jangan mengubah group/seed CORE secara global, memberi hak bisnis otomatis, atau mengunci akun yang sudah ada. Struktur ini belum merupakan matriks wewenang final.
 - Selama development lokal, gunakan akses umum terautentikasi untuk pengujian fungsi nota dan master yang diperlukan, dengan akun pengujian terkontrol. Pertahankan autentikasi, group tunggal, keamanan endpoint, validasi domain, proteksi HPP/data sensitif dan pembatasan administrasi CORE. Jangan menganggap akses umum berarti publik atau izin production. Policy H tetap dipelihara sebagai fondasi; jangan menetapkan kewenangan baru tanpa meeting. Bila perlu kelonggaran pengujian, isolasi pada environment development/test, default deny di production. Finalisasi dan uji otorisasi sebelum deployment operasional.
 
-### Referensi struktur organisasi dari pemilik
+### Struktur organisasi — M1-01 (5 Desember 2026)
+
+**Disetujui manajemen pada Meeting Hak Akses Tahap 1:** jawaban M1-01 A (Sudah sesuai). Struktur berikut menggantikan referensi organisasi 30 November 2026 sebagai dasar pembahasan wewenang bisnis.
 
 ```text
-Owner (Direktur Utama)
-├── HRD (Manajemen)
-├── Admin Umum
+Owner + Direktur Utama
+├── HRD
+├── Admin Umum & Akunting
 ├── Staff Legalitas
 ├── Manajer Advertising
-│   └── Supervisor
+│   └── Supervisor Advertising
 │       ├── Admin Keuangan
 │       ├── Staff Operasional
-│       ├── Staff Gudang (Karyawan)
-│       ├── Driver Operasional (Karyawan)
-│       └── Tim Produksi & Lapangan (Karyawan)
+│       ├── Staff Gudang
+│       ├── Driver Operasional
+│       └── Tim Produksi & Lapangan
 ├── Manajer Digital Printing
-│   └── Supervisor
-│       ├── Customer Service
+│   └── Supervisor Digital Printing
+│       ├── Customer Service (CS)
 │       ├── Desainer Grafis
 │       ├── Admin Keuangan
 │       └── Bagian Produksi
-│           ├── Operator Mesin Outdoor (Karyawan)
-│           ├── Operator Mesin Cutting & Copy Colour (Karyawan)
-│           └── Tim Produksi (Karyawan)
-└── Petugas Umum & Keamanan (Karyawan)
+│           ├── Operator Mesin Outdoor
+│           ├── Operator Mesin Cutting & Copy Colour
+│           └── Tim Produksi
+└── Petugas Umum & Keamanan
 ```
+
+Konfirmasi ini hanya menetapkan struktur organisasi. Tidak menetapkan identifier atau daftar group aplikasi, pewarisan wewenang, tugas rangkap, scope data, hak lihat/kelola, permission khusus, atau matriks H final. Label group sementara terdahulu tetap baseline implementasi sampai revisi disetujui. Hubungan wewenang antarjabatan dibahas pada M1-02; tidak ada izin perubahan source, schema, integrasi CORE atau deployment dari keputusan M1-01.
 
 ### Agenda meeting hak akses (referensi awal; materi ditunda sampai diskusi konsep selesai)
 
