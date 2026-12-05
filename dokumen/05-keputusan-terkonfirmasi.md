@@ -524,7 +524,16 @@ Owner + Direktur Utama
 └── Petugas Umum & Keamanan
 ```
 
-Konfirmasi ini hanya menetapkan struktur organisasi. Tidak menetapkan identifier atau daftar group aplikasi, pewarisan wewenang, tugas rangkap, scope data, hak lihat/kelola, permission khusus, atau matriks H final. Label group sementara terdahulu tetap baseline implementasi sampai revisi disetujui. Hubungan wewenang antarjabatan dibahas pada M1-02; tidak ada izin perubahan source, schema, integrasi CORE atau deployment dari keputusan M1-01.
+Konfirmasi ini hanya menetapkan struktur organisasi. Tidak menetapkan identifier atau daftar group aplikasi, pewarisan wewenang, tugas rangkap, scope data, hak lihat/kelola, permission khusus, atau matriks H final. Label group sementara terdahulu tetap baseline implementasi sampai revisi disetujui. Hubungan wewenang antarjabatan ditetapkan pada M1-02 di bawah; tidak ada izin perubahan source, schema, integrasi CORE atau deployment dari keputusan M1-01.
+
+### Wewenang antarjabatan — M1-02 (5 Desember 2026)
+
+**Disetujui manajemen pada Meeting Hak Akses Tahap 1:** jawaban M1-02 C (Wewenang ditentukan sesuai kebutuhan setiap jabatan).
+
+- Kedudukan sebagai atasan tidak otomatis memberikan hak melihat maupun mengelola seluruh pekerjaan bawahan. Wewenang pengawasan dan pelaksanaan ditetapkan secara eksplisit menurut fungsi jabatan dan kebutuhan bisnis yang disetujui manajemen.
+- Tidak ada pewarisan otomatis hak akses dari hierarki organisasi. Hak dari beberapa group yang benar-benar diberikan tetap aditif sesuai kontrak CORE; ketentuan Owner dari diskusi konsep Q06 tetap menjadi acuan tersendiri, tanpa bypass atau hak Kelola otomatis.
+- Contoh: Supervisor Digital Printing tidak otomatis memperoleh akses administrasi keuangan hanya karena Admin Keuangan berada di bawahnya. Hak lihat/kelola serta aktivitas khusus ditentukan kemudian dalam matriks bisnis, dengan tetap mematuhi validasi transaksi.
+- Keputusan ini menyelesaikan pertanyaan Q03 yang ditunda hingga meeting. Belum menetapkan wewenang spesifik per jabatan, penugasan group, perubahan konfigurasi, source, database, integrasi CORE atau deployment. Tidak diperlukan mekanisme pewarisan role baru di CORE.
 
 ### Agenda meeting hak akses (referensi awal; materi ditunda sampai diskusi konsep selesai)
 
